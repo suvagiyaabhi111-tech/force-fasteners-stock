@@ -9,6 +9,28 @@ the home screen like a normal app, and on a laptop it opens in its own window.
 
 Every size on the price list is in it, all starting at 0 stock (see Sizes below).
 
+## Phone version and laptop version
+
+One address, two versions. The app picks one from the screen width, and you can switch at any time.
+
+The phone version has two tabs. Stock shows the totals (cartons, boxes, KG), a card for each of the six
+categories, the sizes that are running low, the latest changes and the list of every size. Calculator
+adds or deducts stock by KG, boxes or cartons, with your recent sizes one tap away and the last changes
+for the size you picked.
+
+The laptop version (screens 900 pixels wide or more) has a menu on the left with Stock, Calculator,
+Vendors, Weight chart and History.
+
+- Stock is a table of every size with its stock in cartons, boxes and KG. Click a column heading to sort. Download it as CSV, or print a branded stock report.
+- Calculator has one extra field when you deduct: Sold to. Pick a vendor, or add a new one from the same list. The vendor is saved with that sale.
+- Vendors lists the people you sell to (name, phone, city). Each one has a Report button.
+- The sales report shows what one vendor bought in a period: this month, last month, last 3 months, this financial year (from 1 April), all time, or any two dates. It has totals, a bar for each category, a size by size table and a day by day table, on an A4 page with the logo and contact details. Use Print or save as PDF, or download a CSV for Excel. Sales that were undone are taken off. The report shows quantities only, because the app does not hold prices.
+- Weight chart is a table of the box weights, boxes per carton and alert limits. Click a row to edit it.
+- History lists every add and deduct, with filters for dates, type, vendor and text, and a CSV download. It shows the latest 500 entries for the chosen dates.
+
+To switch version, use the button at the bottom of the page ("Open the laptop version" or "Open the
+phone version"). Adding `?v=basic` or `?v=full` to the address does the same, and the device remembers the choice.
+
 ## 1. Put the files on the web (GitHub Pages)
 
 A phone needs an https address before it can install the app. GitHub Pages gives one for free and
@@ -45,7 +67,7 @@ user, `factory@forcefasteners.app`, and only that user can read or change the st
 To set up a new project, for example if the first one is ever deleted:
 
 1. Create a project at [supabase.com/dashboard](https://supabase.com/dashboard). Pick a region near Rajkot (Mumbai).
-2. SQL Editor > New query. Paste all of `supabase/setup.sql` and run it. This creates the two tables, the safe add and deduct function, the access rules, live updates, and all 120 sizes at 0 stock.
+2. SQL Editor > New query. Paste all of `supabase/setup.sql` and run it. This creates the three tables (sizes, history, vendors), the safe add and deduct function, the access rules, live updates, and all 120 sizes at 0 stock. It is safe to run again on an existing project: it adds the vendor tables and leaves your stock alone.
 3. Authentication > Users > Add user > Create new user. Use the email `factory@forcefasteners.app`, choose a code as the password, and tick Auto Confirm User.
 4. Authentication > Sign In / Providers: turn off "Allow new users to sign up", so nobody can add other users.
 5. Project Settings > API Keys: copy the Project URL and the publishable key into `config.js`, then publish the change.
@@ -88,11 +110,14 @@ flagged, so the screen stays calm until you enter the first stock.
 - Other devices see a change within a second or two. The app also checks every 30 seconds and whenever you come back to it.
 - Saving a size from the Weight chart writes the stock number shown in the form. Use it to set a starting stock, and use Add and Deduct for day to day changes.
 - Each device remembers its language (ગુ or EN).
+- A vendor that has sales in the history cannot be deleted, so old reports stay correct. Rename it instead. A vendor with no sales can be deleted.
+- Vendor names are checked without regard to capital letters, so "Shree Hardware" and "shree hardware" count as the same vendor.
+- Only a sale (a deduct) carries a vendor. Adds never do.
 
 ## Files
 
 - `index.html` is the whole app, one file with no build step.
 - `config.js` holds the Supabase address and publishable key.
-- `supabase/setup.sql` creates the tables, rules and sizes in a new Supabase project.
+- `supabase/setup.sql` creates the tables, rules and sizes in a new Supabase project, and adds the vendor tables to an older one.
 - `manifest.webmanifest`, `sw.js` and `icons/` make it installable and let it open without a signal.
 - `.github/workflows/pages.yml` is an optional GitHub Pages publish, for when Source is set to GitHub Actions. The branch method above needs no workflow.

@@ -15,6 +15,17 @@
 <link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
+<script>
+/* Two versions of one app: phone (basic) and laptop (full). The screen width decides, ?v=basic or ?v=full overrides and is remembered. */
+(function () {
+  var d = document.documentElement, v = null, ok = function (x) { return x === 'full' || x === 'basic'; };
+  try { v = new URLSearchParams(location.search).get('v'); } catch (e) {}
+  if (ok(v)) { try { localStorage.setItem('ff-view', v); } catch (e) {} }
+  else { v = null; try { v = localStorage.getItem('ff-view'); } catch (e) {} }
+  if (!ok(v)) v = innerWidth >= 900 ? 'full' : 'basic';
+  d.dataset.view = v;
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600&display=swap" rel="stylesheet">
@@ -89,7 +100,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* Page */
 main.wrap { padding-top: 16px; }
-.tab { display: none; align-content: start; gap: 12px; }
+.tab { display: none; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 12px; }
 .tab.active { display: grid; animation: rise .18s var(--ease); }
 @keyframes rise { from { opacity: 0; transform: translateY(4px); } }
 .note { margin-bottom: 12px; padding: 8px 12px; border-radius: 10px; background: var(--note-bg); color: var(--gold-text); font-size: 12px; line-height: 1.5; font-weight: 500; }
@@ -263,9 +274,10 @@ input:focus-visible, select:focus-visible { outline: 0; border-color: var(--navy
 
 /* Bottom navigation */
 .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-.nav-inner { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 560px; margin: 0 auto; }
+.nav-inner { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); max-width: 560px; margin: 0 auto; }
 .nav button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 64px; font-size: 12px; font-weight: 500; color: var(--text-3); transition: color .15s var(--ease); }
 .nav button .i { width: 20px; height: 20px; }
+.nav button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav button[aria-current="page"] { color: var(--navy); font-weight: 600; }
 .nav button[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 50%; width: 32px; height: 2px; margin-left: -16px; background: var(--gold); }
 
@@ -284,6 +296,199 @@ dialog form, .dlg-body { display: grid; gap: 16px; padding: 16px; }
 #toast.error { background: var(--low); }
 #toast button { flex: none; min-height: 40px; padding: 0 12px; border-radius: 6px; font-weight: 600; color: var(--gold-soft); }
 #toast button:hover { background: rgba(255, 255, 255, .12); }
+
+/* Two versions of one app: the phone shows Stock and Calculator, the laptop shows everything */
+html[data-view="basic"] .full-only, html[data-view="full"] .basic-only { display: none !important; }
+.h3 { font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--navy); }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 12px 0 24px; font-size: 12px; color: var(--text-3); }
+.link-btn { min-height: 36px; padding: 0 8px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--gold-text); transition: background-color .15s var(--ease); }
+.link-btn:hover { background: var(--surface-2); }
+.link-btn[hidden] { display: none; }
+
+/* Stock tab: summary, category cards, low list, recent changes */
+.dash-top { display: grid; gap: 12px; grid-template-areas: "hero" "cards" "low" "recent"; }
+.dash-top > .hero { grid-area: hero; display: flex; flex-direction: column; }
+.hero-top { flex: 1; }
+#cat-cards { grid-area: cards; }
+#low-panel { grid-area: low; }
+#recent-panel { grid-area: recent; }
+.cat-cards { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 8px; }
+.ccard { display: grid; gap: 4px; min-width: 0; padding: 12px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; transition: border-color .15s var(--ease), box-shadow .15s var(--ease); }
+.ccard:hover { border-color: var(--line-strong); }
+.ccard[aria-pressed="true"] { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+.ccard-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.ccard-top > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ccard-fig { font-size: 24px; line-height: 1.2; font-weight: 600; color: var(--navy); }
+.ccard-fig small { margin-left: 4px; font-size: 12px; font-weight: 500; color: var(--text-3); }
+.ccard-meter { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.ccard-bar { flex: 1; height: 4px; border-radius: 2px; background: var(--surface-2); }
+.ccard-bar i { display: block; width: var(--p); height: 100%; border-radius: 2px; background: var(--gold); }
+.ccard-pct { min-width: 32px; text-align: right; font-size: 12px; color: var(--text-3); }
+.ccard-sub { display: flex; flex-wrap: wrap; gap: 0 8px; font-size: 12px; line-height: 1.5; color: var(--text-3); }
+.ccard-sub span, .ccard .badge-low { white-space: nowrap; }
+.ccard { align-content: space-between; }
+.card.panel { padding: 0; overflow: hidden; align-self: start; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 4px 8px 4px 16px; }
+.mrow { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; width: 100%; padding: 8px 16px; text-align: left; border-top: 1px solid var(--line); }
+button.mrow { transition: background-color .15s var(--ease); }
+button.mrow:hover { background: var(--surface-2); }
+.mrow.with-ico { grid-template-columns: 32px 1fr auto; }
+.mrow .log-ico { grid-row: auto; align-self: center; }
+.mrow-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; font-weight: 600; color: var(--navy); }
+.mrow-sub { display: block; font-size: 12px; line-height: 1.4; color: var(--text-3); }
+.mrow .fig { font-size: 16px; }
+.mrow .fig.low { color: var(--low); }
+.mrow .fig.add { color: var(--ok); }
+.mrow .fig.deduct { color: var(--low); }
+.panel-empty { padding: 0 16px 16px; font-size: 13px; color: var(--text-3); }
+
+/* Calculator extras */
+.recent-sizes { display: grid; gap: 8px; }
+.recent-sizes .k { font-size: 12px; font-weight: 600; color: var(--text-2); }
+.rchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rchip { height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 13px; font-weight: 600; color: var(--navy); transition: background-color .15s var(--ease), color .15s var(--ease); }
+.rchip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.sizecard-stock { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--navy); }
+.sizecard-stock small { display: block; margin-top: 2px; font-weight: 500; color: var(--text-3); }
+.last-changes { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.last-changes .h3 { padding: 10px 16px 8px; background: var(--surface-2); font-size: 12px; }
+.last-changes .mrow:first-of-type { border-top: 0; }
+.calc-in, .calc-out { display: contents; }
+
+/* Tables (laptop) */
+.tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+table.dt { width: 100%; border-collapse: collapse; font-size: 13px; }
+.dt th, .dt td { padding: 10px 10px; text-align: left; white-space: nowrap; }
+.dt th { white-space: normal; vertical-align: bottom; line-height: 1.3; }
+.dt thead th { position: sticky; top: 0; z-index: 2; background: var(--surface-2); font-size: 12px; font-weight: 600; color: var(--text-2); border-bottom: 1px solid var(--line-strong); }
+.dt .n { text-align: right; }
+.dt tbody td { border-top: 1px solid var(--line); }
+.dt tr.row { cursor: pointer; transition: background-color .15s var(--ease); }
+.dt tr.row:hover { background: var(--surface-2); }
+.dt tr.low td:first-child { box-shadow: inset 3px 0 0 var(--low); }
+.dt tr.grp td { padding: 8px 12px; background: var(--bg); font-size: 12px; font-weight: 600; color: var(--navy); border-top: 1px solid var(--line-strong); }
+.dt tr.grp .low-count { margin-left: 12px; }
+.dt tfoot td { background: var(--surface-2); font-weight: 600; color: var(--navy); border-top: 1px solid var(--line-strong); }
+.dt .muted { color: var(--text-3); }
+.dt .low-text { font-weight: 600; color: var(--low); }
+.dt .add-text { font-weight: 600; color: var(--ok); }
+.dt .undo-tag { margin-left: 8px; padding: 0 6px; border-radius: 4px; background: var(--surface-2); font-size: 12px; font-weight: 600; color: var(--text-2); }
+.size-link { font: inherit; font-weight: 600; color: var(--navy); }
+.th-sort { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; font: inherit; color: inherit; }
+.th-sort .i { width: 14px; height: 14px; opacity: .3; }
+th[aria-sort] .th-sort .i { opacity: 1; color: var(--navy); }
+th[aria-sort="ascending"] .th-sort .i { transform: rotate(180deg); }
+.icon-cell { width: 44px; padding: 0 !important; text-align: center; color: var(--text-3); }
+.filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+.wrapchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip.sm { height: 36px; padding: 0 12px; font-size: 12px; }
+
+/* Vendors tab */
+.vend-grid { display: grid; gap: 12px; align-items: start; }
+.vend-main { display: grid; gap: 16px; min-width: 0; }
+.vrow { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; padding: 12px 8px 12px 16px; border-top: 1px solid var(--line); }
+.vrow-name { font-size: 14px; font-weight: 600; color: var(--navy); overflow-wrap: anywhere; }
+.vrow-sub { font-size: 12px; line-height: 1.4; color: var(--text-3); overflow-wrap: anywhere; }
+.vrow-act { display: flex; align-items: center; gap: 4px; }
+.vrow-act .btn { min-height: 36px; padding: 4px 12px; font-size: 12px; }
+.report-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+
+/* Branded sheet: sales report and stock report, on screen and on paper */
+.sheet { max-width: 794px; margin: 0 auto; background: #fff; color: #2A3142; font-size: 12px; line-height: 1.5; border: 1px solid var(--line); box-shadow: 0 4px 16px rgba(14, 42, 87, .08); }
+.sheet-head { display: flex; align-items: center; gap: 12px; padding: 20px 24px 16px; }
+.sheet-mark { height: 44px; width: auto; flex: none; }
+.sheet-brand b { display: block; font-size: 18px; line-height: 1.25; font-weight: 700; color: var(--navy); }
+.sheet-brand span { font-size: 11px; font-weight: 500; color: var(--gold-text); }
+.sheet-title { margin-left: auto; text-align: right; }
+.sheet-title b { display: block; font-size: 20px; line-height: 1.25; font-weight: 600; color: var(--navy); }
+.sheet-title span { font-size: 12px; font-weight: 600; color: var(--gold-text); }
+.sheet-rule { height: 3px; background: var(--gold); }
+.sheet-body { display: grid; gap: 16px; padding: 20px 24px 24px; }
+.sheet-meta { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; padding: 12px 16px; background: var(--bg); border-radius: 6px; }
+.sheet-meta .k { display: block; font-size: 11px; font-weight: 600; color: var(--text-3); }
+.sheet-meta .v { display: block; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--navy); overflow-wrap: anywhere; }
+.sheet-meta .v small { display: block; font-size: 12px; font-weight: 500; color: var(--text-2); }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.kpi { padding: 12px; border: 1px solid var(--line); border-top: 2px solid var(--gold); border-radius: 6px; }
+.kpi .v { display: block; font-size: 22px; line-height: 1.25; font-weight: 600; color: var(--navy); }
+.kpi .k { display: block; font-size: 11px; font-weight: 600; color: var(--text-3); }
+.sheet h4 { padding-bottom: 4px; border-bottom: 1px solid var(--gold-soft); font-size: 13px; font-weight: 600; color: var(--navy); }
+.cbars { display: grid; gap: 8px; margin-top: 8px; }
+.cbar { display: grid; grid-template-columns: 120px 1fr 176px; gap: 12px; align-items: center; }
+.cbar-track { height: 8px; border-radius: 2px; background: var(--surface-2); }
+.cbar-track i { display: block; width: var(--p); height: 100%; border-radius: 2px; background: var(--navy); }
+.cbar .v { text-align: right; font-weight: 600; color: var(--navy); white-space: nowrap; }
+table.st { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 12px; }
+.st thead { display: table-header-group; }
+.st thead th { padding: 8px 10px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 600; text-align: left; }
+.st td { padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.st .n { text-align: right; }
+.st tr { break-inside: avoid; }
+.st tr.sub td { background: var(--surface-2); font-weight: 600; color: var(--navy); }
+.st tfoot { display: table-row-group; } /* the total prints once, at the end, not on every page */
+.keep { break-inside: avoid; }
+.sheet-end { display: grid; gap: 16px; break-inside: avoid; }
+.sheet-end .sheet-foot { margin: 8px -24px -24px; }
+.st tfoot td { background: var(--navy); color: #fff; font-weight: 600; border: 0; }
+.st .neg { color: var(--low); }
+.sheet-note { font-size: 11px; color: var(--text-3); }
+#stock-tools { scroll-margin-top: calc(var(--header-h) + 8px); }
+.undo-tag { padding: 0 6px; border-radius: 4px; background: var(--surface-2); font-size: 12px; font-weight: 600; color: var(--text-2); }
+.sheet-foot { display: grid; grid-template-columns: 1fr auto; gap: 16px; padding: 12px 24px; background: var(--navy); color: #fff; font-size: 11px; line-height: 1.5; }
+.sheet-foot b { color: var(--gold-soft); font-weight: 600; }
+.sheet-foot > div:last-child { flex: none; text-align: right; white-space: nowrap; }
+#print-root { display: none; }
+
+@media (max-width: 640px) {
+  .sheet-head { flex-wrap: wrap; padding: 16px; }
+  .sheet-body { padding: 16px; }
+  .sheet-meta, .kpis { grid-template-columns: 1fr 1fr; }
+  .cbar { grid-template-columns: 72px 1fr 128px; gap: 8px; }
+  .cbar .v { font-size: 11px; }
+  .sheet-foot { grid-template-columns: 1fr; padding: 12px 16px; }
+  .sheet-end .sheet-foot { margin: 8px -16px -16px; }
+  .sheet-foot > div:last-child { text-align: left; white-space: normal; }
+  .sheet .tablewrap-s { overflow-x: auto; }
+}
+
+/* Laptop version: sidebar, wide content */
+@media (min-width: 900px) {
+  html[data-view="full"] body { padding-bottom: 32px; }
+  html[data-view="full"] .app-header .wrap { max-width: none; padding: 0 24px; }
+  html[data-view="full"] main.wrap { max-width: 1500px; margin: 0 0 0 220px; padding: 24px 32px 16px; }
+  html[data-view="full"] .nav { top: calc(var(--header-h)); right: auto; bottom: 0; width: 220px; padding: 16px 12px; border-top: 0; border-right: 1px solid var(--line); }
+  html[data-view="full"] .nav-inner { grid-auto-flow: row; grid-auto-columns: auto; max-width: none; gap: 4px; }
+  html[data-view="full"] .nav button { flex-direction: row; justify-content: flex-start; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; font-size: 14px; transition: color .15s var(--ease), background-color .15s var(--ease); }
+  html[data-view="full"] .nav button:hover { background: var(--surface-2); }
+  html[data-view="full"] .nav button[aria-current="page"] { background: var(--surface-2); }
+  html[data-view="full"] .nav button[aria-current="page"]::before { top: 10px; bottom: 10px; left: 0; width: 3px; height: auto; margin: 0; border-radius: 2px; }
+  html[data-view="full"] .dash-top { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-areas: "hero low" "cards recent"; gap: 16px; }
+  html[data-view="full"] .cat-cards { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  html[data-view="full"] .tab { gap: 16px; }
+  html[data-view="full"] .calc-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; max-width: 1100px; padding: 24px; align-items: start; }
+  html[data-view="full"] .calc-in, html[data-view="full"] .calc-out { display: grid; gap: 16px; align-content: start; }
+  html[data-view="full"] .calc-out .last-changes { order: 1; }
+  html[data-view="full"] .actions { position: static; margin: 0; padding: 0; border: 0; background: none; }
+  html[data-view="full"] .vend-grid { grid-template-columns: 340px minmax(0, 1fr); gap: 16px; }
+  html[data-view="full"] .group-head { background: var(--bg); }
+  html[data-view="full"] #toast { top: 84px; left: calc(50% + 110px); }
+}
+@media (min-width: 1200px) {
+  html[data-view="full"] .tablewrap { overflow: clip; }
+  html[data-view="full"] .dt thead th { top: var(--header-h); }
+  html[data-view="full"] .hero-fig { font-size: 64px; }
+  html[data-view="full"] .hero-top { align-items: flex-start; }
+  html[data-view="full"] .hero-facts .v { font-size: 18px; }
+}
+@media print {
+  @page { size: A4; margin: 10mm 0; }
+  @page :first { margin-top: 0; }
+  html, body { background: #fff !important; padding: 0 !important; }
+  body > *:not(#print-root):not(svg) { display: none !important; }
+  #print-root { display: block !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #print-root .sheet { max-width: none; border: 0; box-shadow: none; }
+}
 
 @media (max-width: 380px) { .actions .btn .i { display: none; } .wrap { padding: 0 12px; } .chips { margin: 0 -12px; padding: 0 12px; } .group-head { margin: 0 -12px; padding-inline: 12px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
@@ -344,7 +549,21 @@ dialog form, .dlg-body { display: grid; gap: 16px; padding: 16px; }
   <path d="m12 8 4.74-2.85" />
   <path d="M12 13.5V8" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
-  <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol></svg>
+  <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <circle cx="9" cy="7" r="4" />
+  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+  <path d="M16 3.13a4 4 0 0 1 0 7.75" /></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <polyline points="7 10 12 15 17 10" />
+  <line x1="12" x2="12" y1="15" y2="3" /></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+  <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" />
+  <rect x="6" y="14" width="12" height="8" rx="1" /></symbol><symbol id="i-file-text" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+  <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" /></symbol><symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <circle cx="9" cy="7" r="4" />
+  <line x1="19" x2="19" y1="8" y2="14" />
+  <line x1="22" x2="16" y1="11" y2="11" /></symbol></svg>
 
 <header class="app-header">
   <div class="wrap header-row">
@@ -371,25 +590,37 @@ dialog form, .dlg-body { display: grid; gap: 16px; padding: 16px; }
 
   <!-- Tab 1: stock -->
   <section id="tab-dashboard" class="tab active">
-    <div class="hero">
-      <div class="hero-top">
-        <div>
-          <p class="hero-label" data-i18n="totalCartoons"></p>
-          <p id="stat-total-cartoons" class="hero-fig">0</p>
+    <div class="dash-top">
+      <div class="hero">
+        <div class="hero-top">
+          <div>
+            <p class="hero-label" data-i18n="totalCartoons"></p>
+            <p id="stat-total-cartoons" class="hero-fig">0</p>
+          </div>
+          <div class="hero-facts">
+            <span class="k" data-i18n="totalSizes"></span><span id="stat-total-sizes" class="v">0</span>
+            <span class="k" data-i18n="totalBoxes"></span><span id="stat-total-boxes" class="v">0</span>
+            <span class="k" data-i18n="totalWeight"></span><span id="stat-total-kg" class="v">0</span>
+          </div>
         </div>
-        <div class="hero-facts">
-          <span class="k" data-i18n="totalSizes"></span><span id="stat-total-sizes" class="v">0</span>
-          <span class="k" data-i18n="totalWeight"></span><span id="stat-total-kg" class="v">0</span>
+        <div id="health" class="health" role="img"><i id="health-ok" class="ok"></i><i id="health-low" class="low"></i></div>
+        <div class="health-legend">
+          <span><span class="dot ok-dot"></span><span id="ok-count">0</span></span>
+          <button type="button" id="hero-low" class="hero-low" onclick="setLowFilter()"><span class="dot low-dot"></span><span id="stat-low-stock">0</span><span data-i18n="lowStock"></span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
         </div>
       </div>
-      <div id="health" class="health" role="img"><i id="health-ok" class="ok"></i><i id="health-low" class="low"></i></div>
-      <div class="health-legend">
-        <span><span class="dot ok-dot"></span><span id="ok-count">0</span></span>
-        <button type="button" id="hero-low" class="hero-low" onclick="setLowFilter()"><span class="dot low-dot"></span><span id="stat-low-stock">0</span><span data-i18n="lowStock"></span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <div id="cat-cards" class="cat-cards"></div>
+      <div id="low-panel" class="card panel">
+        <div class="panel-head"><h3 class="h3" data-i18n="lowStock"></h3><button type="button" id="low-see-all" class="link-btn" onclick="setLowFilter()"></button></div>
+        <div id="low-items"></div>
+      </div>
+      <div id="recent-panel" class="card panel">
+        <div class="panel-head"><h3 class="h3" data-i18n="recentChanges"></h3></div>
+        <div id="recent-items"></div>
       </div>
     </div>
     <div class="chips" id="category-tabs"></div>
-    <div class="tools">
+    <div class="tools" id="stock-tools">
       <label class="search">
         <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
         <input type="search" id="stock-search" autocomplete="off">
@@ -397,71 +628,118 @@ dialog form, .dlg-body { display: grid; gap: 16px; padding: 16px; }
       <button type="button" id="toggle-low-btn" class="toggle-low" aria-pressed="false" onclick="toggleLowOnly()">
         <span class="dot"></span><span data-i18n="lessThan5"></span>
       </button>
+      <button type="button" class="btn btn-quiet btn-sm full-only" onclick="exportStockCsv()"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="downloadCsv"></span></button>
+      <button type="button" class="btn btn-quiet btn-sm full-only" onclick="printStockReport()"><svg class="i" aria-hidden="true"><use href="#i-printer"/></svg><span data-i18n="printStock"></span></button>
     </div>
     <div id="low-bar" class="low-bar" hidden>
       <span id="low-bar-count"></span>
       <button type="button" class="btn btn-danger btn-sm" onclick="copyLowList()"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copyList"></span></button>
     </div>
-    <div id="stock-list" class="list"></div>
+    <div id="stock-list" class="list basic-only"></div>
+    <div id="stock-table" class="full-only"></div>
   </section>
 
   <!-- Tab 2: weight calculator -->
   <section id="tab-calculator" class="tab">
-    <div class="card stack">
-      <div class="field">
-        <label for="calc-size-select" data-i18n="selectSize"></label>
-        <select id="calc-size-select"></select>
-      </div>
-      <div id="calc-size-info" class="sizecard"></div>
-      <div class="seg seg-block" id="calc-mode" role="group" aria-label="Input">
-        <button type="button" data-mode="kg" onclick="setCalcMode('kg')">KG</button>
-        <button type="button" data-mode="box" onclick="setCalcMode('box')" data-i18n="modeBox"></button>
-        <button type="button" data-mode="carton" onclick="setCalcMode('carton')" data-i18n="modeCarton"></button>
-      </div>
-      <div class="field">
-        <label for="calc-weight-input" id="calc-weight-label"></label>
-        <div class="weight">
-          <input type="number" inputmode="decimal" step="0.001" min="0" id="calc-weight-input" placeholder="0">
-          <span id="calc-weight-suffix">KG</span>
+    <div class="card stack calc-card">
+      <div class="calc-in">
+        <div id="calc-recent" class="recent-sizes" hidden></div>
+        <div class="field">
+          <label for="calc-size-select" data-i18n="selectSize"></label>
+          <select id="calc-size-select"></select>
         </div>
-        <div class="quick" id="calc-quick"></div>
-      </div>
-
-      <div class="result">
-        <p class="result-title" data-i18n="calcResult"></p>
-        <div class="result-grid">
-          <div class="result-cell">
-            <p class="result-label"><svg class="i" aria-hidden="true"><use href="#i-package"/></svg><span data-i18n="totalBoxesMade"></span></p>
-            <p id="calc-result-boxes" class="result-fig">0</p>
-            <p id="calc-result-rem-kg" class="result-sub">0 KG</p>
+        <div id="calc-size-info" class="sizecard"></div>
+        <div class="seg seg-block" id="calc-mode" role="group" aria-label="Input">
+          <button type="button" data-mode="kg" onclick="setCalcMode('kg')">KG</button>
+          <button type="button" data-mode="box" onclick="setCalcMode('box')" data-i18n="modeBox"></button>
+          <button type="button" data-mode="carton" onclick="setCalcMode('carton')" data-i18n="modeCarton"></button>
+        </div>
+        <div class="field">
+          <label for="calc-weight-input" id="calc-weight-label"></label>
+          <div class="weight">
+            <input type="number" inputmode="decimal" step="0.001" min="0" id="calc-weight-input" placeholder="0">
+            <span id="calc-weight-suffix">KG</span>
           </div>
-          <div class="result-cell">
-            <p class="result-label"><svg class="i" aria-hidden="true"><use href="#i-boxes"/></svg><span data-i18n="totalCartoonsMade"></span></p>
-            <p id="calc-result-cartoons" class="result-fig">0</p>
-            <p id="calc-result-loose-boxes" class="result-sub">0</p>
-          </div>
-        </div>
-        <div id="calc-ticks" class="ticks" aria-hidden="true"></div>
-        <p id="calc-ticks-cap" class="ticks-cap"></p>
-        <div class="result-after">
-          <div><span data-i18n="currentLiveStock"></span><span id="calc-current-stock-label">0</span></div>
-          <div><span data-i18n="afterAdd"></span><span id="calc-after-add">0</span></div>
-          <div><span data-i18n="afterDeduct"></span><span id="calc-after-deduct">0</span></div>
+          <div class="quick" id="calc-quick"></div>
         </div>
       </div>
-
-      <div class="actions">
-        <button type="button" id="btn-deduct" class="btn btn-danger" onclick="executeStockAction('deduct')">
-          <svg class="i" aria-hidden="true"><use href="#i-package-minus"/></svg><span data-i18n="deductBtn"></span>
-        </button>
-        <button type="button" id="btn-add" class="btn btn-primary" onclick="executeStockAction('add')">
-          <svg class="i" aria-hidden="true"><use href="#i-package-plus"/></svg><span data-i18n="addBtn"></span>
-        </button>
+      <div class="calc-out">
+        <div class="result">
+          <p class="result-title" data-i18n="calcResult"></p>
+          <div class="result-grid">
+            <div class="result-cell">
+              <p class="result-label"><svg class="i" aria-hidden="true"><use href="#i-package"/></svg><span data-i18n="totalBoxesMade"></span></p>
+              <p id="calc-result-boxes" class="result-fig">0</p>
+              <p id="calc-result-rem-kg" class="result-sub">0 KG</p>
+            </div>
+            <div class="result-cell">
+              <p class="result-label"><svg class="i" aria-hidden="true"><use href="#i-boxes"/></svg><span data-i18n="totalCartoonsMade"></span></p>
+              <p id="calc-result-cartoons" class="result-fig">0</p>
+              <p id="calc-result-loose-boxes" class="result-sub">0</p>
+            </div>
+          </div>
+          <div id="calc-ticks" class="ticks" aria-hidden="true"></div>
+          <p id="calc-ticks-cap" class="ticks-cap"></p>
+          <div class="result-after">
+            <div><span data-i18n="currentLiveStock"></span><span id="calc-current-stock-label">0</span></div>
+            <div><span data-i18n="afterAdd"></span><span id="calc-after-add">0</span></div>
+            <div><span data-i18n="afterDeduct"></span><span id="calc-after-deduct">0</span></div>
+          </div>
+        </div>
+        <div class="field full-only" id="vendor-field">
+          <label for="calc-vendor" data-i18n="soldTo"></label>
+          <select id="calc-vendor"></select>
+          <p class="sub" style="margin-top:4px" data-i18n="vendorHint"></p>
+        </div>
+        <div id="calc-last" class="last-changes" hidden></div>
+        <div class="actions">
+          <button type="button" id="btn-deduct" class="btn btn-danger" onclick="executeStockAction('deduct')">
+            <svg class="i" aria-hidden="true"><use href="#i-package-minus"/></svg><span data-i18n="deductBtn"></span>
+          </button>
+          <button type="button" id="btn-add" class="btn btn-primary" onclick="executeStockAction('add')">
+            <svg class="i" aria-hidden="true"><use href="#i-package-plus"/></svg><span data-i18n="addBtn"></span>
+          </button>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Tab 3: weight chart -->
+  <!-- Tab 3: vendors and sales report (laptop) -->
+  <section id="tab-vendors" class="tab">
+    <div class="head">
+      <div>
+        <h2 data-i18n="vendorsTitle"></h2>
+        <p class="sub" data-i18n="vendorsSub"></p>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openVendorModal()">
+        <svg class="i" aria-hidden="true"><use href="#i-user-plus"/></svg><span data-i18n="addVendor"></span>
+      </button>
+    </div>
+    <div class="vend-grid">
+      <div id="vendor-list" class="card panel"></div>
+      <div class="vend-main">
+        <div class="card stack">
+          <div>
+            <h3 class="h3" data-i18n="reportBuilder"></h3>
+            <p class="sub" data-i18n="reportBuilderSub"></p>
+          </div>
+          <div class="field">
+            <label for="rep-vendor" data-i18n="pickVendorLabel"></label>
+            <select id="rep-vendor"></select>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="rep-from" data-i18n="dateFrom"></label><input type="date" id="rep-from"></div>
+            <div class="field"><label for="rep-to" data-i18n="dateTo"></label><input type="date" id="rep-to"></div>
+          </div>
+          <div class="wrapchips" id="rep-presets"></div>
+          <button type="button" class="btn btn-primary" onclick="makeReport()"><svg class="i" aria-hidden="true"><use href="#i-file-text"/></svg><span data-i18n="makeReport"></span></button>
+        </div>
+        <div id="report-out" class="stack"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tab 4: weight chart (laptop) -->
   <section id="tab-chart" class="tab">
     <div class="head">
       <div>
@@ -485,22 +763,38 @@ dialog form, .dlg-body { display: grid; gap: 16px; padding: 16px; }
       <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
       <input type="search" id="chart-search" autocomplete="off">
     </label>
-    <div id="chart-list" class="list"></div>
+    <div id="chart-list"></div>
   </section>
 
-  <!-- Tab 4: history -->
+  <!-- Tab 5: history (laptop) -->
   <section id="tab-history" class="tab">
-    <div>
-      <h2 data-i18n="historyTitle"></h2>
-      <p class="sub" data-i18n="historySubtitle"></p>
+    <div class="head">
+      <div>
+        <h2 data-i18n="historyTitle"></h2>
+        <p class="sub" data-i18n="historySubtitle"></p>
+      </div>
+      <button type="button" class="btn btn-quiet btn-sm" onclick="exportHistoryCsv()"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="downloadCsv"></span></button>
     </div>
-    <div class="chips" id="history-filters">
-      <button type="button" class="chip" data-hf="all" onclick="setHistoryFilter('all')" data-i18n="all"></button>
-      <button type="button" class="chip" data-hf="add" onclick="setHistoryFilter('add')" data-i18n="logAdded"></button>
-      <button type="button" class="chip" data-hf="deduct" onclick="setHistoryFilter('deduct')" data-i18n="logDeducted"></button>
+    <div class="card stack">
+      <div class="filters">
+        <div class="field"><label for="hist-from" data-i18n="dateFrom"></label><input type="date" id="hist-from"></div>
+        <div class="field"><label for="hist-to" data-i18n="dateTo"></label><input type="date" id="hist-to"></div>
+        <div class="field"><label for="hist-type" data-i18n="thType"></label>
+          <select id="hist-type"><option value="" data-i18n="allTypes"></option><option value="add" data-i18n="logAdded"></option><option value="deduct" data-i18n="logDeducted"></option></select>
+        </div>
+        <div class="field"><label for="hist-vendor" data-i18n="thVendor"></label><select id="hist-vendor"></select></div>
+        <div class="field"><label for="hist-q" data-i18n="searchLabel"></label><input type="search" id="hist-q" autocomplete="off"></div>
+      </div>
+      <div class="wrapchips" id="hist-presets"></div>
     </div>
-    <div id="history-list" class="list"></div>
+    <div id="history-list"></div>
+    <p id="history-cap" class="sub" hidden></p>
   </section>
+
+  <div class="foot">
+    <span>Force Fasteners</span>
+    <button type="button" id="view-switch" class="link-btn" onclick="setView()"></button>
+  </div>
 </main>
 
 <nav class="nav" aria-label="Main">
@@ -511,10 +805,13 @@ dialog form, .dlg-body { display: grid; gap: 16px; padding: 16px; }
     <button type="button" id="nav-calculator" onclick="switchTab('calculator')">
       <svg class="i" aria-hidden="true"><use href="#i-calculator"/></svg><span data-i18n="tabCalc"></span>
     </button>
-    <button type="button" id="nav-chart" onclick="switchTab('chart')">
+    <button type="button" id="nav-vendors" class="full-only" onclick="switchTab('vendors')">
+      <svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span data-i18n="tabVendors"></span>
+    </button>
+    <button type="button" id="nav-chart" class="full-only" onclick="switchTab('chart')">
       <svg class="i" aria-hidden="true"><use href="#i-table-properties"/></svg><span data-i18n="tabChart"></span>
     </button>
-    <button type="button" id="nav-history" onclick="switchTab('history')">
+    <button type="button" id="nav-history" class="full-only" onclick="switchTab('history')">
       <svg class="i" aria-hidden="true"><use href="#i-history"/></svg><span data-i18n="tabHistory"></span>
     </button>
   </div>
@@ -581,6 +878,32 @@ dialog form, .dlg-body { display: grid; gap: 16px; padding: 16px; }
   </form>
 </dialog>
 
+<!-- Add / edit vendor -->
+<dialog id="vendor-modal" aria-labelledby="vendor-title">
+  <form id="vendor-form" onsubmit="saveVendorForm(event)">
+    <div class="dlg-head">
+      <h3 id="vendor-title"></h3>
+      <button type="button" class="icon-btn" onclick="closeVendorModal()" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <input type="hidden" id="edit-vendor-id">
+    <div class="field">
+      <label for="vendor-name" data-i18n="vendorName"></label>
+      <input type="text" id="vendor-name" required maxlength="80" autocomplete="off">
+    </div>
+    <div class="field-row">
+      <div class="field"><label for="vendor-phone" data-i18n="vendorPhone"></label><input type="tel" id="vendor-phone" maxlength="30" autocomplete="off"></div>
+      <div class="field"><label for="vendor-city" data-i18n="vendorCity"></label><input type="text" id="vendor-city" maxlength="60" autocomplete="off"></div>
+    </div>
+    <button type="button" id="delete-vendor-btn" class="btn btn-danger" hidden onclick="askDeleteVendor(this)">
+      <svg class="i" aria-hidden="true"><use href="#i-trash-2"/></svg><span id="delete-vendor-label"></span>
+    </button>
+    <div class="dlg-actions">
+      <button type="button" class="btn btn-quiet" onclick="closeVendorModal()" data-i18n="cancel"></button>
+      <button type="submit" class="btn btn-primary" data-i18n="save"></button>
+    </div>
+  </form>
+</dialog>
+
 <!-- Confirm reset -->
 <dialog id="reset-modal" aria-labelledby="reset-title">
   <div class="dlg-body">
@@ -613,6 +936,7 @@ dialog form, .dlg-body { display: grid; gap: 16px; padding: 16px; }
 </dialog>
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
+<div id="print-root" aria-hidden="true"></div>
 
 <script src="config.js"></script>
 <script type="module">
@@ -742,7 +1066,93 @@ const I18N = {
         codeLabel: "કોડ",
         codeBtn: "ખોલો",
         wrongCode: "કોડ ખોટો છે. ફરી નાખો.",
-        toastTakenElsewhere: "બીજા ફોનથી આ સ્ટોક બદલાયો. નવો આંકડો જોઈને ફરી કરો."
+        toastTakenElsewhere: "બીજા ફોનથી આ સ્ટોક બદલાયો. નવો આંકડો જોઈને ફરી કરો.",
+        tabVendors: "પાર્ટી",
+        openFull: "લેપટોપ વર્ઝન ખોલો",
+        openBasic: "ફોન વર્ઝન ખોલો",
+        seeAll: "બધા જુઓ",
+        allGood: "બધી સાઇઝનો સ્ટોક પૂરતો છે",
+        recentChanges: "તાજેતરના ફેરફાર",
+        totalBoxes: "કુલ બોક્સ",
+        ofWeight: "કુલ વજનમાંથી",
+        alertOff: "બંધ",
+        sizesWord: "સાઇઝ",
+        recentSizes: "તાજેતરની સાઇઝ",
+        lastForSize: "આ સાઇઝના છેલ્લા ફેરફાર",
+        inStockLine: "સ્ટોકમાં",
+        soldTo: "કોને વેચ્યું (પાર્ટી)",
+        noVendor: "પાર્ટી નથી",
+        newVendorOpt: "+ નવી પાર્ટી",
+        vendorHint: "બાદ કરતી વખતે સાથે નોંધાય છે, પાર્ટીના રિપોર્ટમાં દેખાશે.",
+        toastDeductedTo: "{v} માટે {n} બોક્સ બાદ કર્યા. બાકી: {rem} Box ({car} કાર્ટૂન)",
+        vendorsTitle: "પાર્ટી",
+        vendorsSub: "જેમને તમે વેચો છો. સ્ટોક બાદ કરતી વખતે પાર્ટી પસંદ કરો.",
+        addVendor: "પાર્ટી ઉમેરો",
+        editVendor: "પાર્ટી એડિટ કરો",
+        vendorName: "નામ",
+        vendorPhone: "ફોન",
+        vendorCity: "શહેર",
+        noVendors: "હજુ કોઈ પાર્ટી નથી",
+        toastVendorSaved: "પાર્ટી સેવ થઈ",
+        toastVendorDeleted: "પાર્ટી ડિલીટ થઈ",
+        toastVendorHasSales: "આ પાર્ટીનું વેચાણ ઇતિહાસમાં છે, એટલે ડિલીટ થઈ શકે નહીં.",
+        toastVendorExists: "આ નામની પાર્ટી પહેલેથી છે.",
+        report: "રિપોર્ટ",
+        reportBuilder: "વેચાણ રિપોર્ટ",
+        reportBuilderSub: "એક પાર્ટીએ ચોક્કસ સમયમાં કેટલું લીધું.",
+        pickVendor: "પાર્ટી પસંદ કરો",
+        pickVendorLabel: "પાર્ટી",
+        dateFrom: "ક્યારથી",
+        dateTo: "ક્યાં સુધી",
+        p7: "છેલ્લા 7 દિવસ",
+        pMonth: "આ મહિનો",
+        pLastMonth: "ગયો મહિનો",
+        p3m: "છેલ્લા 3 મહિના",
+        pFy: "આ નાણાકીય વર્ષ",
+        pAll: "બધો સમય",
+        makeReport: "રિપોર્ટ બનાવો",
+        printReport: "પ્રિન્ટ કરો / PDF સેવ કરો",
+        downloadCsv: "CSV ડાઉનલોડ",
+        printStock: "સ્ટોક રિપોર્ટ પ્રિન્ટ",
+        toastPickVendor: "પહેલા પાર્ટી પસંદ કરો",
+        toastBadRange: "શરૂઆતની તારીખ છેલ્લી તારીખ પછીની છે",
+        reportEmpty: "આ સમયમાં આ પાર્ટીને કોઈ વેચાણ નથી.",
+        rangeText: "{a} થી {b}",
+        rSales: "વેચાણ રિપોર્ટ",
+        rStock: "સ્ટોક રિપોર્ટ",
+        rSoldTo: "પાર્ટી",
+        rPeriod: "સમયગાળો",
+        rPrepared: "તૈયાર કર્યો",
+        rAsOn: "સ્ટોકની તારીખ",
+        rScope: "સાઇઝ",
+        rBoxes: "બોક્સ",
+        rCartons: "કાર્ટૂન",
+        rKg: "વજન (KG)",
+        rPieces: "નંગ",
+        rByCat: "કેટેગરી પ્રમાણે",
+        rBySize: "સાઇઝ પ્રમાણે",
+        rByDay: "દિવસ પ્રમાણે",
+        rTotal: "કુલ",
+        rEntries: "એન્ટ્રી",
+        rDate: "તારીખ",
+        rNote: "ફક્ત જથ્થો. પાછા લીધેલા વેચાણ બાદ કર્યા છે.",
+        rNoteStock: "ફક્ત જથ્થો.",
+        thSize: "સાઇઝ",
+        thCategory: "કેટેગરી",
+        thKgBox: "KG/Box",
+        thStock: "સ્ટોક (કાર્ટૂન + Box)",
+        thBoxes: "બોક્સ",
+        thStockKg: "સ્ટોક KG",
+        thAlert: "એલર્ટ (કાર્ટૂન)",
+        thStatus: "સ્થિતિ",
+        thTime: "સમય",
+        thType: "પ્રકાર",
+        thVendor: "પાર્ટી",
+        allTypes: "બધા પ્રકાર",
+        allVendors: "બધી પાર્ટી",
+        searchHistoryPh: "સાઇઝ કે પાર્ટી શોધો",
+        searchLabel: "શોધો",
+        showingLatest: "તાજેતરની {n} એન્ટ્રી બતાવી છે. જૂની જોવા તારીખ ઓછી કરો."
     },
     en: {
         connecting: "Connecting",
@@ -860,7 +1270,93 @@ const I18N = {
         codeLabel: "Code",
         codeBtn: "Open",
         wrongCode: "Wrong code. Try again.",
-        toastTakenElsewhere: "Another phone just changed this stock. Check the new number and try again."
+        toastTakenElsewhere: "Another phone just changed this stock. Check the new number and try again.",
+        tabVendors: "Vendors",
+        openFull: "Open the laptop version",
+        openBasic: "Open the phone version",
+        seeAll: "See all",
+        allGood: "Every size is above its alert limit",
+        recentChanges: "Recent changes",
+        totalBoxes: "Total boxes",
+        ofWeight: "of total weight",
+        alertOff: "Off",
+        sizesWord: "sizes",
+        recentSizes: "Recent sizes",
+        lastForSize: "Last changes for this size",
+        inStockLine: "In stock",
+        soldTo: "Sold to (vendor)",
+        noVendor: "No vendor",
+        newVendorOpt: "+ New vendor",
+        vendorHint: "Saved with Deduct, so the vendor report can show it.",
+        toastDeductedTo: "Deducted {n} box for {v}. Remaining {rem} box ({car} cartons)",
+        vendorsTitle: "Vendors",
+        vendorsSub: "The people you sell to. Pick one when you deduct stock.",
+        addVendor: "Add vendor",
+        editVendor: "Edit vendor",
+        vendorName: "Name",
+        vendorPhone: "Phone",
+        vendorCity: "City",
+        noVendors: "No vendors yet",
+        toastVendorSaved: "Vendor saved",
+        toastVendorDeleted: "Vendor deleted",
+        toastVendorHasSales: "This vendor has sales in the history, so it cannot be deleted.",
+        toastVendorExists: "A vendor with this name already exists.",
+        report: "Report",
+        reportBuilder: "Sales report",
+        reportBuilderSub: "What one vendor bought in a period.",
+        pickVendor: "Choose a vendor",
+        pickVendorLabel: "Vendor",
+        dateFrom: "From",
+        dateTo: "To",
+        p7: "Last 7 days",
+        pMonth: "This month",
+        pLastMonth: "Last month",
+        p3m: "Last 3 months",
+        pFy: "This financial year",
+        pAll: "All time",
+        makeReport: "Create report",
+        printReport: "Print or save as PDF",
+        downloadCsv: "Download CSV",
+        printStock: "Print stock report",
+        toastPickVendor: "Choose a vendor first",
+        toastBadRange: "The start date is after the end date",
+        reportEmpty: "No sales to this vendor in this period.",
+        rangeText: "{a} to {b}",
+        rSales: "Sales report",
+        rStock: "Stock report",
+        rSoldTo: "Sold to",
+        rPeriod: "Period",
+        rPrepared: "Prepared on",
+        rAsOn: "Stock as on",
+        rScope: "Sizes listed",
+        rBoxes: "Boxes",
+        rCartons: "Cartons",
+        rKg: "Weight (KG)",
+        rPieces: "Pieces",
+        rByCat: "By category",
+        rBySize: "Size by size",
+        rByDay: "Day by day",
+        rTotal: "Total",
+        rEntries: "Entries",
+        rDate: "Date",
+        rNote: "Quantities only. Sales that were undone are taken off.",
+        rNoteStock: "Quantities only.",
+        thSize: "Size",
+        thCategory: "Category",
+        thKgBox: "KG/box",
+        thStock: "Stock (cartons + box)",
+        thBoxes: "Boxes",
+        thStockKg: "Stock KG",
+        thAlert: "Alert (cartons)",
+        thStatus: "Status",
+        thTime: "Time",
+        thType: "Type",
+        thVendor: "Vendor",
+        allTypes: "All types",
+        allVendors: "All vendors",
+        searchHistoryPh: "Search size or vendor",
+        searchLabel: "Search",
+        showingLatest: "Showing the latest {n} entries. Narrow the dates to see older ones."
     }
 };
 
@@ -1019,12 +1515,17 @@ const SEED_SIZES = [
 
 // ---------- State ----------
 let sb = null; // the Supabase client once the phone is signed in
-let sizes = [], historyLog = [];
+let sizes = [], historyLog = [], vendors = [];
 let currentLang = 'gu', currentTab = 'dashboard', syncStatus = 'connecting';
-let selectedCategory = 'ALL', lowOnly = false, calcMode = 'kg', historyFilter = 'all';
+let selectedCategory = 'ALL', lowOnly = false, calcMode = 'kg', calcVendor = '', stockSort = { k: null, dir: 1 };
 let loaded = false, toastTimer, undoable = null;
 
 const hot = self.claude?.hot;
+// Two versions of one app. A script in the head picks one from the screen width before the first paint.
+const root = document.documentElement;
+if (!root.dataset.view) root.dataset.view = innerWidth >= 900 ? 'full' : 'basic';
+const isFull = () => root.dataset.view === 'full';
+const BASIC_TABS = ['dashboard', 'calculator'];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ico = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -1049,13 +1550,63 @@ const isLow = item => !fresh && cartonsOf(item) < alertLimit(item);
 const matches = (item, q) => !q || norm(item.name).includes(norm(q)) || catLabel(item.category).toLowerCase().includes(q.toLowerCase()) || (!!item.finish && (item.finish.toLowerCase().includes(q.toLowerCase()) || finishLabel(item.finish).includes(q)));
 const sortSizes = () => sizes.sort((a, b) => CATEGORIES.findIndex(c => c.key === a.category) - CATEGORIES.findIndex(c => c.key === b.category) || a.name.localeCompare(b.name, undefined, { numeric: true }) || FINISHES.indexOf(a.finish) - FINISHES.indexOf(b.finish));
 const stockText = (boxes, perCarton) => `${fmt(boxes)} ${t('boxShort')} (${fmt(Math.floor(boxes / perCarton))} ${t('cartoonWord')})`;
+const kgOf = s => s.stockBoxes * s.boxWeightKg;
+const looseOf = s => s.stockBoxes % s.boxesPerCartoon;
+const fmt1 = n => new Intl.NumberFormat('en-IN', { maximumFractionDigits: 1 }).format(n);
+const signed = n => `${n < 0 ? '\u2212' : ''}${fmt(Math.abs(n))}`;
+const byName = (a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+const sameId = (a, b) => a != null && b != null && String(a) === String(b);
+const vendorLabel = h => vendors.find(v => sameId(v.id, h.vendorId))?.name ?? h.vendorName ?? '';
+
+// Dates. Day arithmetic goes through Date so it stays right when a day is not 24 hours.
+const locale = () => currentLang === 'gu' ? 'gu-IN' : 'en-IN';
+const dayStart = (ts, add = 0) => { const d = new Date(ts); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + add).getTime(); };
+const ymd = d => d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : '';
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const fmtDate = ts => new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', year: 'numeric' }).format(ts);
+const fmtTime = ts => new Intl.DateTimeFormat(locale(), { hour: 'numeric', minute: '2-digit' }).format(ts);
+function whenText(ts) {
+  const k = dayStart(ts), today = dayStart(Date.now());
+  const day = k === today ? t('today') : k === dayStart(today, -1) ? t('yesterday') : new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' }).format(ts);
+  return `${day}, ${fmtTime(ts)}`;
+}
+// Ready-made periods for the report and the history filter. 'all' means no limit.
+function presetRange(p) {
+  const n = new Date(), y = n.getFullYear(), m = n.getMonth(), d = n.getDate();
+  switch (p) {
+    case 'today': return [new Date(y, m, d), new Date(y, m, d)];
+    case 'week': return [new Date(y, m, d - 6), new Date(y, m, d)];
+    case 'month': return [new Date(y, m, 1), new Date(y, m, d)];
+    case 'lastMonth': return [new Date(y, m - 1, 1), new Date(y, m, 0)];
+    case 'q': return [new Date(y, m - 3, d), new Date(y, m, d)];
+    case 'fy': return [new Date(m >= 3 ? y : y - 1, 3, 1), new Date(y, m, d)]; // the financial year starts on 1 April
+    default: return [null, null];
+  }
+}
+const PRESETS = [['today', 'today'], ['week', 'p7'], ['month', 'pMonth'], ['lastMonth', 'pLastMonth'], ['q', 'p3m'], ['fy', 'pFy'], ['all', 'pAll']];
+function renderPresets() {
+  const html = fn => PRESETS.map(([p, k]) => `<button type="button" class="chip sm" onclick="${fn}('${p}')">${t(k)}</button>`).join('');
+  $('rep-presets').innerHTML = html('setRepRange');
+  $('hist-presets').innerHTML = html('setHistRange');
+}
+
+// CSV that Excel opens with Gujarati text intact (BOM), and cannot run as a formula
+const csvCell = c => { let s = c == null ? '' : String(c); if (typeof c === 'string' && /^[=+@-]/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+const toCsv = rows => '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+function downloadFile(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+const fileDate = () => ymd(new Date());
 
 function persist() {
   hot?.snapshot(() => ({
-    lang: currentLang, tab: currentTab, cat: selectedCategory, low: lowOnly, hf: historyFilter,
+    lang: currentLang, tab: currentTab, cat: selectedCategory, low: lowOnly,
     q: $('stock-search').value, cq: $('chart-search').value,
     calcSize: $('calc-size-select').value, mode: calcMode, w: $('calc-weight-input').value,
-    local: sb ? null : { sizes, historyLog }
+    local: sb ? null : { sizes, historyLog, vendors }
   }));
 }
 
@@ -1071,10 +1622,13 @@ function applyLanguage() {
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   $('stock-search').placeholder = t('searchStockPh');
   $('chart-search').placeholder = t('searchChartPh');
+  $('hist-q').placeholder = t('searchHistoryPh');
+  renderPresets();
   document.querySelectorAll('.seg button[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === currentLang));
   setSyncBadge(syncStatus);
   renderCalcMode();
   renderAll();
+  renderReport();
 }
 
 // ---------- Status and toast ----------
@@ -1111,8 +1665,9 @@ window.showToast = function (msg, isError = false, action) {
 const COLS = { category: 'category', name: 'name', finish: 'finish', boxType: 'box_type', pieces: 'pieces', boxWeightKg: 'box_weight_kg', boxesPerCartoon: 'boxes_per_carton', stockBoxes: 'stock_boxes', lowStockThresholdCartoons: 'low_stock_threshold_cartons' };
 const toRow = data => Object.fromEntries(Object.entries(data).filter(([k]) => k in COLS).map(([k, v]) => [COLS[k], v]));
 const fromRow = r => ({ id: r.id, ...Object.fromEntries(Object.entries(COLS).map(([k, c]) => [k, r[c]])), boxWeightKg: Number(r.box_weight_kg) });
-const toLog = e => ({ ts: new Date(e.timestamp).toISOString(), type: e.type, undo: !!e.undo, size_id: e.sizeId ?? null, name: e.name ?? null, category: e.category ?? null, finish: e.finish ?? '', boxes: e.boxes ?? null, weight_kg: e.weightKg ?? null, remaining: e.remaining ?? null, remaining_cartons: e.remainingCartons ?? null });
-const fromLog = r => ({ id: r.id, type: r.type, undo: r.undo, sizeId: r.size_id, name: r.name, category: r.category, finish: r.finish, boxes: r.boxes, weightKg: Number(r.weight_kg), remaining: r.remaining, remainingCartons: r.remaining_cartons, timestamp: Date.parse(r.ts) });
+const toLog = e => ({ ts: new Date(e.timestamp).toISOString(), type: e.type, undo: !!e.undo, size_id: e.sizeId ?? null, name: e.name ?? null, category: e.category ?? null, finish: e.finish ?? '', boxes: e.boxes ?? null, weight_kg: e.weightKg ?? null, remaining: e.remaining ?? null, remaining_cartons: e.remainingCartons ?? null, vendor_id: e.vendorId ?? null, vendor_name: e.vendorName ?? null });
+const fromLog = r => ({ id: r.id, type: r.type, undo: r.undo, sizeId: r.size_id, name: r.name, category: r.category, finish: r.finish, boxes: r.boxes, weightKg: Number(r.weight_kg), remaining: r.remaining, remainingCartons: r.remaining_cartons, timestamp: Date.parse(r.ts), vendorId: r.vendor_id ?? null, vendorName: r.vendor_name ?? '' });
+const fromVendor = r => ({ id: r.id, name: r.name, phone: r.phone ?? '', city: r.city ?? '' });
 const failed = err => { console.error('Sync error:', err); setSyncBadge('error'); };
 
 // Read both tables. A second call while one is running makes it go round once more, so the screen never ends on old numbers.
@@ -1122,13 +1677,15 @@ function refresh() {
   refreshing = (async () => {
     do {
       again = false;
-      const [s, h] = await Promise.all([
+      const [s, h, v] = await Promise.all([
         sb.from('ff_sizes').select('*').retry(false), // no built-in retries: a phone without signal should say so now, the timer below tries again
-        sb.from('ff_history').select('*').order('ts', { ascending: false }).limit(60).retry(false)
+        sb.from('ff_history').select('*').order('ts', { ascending: false }).limit(60).retry(false),
+        sb.from('ff_vendors').select('*').order('name').retry(false)
       ]);
       if (s.error) throw s.error;
       sizes = s.data.map(fromRow); sortSizes();
       if (!h.error) historyLog = h.data.map(fromLog);
+      if (!v.error) vendors = v.data.map(fromVendor).sort(byName); // the stock still works if the vendor table is missing
       loaded = true;
       setSyncBadge('live');
       renderAll();
@@ -1179,6 +1736,54 @@ async function zeroAllStock() {
   }
   await Promise.all(sizes.filter(s => s.stockBoxes !== 0).map(s => writeSize(s.id, { stockBoxes: 0 })));
 }
+// History for the laptop screens and reports: any period, one vendor, add or deduct. Pages of up to 1000 rows, newest first.
+async function fetchHistory({ from, to, vendorId, type, limit = 500 } = {}) {
+  if (!sb) return historyLog.filter(h => (from == null || h.timestamp >= from) && (to == null || h.timestamp < to) && (vendorId == null || vendorId === '' || sameId(h.vendorId, vendorId)) && (!type || h.type === type)).slice(0, limit);
+  const out = [];
+  for (let start = 0; start < limit; start += 1000) {
+    const size = Math.min(1000, limit - start);
+    let q = sb.from('ff_history').select('*').order('ts', { ascending: false }).range(start, start + size - 1).retry(false);
+    if (from != null) q = q.gte('ts', new Date(from).toISOString());
+    if (to != null) q = q.lt('ts', new Date(to).toISOString());
+    if (vendorId != null && vendorId !== '') q = q.eq('vendor_id', vendorId);
+    if (type) q = q.eq('type', type);
+    const { data, error } = await q;
+    if (error) throw error;
+    out.push(...data.map(fromLog));
+    if (data.length < size) break;
+  }
+  return out;
+}
+
+async function saveVendor(id, data) {
+  if (sb) {
+    if (id != null) {
+      const { error } = await sb.from('ff_vendors').update(data).eq('id', id);
+      if (error) throw error;
+      await afterWrite();
+      return id;
+    }
+    const { data: row, error } = await sb.from('ff_vendors').insert(data).select('id').single();
+    if (error) throw error;
+    await afterWrite();
+    return row.id;
+  }
+  if (vendors.some(v => !sameId(v.id, id) && v.name.trim().toLowerCase() === data.name.toLowerCase())) throw Object.assign(new Error('Vendor exists'), { code: '23505' });
+  if (id != null) vendors = vendors.map(v => sameId(v.id, id) ? { ...v, ...data } : v);
+  else { id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); vendors.push({ id, ...data }); }
+  vendors.sort(byName); saveLocal(); renderAll();
+  return id;
+}
+async function removeVendor(id) {
+  if (sb) {
+    const { error } = await sb.from('ff_vendors').delete().eq('id', id); // fails with 23503 while sales are linked to this vendor
+    if (error) throw error;
+    return afterWrite();
+  }
+  if (historyLog.some(h => sameId(h.vendorId, id))) throw Object.assign(new Error('Vendor has sales'), { code: '23503' });
+  vendors = vendors.filter(v => !sameId(v.id, id)); saveLocal(); renderAll();
+}
+
 const logItem = item => ({ sizeId: item.id, name: item.name, category: item.category, ...(item.finish ? { finish: item.finish } : {}) });
 async function addLog(entry) {
   entry.timestamp = Date.now();
@@ -1187,7 +1792,7 @@ async function addLog(entry) {
     if (error) throw error;
     return afterWrite();
   }
-  historyLog = [{ id: 'h' + entry.timestamp, ...entry }, ...historyLog].slice(0, 60); saveLocal(); renderHistory();
+  historyLog = [{ id: 'h' + entry.timestamp, ...entry }, ...historyLog].slice(0, 1000); saveLocal(); renderAll();
 }
 // The stock has already changed when the note is written, so a failed note must not look like a failed change (a retry would add twice)
 const logQuietly = entry => addLog(entry).catch(err => { console.error('History entry not saved:', err); afterWrite(); });
@@ -1195,7 +1800,7 @@ const logQuietly = entry => addLog(entry).catch(err => { console.error('History 
 // Without Supabase set up, the stock is kept on this phone only. Every size starts at 0 stock, as in SEED_SIZES.
 // With Supabase set up but unreachable, show nothing rather than numbers that may be old.
 const LOCAL_KEY = 'ff-stock-local';
-const saveLocal = () => { if (!sb && syncStatus === 'demo') try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ sizes, historyLog })); } catch {} }; // storage can be unavailable
+const saveLocal = () => { if (!sb && syncStatus === 'demo') try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ sizes, historyLog, vendors })); } catch {} }; // storage can be unavailable
 function loadLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY)); } catch { return null; } }
 function startLocal(status, saved) {
   sb = null;
@@ -1203,6 +1808,7 @@ function startLocal(status, saved) {
   const kept = status === 'demo' ? saved ?? loadLocal() : null;
   sizes = kept?.sizes ?? (status === 'error' ? [] : SEED_SIZES.map(s => ({ ...s }))); sortSizes();
   historyLog = kept?.historyLog ?? [];
+  vendors = kept?.vendors ?? [];
   setSyncBadge(status);
   renderAll();
 }
@@ -1240,6 +1846,7 @@ function watch() {
   sb.channel('ff-stock')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ff_sizes' }, soon)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ff_history' }, soon)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'ff_vendors' }, soon)
     .subscribe();
   setInterval(() => { if (!document.hidden) soon(); }, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(); });
@@ -1269,18 +1876,31 @@ function renderAll() {
   fresh = sizes.length > 0 && sizes.every(s => s.stockBoxes === 0);
   renderDashboard();
   populateCalcSizeDropdown();
+  populateVendorSelects();
   updateCalculator();
   renderChartList();
-  renderHistory();
+  renderVendors();
+  if (currentTab === 'history') loadHistoryDesk();
+  $('view-switch').textContent = t(isFull() ? 'openBasic' : 'openFull');
   persist();
 }
 
 window.switchTab = function (tabId) {
+  if (!isFull() && !BASIC_TABS.includes(tabId)) tabId = 'dashboard'; // the phone version has two tabs
   currentTab = tabId;
   document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.id === `tab-${tabId}`));
   document.querySelectorAll('.nav button').forEach(b => b.id === `nav-${tabId}` ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  if (tabId === 'history') loadHistoryDesk();
   window.scrollTo({ top: 0 });
   persist();
+};
+
+window.setView = function (v = isFull() ? 'basic' : 'full') {
+  root.dataset.view = v;
+  try { localStorage.setItem('ff-view', v); } catch {}
+  if (!BASIC_TABS.includes(currentTab) && !isFull()) switchTab('dashboard');
+  renderAll();
+  window.scrollTo({ top: 0 });
 };
 
 function buildCategoryControls() {
@@ -1309,11 +1929,13 @@ function groupRows(list, rowHtml) {
 
 function renderDashboard() {
   const q = $('stock-search').value.trim();
-  const lowCount = sizes.filter(isLow).length, okCount = sizes.length - lowCount;
-  const kg = sizes.reduce((n, s) => n + s.stockBoxes * s.boxWeightKg, 0);
+  const lowItems = sizes.filter(isLow);
+  const lowCount = lowItems.length, okCount = sizes.length - lowCount;
+  const kg = sizes.reduce((n, s) => n + kgOf(s), 0);
 
   // Summary
   $('stat-total-sizes').textContent = fmt(sizes.length);
+  $('stat-total-boxes').textContent = fmt(sizes.reduce((n, s) => n + s.stockBoxes, 0));
   setFig('stat-total-cartoons', fmt(sizes.reduce((n, s) => n + Math.floor(cartonsOf(s)), 0)));
   $('stat-total-kg').textContent = `${fmt(Math.round(kg))} KG`;
   $('stat-low-stock').textContent = lowCount;
@@ -1325,6 +1947,9 @@ function renderDashboard() {
   $('header-alert-badge').hidden = lowCount === 0;
   $('header-alert-count').textContent = lowCount;
   $('header-alert-badge').setAttribute('aria-label', `${lowCount} ${t('lowStock')}`);
+  renderCatCards(kg);
+  renderLowPanel(lowItems);
+  renderRecentPanel();
 
   // Filters
   document.querySelectorAll('.chip[data-cat]').forEach(b => {
@@ -1336,8 +1961,9 @@ function renderDashboard() {
   $('low-bar-count').textContent = `${lowCount} ${t('lowStock')}`;
 
   const list = sizes.filter(s => (selectedCategory === 'ALL' || s.category === selectedCategory) && matches(s, q) && (!lowOnly || isLow(s)));
+  const empty = `<div class="card empty">${t(syncStatus === 'error' ? 'syncError' : loaded ? 'noSizeFound' : 'loading')}</div>`;
   $('stock-list').innerHTML = list.length ? groupRows(list, item => {
-    const cartons = Math.floor(cartonsOf(item)), loose = item.stockBoxes % item.boxesPerCartoon, low = isLow(item);
+    const cartons = Math.floor(cartonsOf(item)), loose = looseOf(item), low = isLow(item);
     const level = levelPct(item);
     return `
     <button type="button" class="srow${low ? ' low' : ''}" data-id="${esc(item.id)}" title="${t('calcJump')}" onclick="jumpToCalculator(this.dataset.id)">
@@ -1347,13 +1973,131 @@ function renderDashboard() {
       </span>
       <span class="srow-fig">
         <span class="fig">${fmt(cartons)}<small>${t('cartoonWord')}${loose ? ` + ${loose} ${t('boxShort')}` : ''}</small></span>
-        <span class="srow-sub">${fmt(item.stockBoxes)} ${t('boxShort')}</span>
+        <span class="srow-sub">${fmt(item.stockBoxes)} ${t('boxShort')}${item.boxWeightKg > 0 ? ` · ${fmt(Math.round(kgOf(item)))} KG` : ''}</span>
       </span>
       ${ico('chevron-right')}
       <span class="meter"><i style="--p:${level.toFixed(1)}%"></i></span>
     </button>`;
-  }) : `<div class="card empty">${t(syncStatus === 'error' ? 'syncError' : loaded ? 'noSizeFound' : 'loading')}</div>`;
+  }) : empty;
+  renderStockTable(list, empty);
 }
+
+// One card for each category: cartons, boxes, weight, and its share of the total weight
+function renderCatCards(totalKg) {
+  $('cat-cards').innerHTML = CATEGORIES.map(c => {
+    const items = sizes.filter(s => s.category === c.key);
+    const cartons = items.reduce((n, s) => n + Math.floor(cartonsOf(s)), 0);
+    const boxes = items.reduce((n, s) => n + s.stockBoxes, 0);
+    const kg = items.reduce((n, s) => n + kgOf(s), 0);
+    const low = items.filter(isLow).length;
+    const pct = totalKg > 0 ? Math.round(kg / totalKg * 100) : 0;
+    return `<button type="button" class="ccard" data-cat="${c.key}" aria-pressed="${selectedCategory === c.key}" onclick="pickCategory('${c.key}')">
+      <span class="ccard-top"><span>${c.chip}</span>${low ? `<span class="badge-low">${low} ${t('lowBadge')}</span>` : ''}</span>
+      <span class="ccard-fig">${fmt(cartons)}<small>${t('cartoonWord')}</small></span>
+      <span class="ccard-meter" title="${pct}% ${t('ofWeight')}"><span class="ccard-bar"><i style="--p:${pct}%"></i></span><span class="ccard-pct">${pct}%</span></span>
+      <span class="ccard-sub"><span>${fmt(boxes)} ${t('boxShort')}</span><span>${fmt(Math.round(kg))} KG</span></span>
+    </button>`;
+  }).join('');
+}
+window.pickCategory = function (key) {
+  setCategory(selectedCategory === key ? 'ALL' : key);
+  $('stock-tools').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+// The sizes that are lowest against their alert limit: five on the laptop, three on the phone
+function renderLowPanel(lowItems) {
+  const top = lowItems.map(s => ({ s, r: cartonsOf(s) / Math.max(alertLimit(s), 1) })).sort((a, b) => a.r - b.r).slice(0, isFull() ? 5 : 3).map(x => x.s);
+  $('low-see-all').hidden = !lowItems.length;
+  $('low-see-all').textContent = `${t('seeAll')} (${lowItems.length})`;
+  $('low-items').innerHTML = top.length ? top.map(s => {
+    const loose = looseOf(s);
+    return `<button type="button" class="mrow" data-id="${esc(s.id)}" onclick="jumpToCalculator(this.dataset.id)">
+      <span><span class="mrow-name"><span class="size-tag">${esc(s.name)}</span>${s.boxType ? `<span class="cat">(${esc(s.boxType)})</span>` : ''}${finishChip(s)}</span>
+      <span class="mrow-sub">${catLabel(s.category)} · ${t('alertLabel')} ${alertLimit(s)} ${t('cartoonWord')}</span></span>
+      <span class="srow-fig"><span class="fig low">${fmt(Math.floor(cartonsOf(s)))}<small>${t('cartoonWord')}${loose ? ` + ${loose} ${t('boxShort')}` : ''}</small></span></span>
+    </button>`;
+  }).join('') : `<p class="panel-empty">${t(!sizes.length ? (syncStatus === 'error' ? 'syncError' : 'loading') : fresh ? 'freshHint' : 'allGood')}</p>`;
+}
+
+// The latest stock changes: five on the laptop, four on the phone
+function renderRecentPanel() {
+  const rows = historyLog.slice(0, isFull() ? 5 : 4);
+  $('recent-items').innerHTML = rows.length ? rows.map(h => {
+    if (h.type === 'reset') return `<div class="mrow with-ico"><span class="log-ico">${ico('rotate-ccw')}</span><span><span class="mrow-name">${t('resetLogText')}</span><span class="mrow-sub">${whenText(h.timestamp)}</span></span><span></span></div>`;
+    const add = h.type === 'add';
+    return `<div class="mrow with-ico"><span class="log-ico ${add ? 'add' : 'deduct'}">${ico(add ? 'package-plus' : 'package-minus')}</span>
+      <span><span class="mrow-name">${esc(h.name)}${h.finish ? `<span class="cat">${finishLabel(h.finish)}</span>` : ''}${h.undo ? `<span class="undo-tag">${t('undo')}</span>` : ''}</span>
+      <span class="mrow-sub">${whenText(h.timestamp)}${vendorLabel(h) ? ` · ${esc(vendorLabel(h))}` : ''}</span></span>
+      <span class="fig ${add ? 'add' : 'deduct'}">${add ? '+' : '\u2212'}${fmt(h.boxes)}<small> ${t('boxShort')}</small></span></div>`;
+  }).join('') : `<p class="panel-empty">${t('noHistory')}</p>`;
+}
+
+// Stock table for the laptop: sortable, with totals. Without a sort it is grouped by category.
+const STOCK_COLS = [['name', 'thSize'], ['cat', 'thCategory'], ['finish', 'labelFinish'], ['pieces', 'pcsBox', 1], ['kgBox', 'thKgBox', 1], ['bpc', 'boxCartoon', 1], ['cartons', 'thStock', 1], ['boxes', 'thBoxes', 1], ['kg', 'thStockKg', 1], ['alert', 'thAlert', 1], ['status', 'thStatus']];
+let lastStockList = [];
+function sortVal(s, k) {
+  switch (k) {
+    case 'name': return s.name;
+    case 'cat': return CATEGORIES.findIndex(c => c.key === s.category);
+    case 'finish': return FINISHES.indexOf(s.finish);
+    case 'pieces': return s.pieces;
+    case 'kgBox': return s.boxWeightKg;
+    case 'bpc': return s.boxesPerCartoon;
+    case 'cartons': return cartonsOf(s);
+    case 'boxes': return s.stockBoxes;
+    case 'kg': return kgOf(s);
+    case 'alert': return alertLimit(s);
+    default: return isLow(s) ? 0 : 1;
+  }
+}
+function applySort(list) {
+  if (!stockSort.k) return list;
+  const { k, dir } = stockSort;
+  return [...list].sort((a, b) => {
+    const x = sortVal(a, k), y = sortVal(b, k);
+    return (typeof x === 'string' ? x.localeCompare(y, undefined, { numeric: true }) : x - y) * dir || a.name.localeCompare(b.name, undefined, { numeric: true });
+  });
+}
+// First tap sorts up, second down, third back to the category order
+window.sortStock = function (k) {
+  stockSort = stockSort.k !== k ? { k, dir: 1 } : stockSort.dir === 1 ? { k, dir: -1 } : { k: null, dir: 1 };
+  renderDashboard();
+};
+function renderStockTable(list, empty) {
+  const rows = applySort(list);
+  lastStockList = rows;
+  if (!rows.length) { $('stock-table').innerHTML = empty; return; }
+  const head = STOCK_COLS.map(([k, label, n]) => `<th${n ? ' class="n"' : ''}${stockSort.k === k ? ` aria-sort="${stockSort.dir === 1 ? 'ascending' : 'descending'}"` : ''}><button type="button" class="th-sort" onclick="sortStock('${k}')">${t(label)}${ico('chevron-down')}</button></th>`).join('');
+  const rowHtml = s => {
+    const low = isLow(s), loose = looseOf(s);
+    return `<tr class="row${low ? ' low' : ''}" data-id="${esc(s.id)}" onclick="jumpToCalculator(this.dataset.id)">
+      <td><button type="button" class="size-link"><span class="size-tag">${esc(s.name)}</span></button>${s.boxType ? ` <span class="cat">(${esc(s.boxType)})</span>` : ''}</td>
+      <td>${catLabel(s.category)}</td>
+      <td>${FINISHES.includes(s.finish) ? finishChip(s) : '<span class="muted">–</span>'}</td>
+      <td class="n">${fmt(s.pieces)}</td>
+      <td class="n">${s.boxWeightKg > 0 ? Number(s.boxWeightKg).toFixed(3) : `<span class="unset">${t('setIt')}</span>`}</td>
+      <td class="n">${s.boxesPerCartoon}</td>
+      <td class="n"><b>${fmt(Math.floor(cartonsOf(s)))}</b>${loose ? ` + ${loose} ${t('boxShort')}` : ''}</td>
+      <td class="n">${fmt(s.stockBoxes)}</td>
+      <td class="n">${s.boxWeightKg > 0 ? fmt1(kgOf(s)) : '<span class="muted">–</span>'}</td>
+      <td class="n">${alertLimit(s) || `<span class="muted">${t('alertOff')}</span>`}</td>
+      <td>${low ? `<span class="badge-low">${t('lowStockAlert')}</span>` : `<span class="muted">${t('ok')}</span>`}</td>
+    </tr>`;
+  };
+  const body = stockSort.k ? rows.map(rowHtml).join('') : CATEGORIES.map(c => ({ c, items: rows.filter(s => s.category === c.key) })).filter(g => g.items.length).map(({ c, items }) => {
+    const low = items.filter(isLow).length;
+    return `<tr class="grp"><td colspan="11">${c.label}<span class="muted"> · ${items.length}</span>${low ? `<span class="low-count low-text">${low} ${t('lowBadge')}</span>` : ''}</td></tr>${items.map(rowHtml).join('')}`;
+  }).join('');
+  const sum = f => rows.reduce((n, s) => n + f(s), 0);
+  $('stock-table').innerHTML = `<div class="tablewrap"><table class="dt"><thead><tr>${head}</tr></thead><tbody>${body}</tbody>
+    <tfoot><tr><td colspan="6">${t('rTotal')} · ${rows.length} ${t('sizesWord')}</td><td class="n">${fmt(sum(s => Math.floor(cartonsOf(s))))}</td><td class="n">${fmt(sum(s => s.stockBoxes))}</td><td class="n">${fmt1(sum(kgOf))}</td><td colspan="2"></td></tr></tfoot></table></div>`;
+}
+
+window.exportStockCsv = function () {
+  const rows = [[t('thCategory'), t('thSize'), t('labelFinish'), t('pcsBox'), t('thKgBox'), t('boxCartoon'), t('rCartons'), t('looseBoxes'), t('rBoxes'), t('thStockKg'), t('thAlert'), t('thStatus')]];
+  for (const s of lastStockList) rows.push([catLabel(s.category), s.name, s.finish || '', s.pieces, s.boxWeightKg > 0 ? s.boxWeightKg : '', s.boxesPerCartoon, Math.floor(cartonsOf(s)), looseOf(s), s.stockBoxes, s.boxWeightKg > 0 ? Math.round(kgOf(s) * 1000) / 1000 : '', alertLimit(s), isLow(s) ? t('lowStockAlert') : t('ok')]);
+  downloadFile(`force-fasteners-stock-${fileDate()}.csv`, toCsv(rows));
+};
 
 // Share the low-stock list as text (WhatsApp, notes). Falls back to the clipboard.
 window.copyLowList = async function () {
@@ -1414,12 +2158,13 @@ function calcFor(item) {
 
 function updateCalculator() {
   const item = sizes.find(s => s.id === $('calc-size-select').value);
-  if (!item) { $('calc-size-info').innerHTML = ''; return; }
+  if (!item) { $('calc-size-info').innerHTML = ''; $('calc-recent').hidden = true; $('calc-last').hidden = true; return; }
   const c = calcFor(item);
   const card = $('calc-size-info');
   card.classList.toggle('low', isLow(item));
   card.innerHTML = `<div class="sizecard-top"><span class="size-tag">${esc(item.name)}</span>${item.boxType ? `<span class="cat">(${esc(item.boxType)})</span>` : ''}${finishChip(item)}${isLow(item) ? `<span class="badge-low">${t('lowStockAlert')}</span>` : ''}</div>
     <div class="sizecard-meta"><span>${item.pieces} ${t('pcsBox')}</span><span>${item.boxWeightKg > 0 ? `${Number(item.boxWeightKg).toFixed(3)} KG/${t('boxShort')}` : `<b class="unset">${t('noWeightSet')}</b>`}</span><span>${item.boxesPerCartoon} ${t('boxCartoon')}</span></div>
+    <p class="sizecard-stock">${t('inStockLine')}: ${fmt(Math.floor(cartonsOf(item)))} ${t('cartoonWord')}${looseOf(item) ? ` + ${looseOf(item)} ${t('boxShort')}` : ''} <small>· ${fmt(item.stockBoxes)} ${t('boxShort')}${item.boxWeightKg > 0 ? ` · ${fmt(Math.round(kgOf(item)))} KG` : ''}</small></p>
     <span class="meter"><i style="--p:${levelPct(item).toFixed(1)}%"></i></span>`;
   setFig('calc-result-boxes', fmt(c.boxes));
   $('calc-result-rem-kg').textContent = calcMode === 'kg' ? `${c.rem} ${t('extraKg')}` : `${c.kg} KG`;
@@ -1433,7 +2178,35 @@ function updateCalculator() {
   add.textContent = c.boxes ? stockText(item.stockBoxes + c.boxes, item.boxesPerCartoon) : '–';
   ded.classList.toggle('bad', c.boxes > item.stockBoxes);
   ded.textContent = !c.boxes ? '–' : c.boxes > item.stockBoxes ? t('notEnough') : stockText(item.stockBoxes - c.boxes, item.boxesPerCartoon);
+  renderRecentSizes();
+  renderCalcLast(item);
   persist();
+}
+
+// Sizes used lately, one tap away. Kept on this device only.
+let recentSizes = [];
+function loadRecent() { try { recentSizes = JSON.parse(localStorage.getItem('ff-recent-sizes')) || []; } catch { recentSizes = []; } }
+function noteRecent(id) {
+  recentSizes = [id, ...recentSizes.filter(x => x !== id)].slice(0, 6);
+  try { localStorage.setItem('ff-recent-sizes', JSON.stringify(recentSizes)); } catch {}
+  renderRecentSizes();
+}
+function renderRecentSizes() {
+  const items = recentSizes.map(id => sizes.find(s => s.id === id)).filter(Boolean);
+  const box = $('calc-recent'), cur = $('calc-size-select').value;
+  box.hidden = !items.length;
+  box.innerHTML = items.length ? `<span class="k">${t('recentSizes')}</span><div class="rchips">${items.map(s => `<button type="button" class="rchip" aria-pressed="${s.id === cur}" data-id="${esc(s.id)}" onclick="pickSize(this.dataset.id)">${esc(s.name)}${FINISHES.includes(s.finish) ? ` · ${finishLabel(s.finish)}` : ''}</button>`).join('')}</div>` : '';
+}
+window.pickSize = function (id) { $('calc-size-select').value = id; updateCalculator(); };
+// The last three changes made to the size on screen
+function renderCalcLast(item) {
+  const rows = historyLog.filter(h => h.type !== 'reset' && h.sizeId === item.id).slice(0, 3);
+  const box = $('calc-last');
+  box.hidden = !rows.length;
+  box.innerHTML = rows.length ? `<h3 class="h3">${t('lastForSize')}</h3>${rows.map(h => {
+    const add = h.type === 'add';
+    return `<div class="mrow"><span><span class="mrow-name">${whenText(h.timestamp)}${h.undo ? `<span class="undo-tag">${t('undo')}</span>` : ''}</span><span class="mrow-sub">${t('remainingLabel')}: ${fmt(h.remaining)} ${t('boxShort')}${vendorLabel(h) ? ` · ${esc(vendorLabel(h))}` : ''}</span></span><span class="fig ${add ? 'add' : 'deduct'}">${add ? '+' : '\u2212'}${fmt(h.boxes)}<small> ${t('boxShort')}</small></span></div>`;
+  }).join('')}` : '';
 }
 
 window.setQuickWeight = function (n) {
@@ -1461,6 +2234,7 @@ window.executeStockAction = async function (type) {
   if (!item) return;
   if (sbConfig && !sb && syncStatus === 'connecting') return showToast(t('toastNotConnected'), true);
   const c = calcFor(item);
+  const vendor = type === 'deduct' && isFull() ? vendors.find(v => sameId(v.id, $('calc-vendor').value)) : null; // only a laptop sale carries a vendor
   if (calcMode === 'kg' && !(item.boxWeightKg > 0)) return showToast(t('toastNoWeight'), true);
   if (c.boxes < 1) return showToast(t(calcMode === 'kg' ? 'toastInvalidWeight' : 'toastInvalidQty'), true);
   if (type === 'deduct' && c.boxes > item.stockBoxes) return showToast(tf('toastInsufficient', { stock: item.stockBoxes }), true);
@@ -1469,10 +2243,11 @@ window.executeStockAction = async function (type) {
   try {
     const remaining = await adjustStock(item.id, type === 'add' ? c.boxes : -c.boxes);
     const remainingCartons = Math.floor(remaining / item.boxesPerCartoon);
-    undoable = { id: item.id, type, boxes: c.boxes };
-    showToast(tf(type === 'add' ? 'toastAdded' : 'toastDeducted', { n: c.boxes, rem: remaining, car: remainingCartons }), false, { label: t('undo'), fn: undoLast });
+    undoable = { id: item.id, type, boxes: c.boxes, vendorId: vendor?.id ?? null, vendorName: vendor?.name ?? null };
+    showToast(tf(type === 'add' ? 'toastAdded' : vendor ? 'toastDeductedTo' : 'toastDeducted', { n: c.boxes, rem: remaining, car: remainingCartons, v: vendor?.name ?? '' }), false, { label: t('undo'), fn: undoLast });
     clearWeight();
-    await logQuietly({ type, ...logItem(item), boxes: c.boxes, weightKg: c.kg, remaining, remainingCartons });
+    noteRecent(item.id);
+    await logQuietly({ type, ...logItem(item), boxes: c.boxes, weightKg: c.kg, remaining, remainingCartons, ...(vendor ? { vendorId: vendor.id, vendorName: vendor.name } : {}) });
   } catch (err) {
     console.error(err);
     if (err?.code === '23514') { afterWrite(); return showToast(t('toastTakenElsewhere'), true); } // another phone took the stock first
@@ -1491,7 +2266,7 @@ async function undoLast() {
   try {
     const remaining = await adjustStock(item.id, u.type === 'add' ? -u.boxes : u.boxes);
     showToast(t('toastUndone'));
-    await logQuietly({ type: u.type === 'add' ? 'deduct' : 'add', undo: true, ...logItem(item), boxes: u.boxes, weightKg: Math.round(u.boxes * item.boxWeightKg * 1000) / 1000, remaining, remainingCartons: Math.floor(remaining / item.boxesPerCartoon) });
+    await logQuietly({ type: u.type === 'add' ? 'deduct' : 'add', undo: true, ...logItem(item), boxes: u.boxes, weightKg: Math.round(u.boxes * item.boxWeightKg * 1000) / 1000, remaining, remainingCartons: Math.floor(remaining / item.boxesPerCartoon), ...(u.type === 'deduct' && u.vendorId != null ? { vendorId: u.vendorId, vendorName: u.vendorName } : {}) }); // an undone sale stays with its vendor, so the report can take it off
   } catch (err) {
     console.error(err);
     if (err?.code === '23514') { afterWrite(); return showToast(t('toastTakenElsewhere'), true); }
@@ -1503,18 +2278,20 @@ async function undoLast() {
 function renderChartList() {
   const q = $('chart-search').value.trim();
   const list = sizes.filter(s => matches(s, q));
-  $('chart-list').innerHTML = list.length ? groupRows(list, item => `
-    <button type="button" class="srow crow" data-id="${esc(item.id)}" aria-label="${t('edit')} ${esc(item.name)}" onclick="openSizeModal(this.dataset.id)">
-      <span class="srow-top"><span class="size-tag">${esc(item.name)}</span>${item.boxType ? `<span class="cat">(${esc(item.boxType)})</span>` : ''}${finishChip(item)}</span>
-      ${ico('pencil')}
-      <span class="kv">
-        <span><span class="k">${t('piecesLabel')}</span><span class="v">${item.pieces}</span></span>
-        <span><span class="k">${t('weightLabel')}</span><span class="v${item.boxWeightKg > 0 ? '' : ' unset'}">${item.boxWeightKg > 0 ? Number(item.boxWeightKg).toFixed(3) : t('setIt')}</span></span>
-        <span><span class="k">${t('cbShort')}</span><span class="v">${item.boxesPerCartoon}</span></span>
-        <span><span class="k">${t('stockLabel')}</span><span class="v">${fmt(item.stockBoxes)}</span></span>
-        <span><span class="k">${t('alertLabel')}</span><span class="v">${alertLimit(item)}</span></span>
-      </span>
-    </button>`) : `<div class="card empty">${t(syncStatus === 'error' ? 'syncError' : loaded ? 'noSizeFound' : 'loading')}</div>`;
+  if (!list.length) { $('chart-list').innerHTML = `<div class="card empty">${t(syncStatus === 'error' ? 'syncError' : loaded ? 'noSizeFound' : 'loading')}</div>`; return; }
+  const rowHtml = s => `<tr class="row" data-id="${esc(s.id)}" onclick="openSizeModal(this.dataset.id)">
+      <td><button type="button" class="size-link" aria-label="${t('edit')} ${esc(s.name)}"><span class="size-tag">${esc(s.name)}</span></button>${s.boxType ? ` <span class="cat">(${esc(s.boxType)})</span>` : ''}</td>
+      <td>${FINISHES.includes(s.finish) ? finishChip(s) : '<span class="muted">–</span>'}</td>
+      <td class="n">${fmt(s.pieces)}</td>
+      <td class="n">${s.boxWeightKg > 0 ? Number(s.boxWeightKg).toFixed(3) : `<span class="unset">${t('setIt')}</span>`}</td>
+      <td class="n">${s.boxesPerCartoon}</td>
+      <td class="n">${fmt(s.stockBoxes)}</td>
+      <td class="n">${alertLimit(s) || `<span class="muted">${t('alertOff')}</span>`}</td>
+      <td class="icon-cell">${ico('pencil')}</td>
+    </tr>`;
+  const body = CATEGORIES.map(c => ({ c, items: list.filter(s => s.category === c.key) })).filter(g => g.items.length)
+    .map(({ c, items }) => `<tr class="grp"><td colspan="8">${c.label}<span class="muted"> · ${items.length}</span></td></tr>${items.map(rowHtml).join('')}`).join('');
+  $('chart-list').innerHTML = `<div class="tablewrap"><table class="dt"><thead><tr><th>${t('thSize')}</th><th>${t('labelFinish')}</th><th class="n">${t('pcsBox')}</th><th class="n">${t('thKgBox')}</th><th class="n">${t('boxCartoon')}</th><th class="n">${t('stockLabel')} (${t('boxShort')})</th><th class="n">${t('thAlert')}</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 // Two taps to delete, inside the edit dialog: the first arms the button, the second deletes
@@ -1588,48 +2365,259 @@ window.confirmResetAllStock = async function () {
   } finally { btn.disabled = false; }
 };
 
-// ---------- History: grouped by day ----------
-window.setHistoryFilter = function (f) { historyFilter = f; renderHistory(); persist(); };
-
-function renderHistory() {
-  document.querySelectorAll('#history-filters .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.hf === historyFilter));
-  const el = $('history-list');
-  const list = historyLog.filter(h => historyFilter === 'all' || h.type === historyFilter);
-  if (!list.length) { el.innerHTML = `<div class="card empty">${t('noHistory')}</div>`; return; }
-  const locale = currentLang === 'gu' ? 'gu-IN' : 'en-IN';
-  const dayFmt = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' });
-  const timeFmt = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' });
-  const startOfDay = ts => new Date(ts).setHours(0, 0, 0, 0);
-  const today = startOfDay(Date.now());
-  const days = new Map();
-  for (const h of list) {
-    const k = startOfDay(h.timestamp || 0);
-    if (!days.has(k)) days.set(k, []);
-    days.get(k).push(h);
-  }
-  el.innerHTML = [...days].map(([k, items]) => {
-    const sum = type => items.filter(h => h.type === type).reduce((n, h) => n + h.boxes, 0);
-    const added = sum('add'), deducted = sum('deduct');
-    const label = k === today ? t('today') : k === today - 864e5 ? t('yesterday') : dayFmt.format(k);
-    return `<section class="log-group">
-      <div class="log-head"><span>${label}</span><span class="sums">${added ? `<span class="plus">+${fmt(added)}</span>` : ''}${deducted ? `<span class="minus">−${fmt(deducted)}</span>` : ''}</span></div>
-      <div class="log-list">${items.map(h => {
-        const when = timeFmt.format(new Date(h.timestamp || 0));
-        if (h.type === 'reset') return `
-          <div class="log"><span class="log-ico">${ico('rotate-ccw')}</span>
-            <p class="log-title">${t('resetLogText')}</p>
-            <time>${when}</time></div>`;
-        const add = h.type === 'add';
-        return `
-          <div class="log"><span class="log-ico ${add ? 'add' : 'deduct'}">${ico(add ? 'package-plus' : 'package-minus')}</span>
-            <p class="log-title">${esc(h.name)}<span>${h.finish ? finishLabel(h.finish) + ' · ' : ''}${esc(catLabel(h.category))}</span>${h.undo ? `<span class="undo-tag">${t('undo')}</span>` : ''}</p>
-            <span class="log-n ${add ? 'add' : 'deduct'}">${add ? '+' : '−'}${fmt(h.boxes)} ${t('boxShort')}</span>
-            <p class="log-meta">${t('remainingLabel')}: ${fmt(h.remaining)} ${t('boxShort')} (${fmt(h.remainingCartons ?? 0)} ${t('cartoonWord')})</p>
-            <time>${when}</time></div>`;
-      }).join('')}</div>
-    </section>`;
-  }).join('');
+// ---------- Vendors (laptop) ----------
+function populateVendorSelects() {
+  const opts = vendors.map(v => `<option value="${esc(v.id)}">${esc(v.name)}${v.city ? ` · ${esc(v.city)}` : ''}</option>`).join('');
+  const keep = id => vendors.some(v => sameId(v.id, $(id).value)) ? $(id).value : '';
+  const rep = keep('rep-vendor'), hist = keep('hist-vendor');
+  $('calc-vendor').innerHTML = `<option value="">${t('noVendor')}</option>${opts}<option value="__new">${t('newVendorOpt')}</option>`;
+  $('calc-vendor').value = vendors.some(v => sameId(v.id, calcVendor)) ? String(calcVendor) : '';
+  calcVendor = $('calc-vendor').value;
+  $('rep-vendor').innerHTML = `<option value="">${t('pickVendor')}</option>${opts}`;
+  $('rep-vendor').value = rep;
+  $('hist-vendor').innerHTML = `<option value="">${t('allVendors')}</option>${opts}`;
+  $('hist-vendor').value = hist;
 }
+
+function renderVendors() {
+  $('vendor-list').innerHTML = `<div class="panel-head"><h3 class="h3">${t('vendorsTitle')} · ${vendors.length}</h3></div>` + (vendors.length ? vendors.map(v => `
+    <div class="vrow"><div><div class="vrow-name">${esc(v.name)}</div><div class="vrow-sub">${[v.city, v.phone].filter(Boolean).map(esc).join(' · ')}</div></div>
+      <div class="vrow-act"><button type="button" class="btn btn-quiet" data-id="${esc(v.id)}" onclick="reportFor(this.dataset.id)">${t('report')}</button>
+      <button type="button" class="icon-btn" data-id="${esc(v.id)}" aria-label="${t('edit')} ${esc(v.name)}" onclick="openVendorModal(this.dataset.id)">${ico('pencil')}</button></div></div>`).join('') : `<p class="panel-empty">${t('noVendors')}</p>`);
+}
+
+let vendorFromCalc = false;
+window.openVendorModal = function (id, fromCalc) {
+  const v = id != null && id !== '' ? vendors.find(x => sameId(x.id, id)) : null;
+  vendorFromCalc = !!fromCalc;
+  $('vendor-form').reset();
+  $('edit-vendor-id').value = v?.id ?? '';
+  $('vendor-title').textContent = t(v ? 'editVendor' : 'addVendor');
+  $('vendor-name').value = v?.name ?? '';
+  $('vendor-phone').value = v?.phone ?? '';
+  $('vendor-city').value = v?.city ?? '';
+  $('delete-vendor-btn').hidden = !v;
+  resetDeleteVendor();
+  $('vendor-modal').showModal();
+};
+window.closeVendorModal = () => $('vendor-modal').close();
+function resetDeleteVendor() { $('delete-vendor-btn').classList.remove('solid'); $('delete-vendor-label').textContent = t('del'); }
+window.askDeleteVendor = async function (btn) {
+  if (!btn.classList.contains('solid')) {
+    btn.classList.add('solid'); $('delete-vendor-label').textContent = t('confirmDelete');
+    setTimeout(resetDeleteVendor, 3000);
+    return;
+  }
+  const v = vendors.find(x => sameId(x.id, $('edit-vendor-id').value));
+  if (!v) return;
+  try { await removeVendor(v.id); closeVendorModal(); showToast(t('toastVendorDeleted')); }
+  catch (err) {
+    console.error(err);
+    resetDeleteVendor();
+    showToast(t(err?.code === '23503' ? 'toastVendorHasSales' : 'toastError'), true);
+  }
+};
+window.saveVendorForm = async function (e) {
+  e.preventDefault();
+  const id = vendors.find(v => sameId(v.id, $('edit-vendor-id').value))?.id ?? null;
+  const data = { name: $('vendor-name').value.trim(), phone: $('vendor-phone').value.trim(), city: $('vendor-city').value.trim() };
+  if (!data.name) return;
+  try {
+    const savedId = await saveVendor(id, data);
+    if (vendorFromCalc && id == null) calcVendor = String(savedId); // the vendor just added is the one selected for this sale
+    closeVendorModal();
+    showToast(t('toastVendorSaved'));
+  } catch (err) {
+    console.error(err);
+    showToast(t(err?.code === '23505' ? 'toastVendorExists' : 'toastError'), true);
+  }
+};
+
+// ---------- Branded sheets: vendor sales report and stock report ----------
+const ADDRESS = 'Kishan Industrial Estate, Street No. 1, Behind Muralidhar Weigh Bridge, Kothariya Ring Road, Rajkot, Gujarat 390002';
+const CONTACTS = [['Pravin Patel', '+91 97120 90645'], ['Ashish Patel', '+91 90990 24756']];
+function sheetShell({ title, period, meta, body, tail = '' }) {
+  return `<article class="sheet">
+    <header class="sheet-head"><img class="sheet-mark" src="${document.querySelector('.mark').src}" alt="" width="30" height="44">
+      <div class="sheet-brand"><b>Force Fasteners</b><span>Strength in Every Turn</span></div>
+      <div class="sheet-title"><b>${esc(title)}</b>${period ? `<span>${esc(period)}</span>` : ''}</div></header>
+    <div class="sheet-rule"></div>
+    <div class="sheet-body">${meta}${body}
+      <div class="sheet-end">${tail}<footer class="sheet-foot"><div><b>Force Fasteners</b><br>${ADDRESS}</div><div>${CONTACTS.map(([n, p]) => `${n} · <b>${p}</b>`).join('<br>')}</div></footer></div>
+    </div>
+  </article>`;
+}
+const kpiHtml = items => `<div class="kpis">${items.map(([v, k]) => `<div class="kpi"><span class="v">${v}</span><span class="k">${k}</span></div>`).join('')}</div>`;
+const metaHtml = items => `<div class="sheet-meta">${items.map(([k, v, small]) => `<div><span class="k">${k}</span><span class="v">${v}${small ? `<small>${small}</small>` : ''}</span></div>`).join('')}</div>`;
+function catBarsHtml(rows) { // rows: [{ label, value, text }], the longest bar is the largest value
+  const max = Math.max(...rows.map(r => r.value), 1);
+  return `<div class="cbars">${rows.map(r => `<div class="cbar"><span>${esc(r.label)}</span><span class="cbar-track"><i style="--p:${Math.max(r.value, 0) / max * 100}%"></i></span><span class="v">${r.text}</span></div>`).join('')}</div>`;
+}
+
+function printSheet(html, title) {
+  const el = $('print-root'), old = document.title;
+  el.innerHTML = html;
+  document.title = title; // the title becomes the name of the PDF
+  const done = () => { el.innerHTML = ''; document.title = old; removeEventListener('afterprint', done); };
+  addEventListener('afterprint', done);
+  setTimeout(() => { try { print(); } catch (err) { console.error(err); done(); showToast(t('toastError'), true); } }, 60);
+}
+
+function stockSheet(rows) {
+  const now = Date.now(), low = rows.filter(isLow).length;
+  const sum = f => rows.reduce((n, s) => n + f(s), 0);
+  const kg = sum(kgOf), cartons = sum(s => Math.floor(cartonsOf(s)));
+  const cats = CATEGORIES.map(c => ({ c, items: rows.filter(s => s.category === c.key) })).filter(g => g.items.length);
+  const bars = cats.map(({ c, items }) => { const k = items.reduce((n, s) => n + kgOf(s), 0); return { label: c.label, value: k, text: `${fmt(items.reduce((n, s) => n + Math.floor(cartonsOf(s)), 0))} ${t('cartoonWord')} · ${fmt(Math.round(k))} KG` }; });
+  const line = s => `<tr><td>${esc(s.name)}${s.boxType ? ` (${esc(s.boxType)})` : ''}</td><td>${FINISHES.includes(s.finish) ? finishLabel(s.finish) : ''}</td><td class="n">${fmt(s.pieces)}</td><td class="n">${s.boxWeightKg > 0 ? Number(s.boxWeightKg).toFixed(3) : ''}</td><td class="n">${fmt(Math.floor(cartonsOf(s)))}${looseOf(s) ? ` + ${looseOf(s)}` : ''}</td><td class="n">${fmt(s.stockBoxes)}</td><td class="n">${s.boxWeightKg > 0 ? fmt1(kgOf(s)) : ''}</td><td${isLow(s) ? ' class="neg"' : ''}>${isLow(s) ? t('lowStockAlert') : ''}</td></tr>`;
+  const body = stockSort.k ? rows.map(line).join('') : cats.map(({ c, items }) => `<tr class="sub"><td colspan="4">${c.label} · ${items.length}</td><td class="n">${fmt(items.reduce((n, s) => n + Math.floor(cartonsOf(s)), 0))}</td><td class="n">${fmt(items.reduce((n, s) => n + s.stockBoxes, 0))}</td><td class="n">${fmt1(items.reduce((n, s) => n + kgOf(s), 0))}</td><td></td></tr>${items.map(line).join('')}`).join('');
+  return sheetShell({
+    title: t('rStock'), period: fmtDate(now),
+    meta: metaHtml([[t('rAsOn'), `${fmtDate(now)}`, fmtTime(now)], [t('rScope'), fmt(rows.length), selectedCategory === 'ALL' ? t('allCat') : catLabel(selectedCategory)], [t('lowStock'), fmt(low), '']]),
+    body: kpiHtml([[fmt(cartons), t('rCartons')], [fmt(sum(s => s.stockBoxes)), t('rBoxes')], [fmt(Math.round(kg)), t('rKg')], [fmt(low), t('lowStock')]]) +
+      `<div><h4>${t('rByCat')}</h4>${catBarsHtml(bars)}</div>` +
+      `<div><h4>${t('rBySize')}</h4><div class="tablewrap-s"><table class="st"><thead><tr><th>${t('thSize')}</th><th>${t('labelFinish')}</th><th class="n">${t('pcsBox')}</th><th class="n">${t('thKgBox')}</th><th class="n">${t('thStock')}</th><th class="n">${t('thBoxes')}</th><th class="n">${t('thStockKg')}</th><th>${t('thStatus')}</th></tr></thead><tbody>${body}</tbody>
+        <tfoot><tr><td colspan="4">${t('rTotal')}</td><td class="n">${fmt(cartons)}</td><td class="n">${fmt(sum(s => s.stockBoxes))}</td><td class="n">${fmt1(kg)}</td><td></td></tr></tfoot></table></div></div>`,
+    tail: `<p class="sheet-note">${t('rNoteStock')}</p>`
+  });
+}
+window.printStockReport = function () {
+  if (!lastStockList.length) return showToast(t('noSizeFound'), true);
+  printSheet(stockSheet(lastStockList), `Force Fasteners stock ${fileDate()}`);
+};
+
+// Vendor sales report: what one vendor took in a period. A sale that was undone is taken off again.
+window.setRepRange = function (p) { const [a, b] = presetRange(p); $('rep-from').value = ymd(a); $('rep-to').value = ymd(b); };
+window.reportFor = function (id) {
+  $('rep-vendor').value = id;
+  if (!$('rep-from').value && !$('rep-to').value) setRepRange('month');
+  makeReport().then(() => $('report-out').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+};
+let lastReport = null;
+async function buildSales({ vendor, from, to }) {
+  const rows = await fetchHistory({ from, to, vendorId: vendor.id, limit: 20000 });
+  const bySize = new Map(), byDay = new Map();
+  for (const h of rows) {
+    if (!(h.type === 'deduct' || (h.type === 'add' && h.undo))) continue;
+    const sign = h.type === 'deduct' ? 1 : -1, boxes = sign * h.boxes, kg = sign * (h.weightKg || 0);
+    const size = sizes.find(s => s.id === h.sizeId);
+    const key = h.sizeId ?? `${h.category}|${h.name}|${h.finish || ''}`;
+    const e = bySize.get(key) ?? { category: h.category, name: h.name, finish: h.finish || '', boxes: 0, kg: 0, cartons: 0, pieces: 0 };
+    e.boxes += boxes; e.kg += kg;
+    if (size) { e.cartons += boxes / size.boxesPerCartoon; e.pieces += boxes * size.pieces; }
+    bySize.set(key, e);
+    const dk = dayStart(h.timestamp), d = byDay.get(dk) ?? { day: dk, entries: 0, boxes: 0, kg: 0 };
+    d.entries++; d.boxes += boxes; d.kg += kg;
+    byDay.set(dk, d);
+  }
+  const catIdx = e => CATEGORIES.findIndex(c => c.key === e.category);
+  const items = [...bySize.values()].sort((a, b) => catIdx(a) - catIdx(b) || a.name.localeCompare(b.name, undefined, { numeric: true }) || FINISHES.indexOf(a.finish) - FINISHES.indexOf(b.finish));
+  const total = items.reduce((n, e) => ({ boxes: n.boxes + e.boxes, kg: n.kg + e.kg, cartons: n.cartons + e.cartons, pieces: n.pieces + e.pieces }), { boxes: 0, kg: 0, cartons: 0, pieces: 0 });
+  return { vendor: { ...vendor }, from, to, items, total, days: [...byDay.values()].sort((a, b) => a.day - b.day), entries: rows.length };
+}
+function periodText(r) {
+  if (r.from == null && r.to == null) return t('pAll');
+  const a = r.from != null ? fmtDate(r.from) : '', b = r.to != null ? fmtDate(dayStart(r.to, -1)) : fmtDate(Date.now());
+  return a ? tf('rangeText', { a, b }) : `${t('dateTo')} ${b}`;
+}
+function salesSheet(r) {
+  const now = Date.now(), v = r.vendor;
+  const cats = CATEGORIES.map(c => ({ c, items: r.items.filter(e => e.category === c.key) })).filter(g => g.items.length);
+  const sum = (items, f) => items.reduce((n, e) => n + f(e), 0);
+  const bars = cats.map(({ c, items }) => ({ label: c.label, value: sum(items, e => e.boxes), text: `${signed(sum(items, e => e.boxes))} ${t('boxShort')} · ${fmt1(sum(items, e => e.kg))} KG` }));
+  const cell = (n, f = signed) => `<td class="n${n < 0 ? ' neg' : ''}">${n === 0 && f === fmt1 ? '–' : f(n)}</td>`;
+  const sizeRows = cats.map(({ c, items }) => `<tr class="sub"><td colspan="2">${c.label}</td>${cell(sum(items, e => e.boxes))}${cell(sum(items, e => e.cartons), fmt1)}${cell(sum(items, e => e.kg), fmt1)}${cell(sum(items, e => e.pieces))}</tr>` +
+    items.map(e => `<tr><td>${esc(e.name)}</td><td>${FINISHES.includes(e.finish) ? finishLabel(e.finish) : ''}</td>${cell(e.boxes)}${cell(e.cartons, fmt1)}${cell(e.kg, fmt1)}${cell(e.pieces)}</tr>`).join('')).join('');
+  const dayRows = r.days.map(d => `<tr><td>${fmtDate(d.day)}</td><td class="n">${d.entries}</td>${cell(d.boxes)}${cell(d.kg, fmt1)}</tr>`).join('');
+  const T = r.total;
+  return sheetShell({
+    title: t('rSales'), period: periodText(r),
+    meta: metaHtml([[t('rSoldTo'), esc(v.name), [v.city, v.phone].filter(Boolean).map(esc).join(' · ')], [t('rPeriod'), esc(periodText(r)), ''], [t('rPrepared'), fmtDate(now), fmtTime(now)]]),
+    body: kpiHtml([[signed(T.boxes), t('rBoxes')], [fmt1(T.cartons), t('rCartons')], [fmt1(T.kg), t('rKg')], [signed(T.pieces), t('rPieces')]]) +
+      `<div><h4>${t('rByCat')}</h4>${catBarsHtml(bars)}</div>` +
+      `<div><h4>${t('rBySize')}</h4><div class="tablewrap-s"><table class="st"><thead><tr><th>${t('thSize')}</th><th>${t('labelFinish')}</th><th class="n">${t('rBoxes')}</th><th class="n">${t('rCartons')}</th><th class="n">${t('rKg')}</th><th class="n">${t('rPieces')}</th></tr></thead><tbody>${sizeRows}</tbody>
+        <tfoot><tr><td colspan="2">${t('rTotal')}</td><td class="n">${signed(T.boxes)}</td><td class="n">${fmt1(T.cartons)}</td><td class="n">${fmt1(T.kg)}</td><td class="n">${signed(T.pieces)}</td></tr></tfoot></table></div></div>` +
+      '',
+    tail: `<div><h4>${t('rByDay')}</h4><div class="tablewrap-s"><table class="st"><thead><tr><th>${t('rDate')}</th><th class="n">${t('rEntries')}</th><th class="n">${t('rBoxes')}</th><th class="n">${t('rKg')}</th></tr></thead><tbody>${dayRows}</tbody></table></div></div><p class="sheet-note">${t('rNote')}</p>`
+  });
+}
+function renderReport() {
+  const r = lastReport, out = $('report-out');
+  if (!r) { out.innerHTML = ''; return; }
+  out.innerHTML = r.items.length ? `<div class="report-bar"><button type="button" class="btn btn-quiet btn-sm" onclick="downloadReportCsv()">${ico('download')}<span>${t('downloadCsv')}</span></button><button type="button" class="btn btn-primary btn-sm" onclick="printReport()">${ico('printer')}<span>${t('printReport')}</span></button></div>${salesSheet(r)}` : `<div class="card empty">${t('reportEmpty')}</div>`;
+}
+window.makeReport = async function () {
+  const vendor = vendors.find(v => sameId(v.id, $('rep-vendor').value));
+  if (!vendor) return showToast(t('toastPickVendor'), true);
+  const f = $('rep-from').value, e = $('rep-to').value;
+  const from = f ? parseYmd(f).getTime() : null, to = e ? dayStart(parseYmd(e).getTime(), 1) : null; // the last day counts in full
+  if (from != null && to != null && from >= to) return showToast(t('toastBadRange'), true);
+  try { lastReport = await buildSales({ vendor, from, to }); renderReport(); }
+  catch (err) { console.error(err); showToast(t('toastError'), true); }
+};
+window.printReport = function () {
+  if (lastReport?.items.length) printSheet(salesSheet(lastReport), `Force Fasteners sales ${lastReport.vendor.name} ${fileDate()}`);
+};
+window.downloadReportCsv = function () {
+  const r = lastReport;
+  if (!r) return;
+  const rows = [['Force Fasteners', t('rSales')], [t('rSoldTo'), r.vendor.name], [t('rPeriod'), periodText(r)], [], [t('thCategory'), t('thSize'), t('labelFinish'), t('rBoxes'), t('rCartons'), t('rKg'), t('rPieces')]];
+  for (const e of r.items) rows.push([catLabel(e.category), e.name, e.finish, e.boxes, Math.round(e.cartons * 100) / 100, Math.round(e.kg * 1000) / 1000, e.pieces]);
+  rows.push([t('rTotal'), '', '', r.total.boxes, Math.round(r.total.cartons * 100) / 100, Math.round(r.total.kg * 1000) / 1000, r.total.pieces]);
+  downloadFile(`force-fasteners-sales-${r.vendor.name.replace(/[^\w\u0A80-\u0AFF]+/g, '-')}-${fileDate()}.csv`, toCsv(rows));
+};
+
+// ---------- History table (laptop) ----------
+let deskRows = [], deskCapped = false, deskSeq = 0, deskTimer;
+const DESK_LIMIT = 500;
+function deskFilter() {
+  const f = $('hist-from').value, e = $('hist-to').value;
+  return { from: f ? parseYmd(f).getTime() : null, to: e ? dayStart(parseYmd(e).getTime(), 1) : null, vendorId: $('hist-vendor').value || null, type: $('hist-type').value || null };
+}
+const deskMatch = (h, q) => !q || [h.name, vendorLabel(h), catLabel(h.category), h.finish].some(x => x && String(x).toLowerCase().includes(q.toLowerCase())) || norm(h.name ?? '').includes(norm(q));
+window.setHistRange = function (p) { const [a, b] = presetRange(p); $('hist-from').value = ymd(a); $('hist-to').value = ymd(b); loadHistoryDesk(); };
+function loadHistoryDesk() {
+  clearTimeout(deskTimer);
+  deskTimer = setTimeout(async () => {
+    const seq = ++deskSeq;
+    try {
+      const rows = await fetchHistory({ ...deskFilter(), limit: DESK_LIMIT + 1 });
+      if (seq !== deskSeq) return; // a newer search is on its way
+      deskCapped = rows.length > DESK_LIMIT;
+      deskRows = rows.slice(0, DESK_LIMIT);
+      renderHistoryDesk();
+    } catch (err) { console.error(err); if (seq === deskSeq) showToast(t('toastError'), true); }
+  }, 120);
+}
+function renderHistoryDesk() {
+  const q = $('hist-q').value.trim(), rows = deskRows.filter(h => deskMatch(h, q));
+  const cap = $('history-cap');
+  cap.hidden = !deskCapped;
+  cap.textContent = tf('showingLatest', { n: DESK_LIMIT });
+  if (!rows.length) { $('history-list').innerHTML = `<div class="card empty">${t('noHistory')}</div>`; return; }
+  const body = rows.map(h => {
+    if (h.type === 'reset') return `<tr><td>${fmtDate(h.timestamp)}</td><td>${fmtTime(h.timestamp)}</td><td colspan="8">${t('resetLogText')}</td></tr>`;
+    const add = h.type === 'add';
+    return `<tr><td>${fmtDate(h.timestamp)}</td><td>${fmtTime(h.timestamp)}</td>
+      <td>${add ? t('logAdded') : t('logDeducted')}${h.undo ? `<span class="undo-tag">${t('undo')}</span>` : ''}</td>
+      <td><span class="size-tag">${esc(h.name)}</span></td><td>${esc(catLabel(h.category))}</td>
+      <td>${FINISHES.includes(h.finish) ? finishChip(h) : '<span class="muted">–</span>'}</td>
+      <td class="n ${add ? 'add-text' : 'low-text'}">${add ? '+' : '\u2212'}${fmt(h.boxes)}</td>
+      <td class="n">${h.weightKg ? fmt1(h.weightKg) : '<span class="muted">–</span>'}</td>
+      <td class="n">${fmt(h.remaining)}</td>
+      <td>${vendorLabel(h) ? esc(vendorLabel(h)) : '<span class="muted">–</span>'}</td></tr>`;
+  }).join('');
+  $('history-list').innerHTML = `<div class="tablewrap"><table class="dt"><thead><tr><th>${t('rDate')}</th><th>${t('thTime')}</th><th>${t('thType')}</th><th>${t('thSize')}</th><th>${t('thCategory')}</th><th>${t('labelFinish')}</th><th class="n">${t('rBoxes')}</th><th class="n">KG</th><th class="n">${t('remainingLabel')}</th><th>${t('thVendor')}</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+window.exportHistoryCsv = async function () {
+  try {
+    const q = $('hist-q').value.trim();
+    const rows = (await fetchHistory({ ...deskFilter(), limit: 20000 })).filter(h => deskMatch(h, q));
+    const out = [[t('rDate'), t('thTime'), t('thType'), t('thSize'), t('thCategory'), t('labelFinish'), t('rBoxes'), 'KG', t('remainingLabel'), t('thVendor')]];
+    for (const h of rows) out.push([fmtDate(h.timestamp), fmtTime(h.timestamp), h.type === 'reset' ? t('resetLogText') : (h.type === 'add' ? t('logAdded') : t('logDeducted')) + (h.undo ? ` (${t('undo')})` : ''), h.name ?? '', h.category ? catLabel(h.category) : '', h.finish || '', h.type === 'reset' ? '' : (h.type === 'add' ? 1 : -1) * h.boxes, h.weightKg || '', h.remaining ?? '', vendorLabel(h)]);
+    downloadFile(`force-fasteners-history-${fileDate()}.csv`, toCsv(out));
+  } catch (err) { console.error(err); showToast(t('toastError'), true); }
+};
 
 // ---------- Start ----------
 function start(saved) {
@@ -1642,13 +2630,18 @@ function start(saved) {
   selectedCategory = saved.cat ?? 'ALL';
   lowOnly = saved.low ?? false;
   calcMode = MODES[saved.mode] ? saved.mode : 'kg';
-  historyFilter = saved.hf ?? 'all';
   $('stock-search').value = saved.q ?? '';
   $('chart-search').value = saved.cq ?? '';
   $('calc-weight-input').value = saved.w ?? '';
   $('stock-search').addEventListener('input', () => { renderDashboard(); persist(); });
   $('chart-search').addEventListener('input', () => { renderChartList(); persist(); });
   $('calc-size-select').addEventListener('change', updateCalculator);
+  loadRecent();
+  setRepRange('month');
+  $('calc-vendor').addEventListener('change', e => { if (e.target.value === '__new') openVendorModal(null, true); else calcVendor = e.target.value; });
+  $('vendor-modal').addEventListener('close', populateVendorSelects); // also puts the sale's vendor back after a cancelled "new vendor"
+  $('hist-q').addEventListener('input', renderHistoryDesk);
+  ['hist-from', 'hist-to', 'hist-type', 'hist-vendor'].forEach(id => $(id).addEventListener('change', loadHistoryDesk));
   $('calc-weight-input').addEventListener('input', updateCalculator);
   applyLanguage();
   if (saved.tab) switchTab(saved.tab);

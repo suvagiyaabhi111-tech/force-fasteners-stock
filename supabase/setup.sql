@@ -16,6 +16,16 @@ create table if not exists public.ff_sizes (
   updated_at timestamptz not null default now()
 );
 
+-- Parties (customers) that stock is sold to. Used by the laptop version for sales reports.
+create table if not exists public.ff_vendors (
+  id bigint generated always as identity primary key,
+  name text not null check (length(trim(name)) > 0),
+  phone text not null default '',
+  city text not null default '',
+  created_at timestamptz not null default now()
+);
+create unique index if not exists ff_vendors_name_key on public.ff_vendors (lower(trim(name)));
+
 create table if not exists public.ff_history (
   id bigint generated always as identity primary key,
   ts timestamptz not null default now(),
@@ -31,6 +41,11 @@ create table if not exists public.ff_history (
   remaining_cartons integer
 );
 create index if not exists ff_history_ts_idx on public.ff_history (ts desc);
+
+-- Which vendor a deduct was sold to. No cascade: a vendor with sales cannot be deleted.
+alter table public.ff_history add column if not exists vendor_id bigint references public.ff_vendors (id);
+alter table public.ff_history add column if not exists vendor_name text;
+create index if not exists ff_history_vendor_idx on public.ff_history (vendor_id, ts desc);
 
 -- Add or remove boxes in one step on the server, so two phones cannot overwrite each other.
 -- The check on stock_boxes stops a deduct that would go below 0.
@@ -51,13 +66,20 @@ grant execute on function public.ff_adjust_stock(text, integer) to authenticated
 -- Signed-in users may use the tables; the policies below then limit this to the shared factory login.
 grant select, insert, update, delete on public.ff_sizes to authenticated;
 grant select, insert on public.ff_history to authenticated;
+grant select, insert, update, delete on public.ff_vendors to authenticated;
 
 -- Only the shared factory login can read or change anything.
 alter table public.ff_sizes enable row level security;
 alter table public.ff_history enable row level security;
+alter table public.ff_vendors enable row level security;
 
 drop policy if exists ff_sizes_factory on public.ff_sizes;
 create policy ff_sizes_factory on public.ff_sizes for all to authenticated
+  using (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app')
+  with check (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app');
+
+drop policy if exists ff_vendors_factory on public.ff_vendors;
+create policy ff_vendors_factory on public.ff_vendors for all to authenticated
   using (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app')
   with check (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app');
 
@@ -77,6 +99,9 @@ begin
   end if;
   if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'ff_history') then
     alter publication supabase_realtime add table public.ff_history;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'ff_vendors') then
+    alter publication supabase_realtime add table public.ff_vendors;
   end if;
 end $$;
 
