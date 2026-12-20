@@ -564,7 +564,7 @@ dialog form, .dlg-body { display: grid; gap: 16px; padding: 16px; }
       </div>
       <div class="field">
         <label for="input-threshold" data-i18n="labelThreshold"></label>
-        <input type="number" inputmode="numeric" min="1" id="input-threshold" required value="5">
+        <input type="number" inputmode="numeric" min="0" id="input-threshold" required value="5">
       </div>
     </div>
     <button type="button" id="delete-size-btn" class="btn btn-danger" hidden onclick="askDelete(this)">
@@ -685,7 +685,8 @@ const I18N = {
         alertLabel: "એલર્ટ",
         remainingLabel: "બાકી સ્ટોક",
         resetLogText: "બધો સ્ટોક રીસેટ (0)",
-        demoNote: "ડેમો મોડ: નમૂનારૂપ સ્ટોક, બીજાને દેખાશે નહીં",
+        demoNote: "ફક્ત આ ફોનમાં. સ્ટોક હજુ બીજા ફોનમાં દેખાશે નહીં.",
+        freshHint: "હજુ સ્ટોક નાખ્યો નથી",
         errorNote: "કનેક્શન નથી. ઇન્ટરનેટ તપાસીને ફરી ખોલો.",
         cbShort: "CB",
         confirmDelete: "ફરી દબાવો",
@@ -796,7 +797,8 @@ const I18N = {
         alertLabel: "Alert",
         remainingLabel: "Remaining",
         resetLogText: "All stock reset to 0",
-        demoNote: "Demo mode: sample stock, not shared",
+        demoNote: "This phone only. Stock is not shared yet.",
+        freshHint: "No stock entered yet",
         errorNote: "No connection. Check the internet, then reload.",
         cbShort: "CB",
         confirmDelete: "Tap to delete",
@@ -1006,9 +1008,12 @@ const norm = s => String(s).toLowerCase().replace(/[\s*×]+/g, 'x');
 const FINISHES = ['Nickel', 'Black', 'Antique'];
 const finishLabel = f => FINISHES.includes(f) ? t('finish' + f) : '';
 const finishChip = item => FINISHES.includes(item.finish) ? `<span class="fin fin-${item.finish.toLowerCase()}">${finishLabel(item.finish)}</span>` : '';
-const levelPct = item => Math.min(100, cartonsOf(item) / ((item.lowStockThresholdCartoons || 5) * 4) * 100);
+// Alert limit in cartons. 0 switches the alert off for a size that is not being made.
+const alertLimit = item => item.lowStockThresholdCartoons ?? 5;
+const levelPct = item => Math.min(100, cartonsOf(item) / (Math.max(alertLimit(item), 1) * 4) * 100);
 const cartonsOf = item => item.stockBoxes / item.boxesPerCartoon;
-const isLow = item => cartonsOf(item) < (item.lowStockThresholdCartoons || 5);
+let fresh = false; // true while every size is at 0: nothing has been entered yet, so nothing is flagged as low
+const isLow = item => !fresh && cartonsOf(item) < alertLimit(item);
 const matches = (item, q) => !q || norm(item.name).includes(norm(q)) || catLabel(item.category).toLowerCase().includes(q.toLowerCase()) || (!!item.finish && (item.finish.toLowerCase().includes(q.toLowerCase()) || finishLabel(item.finish).includes(q)));
 const sortSizes = () => sizes.sort((a, b) => CATEGORIES.findIndex(c => c.key === a.category) - CATEGORIES.findIndex(c => c.key === b.category) || a.name.localeCompare(b.name, undefined, { numeric: true }) || FINISHES.indexOf(a.finish) - FINISHES.indexOf(b.finish));
 const stockText = (boxes, perCarton) => `${fmt(boxes)} ${t('boxShort')} (${fmt(Math.floor(boxes / perCarton))} ${t('cartoonWord')})`;
@@ -1077,7 +1082,7 @@ async function writeSize(id, data) {
   if (db) return fb.setDoc(sizeDoc(id), data, { merge: true });
   const i = sizes.findIndex(s => s.id === id);
   if (i >= 0) sizes[i] = { ...sizes[i], ...data }; else sizes.push({ id, ...data });
-  sortSizes(); renderAll();
+  sortSizes(); saveLocal(); renderAll();
 }
 // Add or remove boxes. Firestore applies the change to the value held on the server, so a phone that woke up with an old number cannot overwrite what another phone just did.
 async function adjustStock(id, delta) {
@@ -1086,42 +1091,26 @@ async function adjustStock(id, delta) {
 }
 async function removeSize(id) {
   if (db) return fb.deleteDoc(sizeDoc(id));
-  sizes = sizes.filter(s => s.id !== id); renderAll();
+  sizes = sizes.filter(s => s.id !== id); saveLocal(); renderAll();
 }
 const logItem = item => ({ sizeId: item.id, name: item.name, category: item.category, ...(item.finish ? { finish: item.finish } : {}) });
 async function addLog(entry) {
   entry.timestamp = Date.now();
   if (db) return fb.addDoc(col('ff_history_v2'), entry);
-  historyLog = [{ id: 'h' + entry.timestamp, ...entry }, ...historyLog].slice(0, 60); renderHistory();
+  historyLog = [{ id: 'h' + entry.timestamp, ...entry }, ...historyLog].slice(0, 60); saveLocal(); renderHistory();
 }
 
-// Sample stock for the offline preview, so every state of the screen shows up
-const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-function demoSizes() {
-  return SEED_SIZES.map(s => {
-    const r = hash(s.id);
-    const cartons = r % 13 < 2 ? r % 5 : 6 + r % 25;
-    return { ...s, stockBoxes: cartons * s.boxesPerCartoon + (r >>> 3) % s.boxesPerCartoon };
-  });
-}
-function demoHistory() {
-  const now = Date.now(), min = 60000;
-  const mk = (ago, type, id, boxes, extra = {}) => {
-    const s = sizes.find(x => x.id === id);
-    return { id: 'd' + ago, type, ...logItem(s), boxes, weightKg: +(boxes * s.boxWeightKg).toFixed(3), remaining: s.stockBoxes, remainingCartons: Math.floor(s.stockBoxes / s.boxesPerCartoon), timestamp: now - ago * min, ...extra };
-  };
-  return [
-    mk(14, 'add', 'dw_6_25_nickel', 120), mk(52, 'deduct', 'scsk_8x32', 48), mk(140, 'add', 'cb_5_30', 240),
-    mk(260, 'deduct', 'shex_12x45', 24), mk(1500, 'add', 'str_8x25', 96), mk(1520, 'deduct', 'str_8x25', 12, { undo: true }),
-    mk(1620, 'deduct', 'dw_8_16', 88), mk(2900, 'add', 'scsk_7x19', 150), mk(3000, 'deduct', 'cb_4_20', 60)
-  ];
-}
-// Sample stock only when no Firebase is set up. With Firebase set up but unreachable, show nothing rather than made-up numbers.
+// Without Firebase the stock is kept on this phone only. Every size starts at 0 stock, as in SEED_SIZES.
+// With Firebase set up but unreachable, show nothing rather than numbers that may be old.
+const LOCAL_KEY = 'ff-stock-local';
+const saveLocal = () => { if (!db && syncStatus === 'demo') try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ sizes, historyLog })); } catch {} }; // storage can be unavailable
+function loadLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY)); } catch { return null; } }
 function startLocal(status, saved) {
   db = null; fb = null;
   loaded = true;
-  sizes = status === 'error' ? [] : saved?.sizes ?? demoSizes(); sortSizes();
-  historyLog = status === 'error' ? [] : saved?.historyLog ?? demoHistory();
+  const kept = status === 'demo' ? saved ?? loadLocal() : null;
+  sizes = kept?.sizes ?? (status === 'error' ? [] : SEED_SIZES.map(s => ({ ...s }))); sortSizes();
+  historyLog = kept?.historyLog ?? [];
   setSyncBadge(status);
   renderAll();
 }
@@ -1169,6 +1158,7 @@ async function initFirebase(saved) {
 
 // ---------- Rendering ----------
 function renderAll() {
+  fresh = sizes.length > 0 && sizes.every(s => s.stockBoxes === 0);
   renderDashboard();
   populateCalcSizeDropdown();
   updateCalculator();
@@ -1219,7 +1209,7 @@ function renderDashboard() {
   setFig('stat-total-cartoons', fmt(sizes.reduce((n, s) => n + Math.floor(cartonsOf(s)), 0)));
   $('stat-total-kg').textContent = `${fmt(Math.round(kg))} KG`;
   $('stat-low-stock').textContent = lowCount;
-  $('ok-count').textContent = `${okCount} ${t('ok')}`;
+  $('ok-count').textContent = fresh ? t('freshHint') : `${okCount} ${t('ok')}`;
   $('health-ok').style.flex = okCount;
   $('health-low').style.flex = lowCount;
   $('health').setAttribute('aria-label', `${okCount} ${t('ok')}, ${lowCount} ${t('lowStock')}`);
@@ -1406,7 +1396,7 @@ function renderChartList() {
         <span><span class="k">${t('weightLabel')}</span><span class="v${item.boxWeightKg > 0 ? '' : ' unset'}">${item.boxWeightKg > 0 ? Number(item.boxWeightKg).toFixed(3) : t('setIt')}</span></span>
         <span><span class="k">${t('cbShort')}</span><span class="v">${item.boxesPerCartoon}</span></span>
         <span><span class="k">${t('stockLabel')}</span><span class="v">${fmt(item.stockBoxes)}</span></span>
-        <span><span class="k">${t('alertLabel')}</span><span class="v">${item.lowStockThresholdCartoons || 5}</span></span>
+        <span><span class="k">${t('alertLabel')}</span><span class="v">${alertLimit(item)}</span></span>
       </span>
     </button>`) : `<div class="card empty">${t(syncStatus === 'error' ? 'syncError' : loaded ? 'noSizeFound' : 'loading')}</div>`;
 }
@@ -1441,7 +1431,7 @@ window.openSizeModal = function (id) {
     $('input-box-weight').value = item.boxWeightKg > 0 ? Number(item.boxWeightKg).toFixed(3) : ''; // blank until the weight is known
     $('input-boxes-per-cartoon').value = item.boxesPerCartoon;
     $('input-stock-boxes').value = item.stockBoxes;
-    $('input-threshold').value = item.lowStockThresholdCartoons || 5;
+    $('input-threshold').value = alertLimit(item);
   }
   $('size-modal').showModal();
 };
