@@ -58,16 +58,16 @@ alter table public.ff_history enable row level security;
 
 drop policy if exists ff_sizes_factory on public.ff_sizes;
 create policy ff_sizes_factory on public.ff_sizes for all to authenticated
-  using ((select auth.jwt() ->> 'email') = 'factory@forcefasteners.app')
-  with check ((select auth.jwt() ->> 'email') = 'factory@forcefasteners.app');
+  using (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app')
+  with check (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app');
 
 drop policy if exists ff_history_read on public.ff_history;
 create policy ff_history_read on public.ff_history for select to authenticated
-  using ((select auth.jwt() ->> 'email') = 'factory@forcefasteners.app');
+  using (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app');
 
 drop policy if exists ff_history_add on public.ff_history;
 create policy ff_history_add on public.ff_history for insert to authenticated
-  with check ((select auth.jwt() ->> 'email') = 'factory@forcefasteners.app');
+  with check (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app');
 
 -- Live updates to every phone
 do $$

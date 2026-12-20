@@ -165,6 +165,7 @@ input:focus-visible, select:focus-visible { outline: 0; border-color: var(--navy
 /* Buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 16px; border-radius: 10px; border: 1px solid transparent; font-size: 14px; font-weight: 600; line-height: 1.4; text-align: center; transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), transform .1s var(--ease); }
 .btn:active { transform: scale(.98); }
+.btn:disabled { opacity: .55; transform: none; cursor: default; }
 .btn-primary { background: var(--navy); color: #fff; }
 .btn-primary:hover { background: var(--navy-hover); }
 .btn-danger { background: var(--surface); border-color: var(--low-line); color: var(--low); }
@@ -1154,6 +1155,8 @@ async function adjustStock(id, delta) {
     const { data, error } = await sb.rpc('ff_adjust_stock', { p_id: id, p_delta: delta });
     if (error) throw error;
     if (data == null) throw new Error('Size not found');
+    const item = sizes.find(s => s.id === id);
+    if (item) { item.stockBoxes = data; renderAll(); } // the exact number from the database, shown before the next read
     return data;
   }
   const next = sizes.find(s => s.id === id).stockBoxes + delta;
@@ -1449,6 +1452,10 @@ window.jumpToCalculator = function (sizeId) {
   switchTab('calculator');
 };
 
+// While a change is on its way the two buttons stay off, so a slow connection cannot lead to a second tap adding twice
+let busy = false;
+const setBusy = v => { busy = v; document.querySelectorAll('.actions .btn').forEach(b => { b.disabled = v; }); };
+
 window.executeStockAction = async function (type) {
   const item = sizes.find(s => s.id === $('calc-size-select').value);
   if (!item) return;
@@ -1457,35 +1464,39 @@ window.executeStockAction = async function (type) {
   if (calcMode === 'kg' && !(item.boxWeightKg > 0)) return showToast(t('toastNoWeight'), true);
   if (c.boxes < 1) return showToast(t(calcMode === 'kg' ? 'toastInvalidWeight' : 'toastInvalidQty'), true);
   if (type === 'deduct' && c.boxes > item.stockBoxes) return showToast(tf('toastInsufficient', { stock: item.stockBoxes }), true);
+  if (busy) return;
+  setBusy(true);
   try {
     const remaining = await adjustStock(item.id, type === 'add' ? c.boxes : -c.boxes);
     const remainingCartons = Math.floor(remaining / item.boxesPerCartoon);
-    await logQuietly({ type, ...logItem(item), boxes: c.boxes, weightKg: c.kg, remaining, remainingCartons });
     undoable = { id: item.id, type, boxes: c.boxes };
     showToast(tf(type === 'add' ? 'toastAdded' : 'toastDeducted', { n: c.boxes, rem: remaining, car: remainingCartons }), false, { label: t('undo'), fn: undoLast });
     clearWeight();
+    await logQuietly({ type, ...logItem(item), boxes: c.boxes, weightKg: c.kg, remaining, remainingCartons });
   } catch (err) {
     console.error(err);
     if (err?.code === '23514') { afterWrite(); return showToast(t('toastTakenElsewhere'), true); } // another phone took the stock first
     showToast(t('toastError'), true);
-  }
+  } finally { setBusy(false); }
 };
 
 // Undo reverses the change against the stock as it is now, so a change made on another phone in between is kept
 async function undoLast() {
+  if (busy) return;
   const u = undoable; undoable = null;
   const item = u && sizes.find(s => s.id === u.id);
   if (!item) return;
   if (item.stockBoxes + (u.type === 'add' ? -u.boxes : u.boxes) < 0) return showToast(tf('toastInsufficient', { stock: item.stockBoxes }), true);
+  setBusy(true);
   try {
     const remaining = await adjustStock(item.id, u.type === 'add' ? -u.boxes : u.boxes);
-    await logQuietly({ type: u.type === 'add' ? 'deduct' : 'add', undo: true, ...logItem(item), boxes: u.boxes, weightKg: Math.round(u.boxes * item.boxWeightKg * 1000) / 1000, remaining, remainingCartons: Math.floor(remaining / item.boxesPerCartoon) });
     showToast(t('toastUndone'));
+    await logQuietly({ type: u.type === 'add' ? 'deduct' : 'add', undo: true, ...logItem(item), boxes: u.boxes, weightKg: Math.round(u.boxes * item.boxWeightKg * 1000) / 1000, remaining, remainingCartons: Math.floor(remaining / item.boxesPerCartoon) });
   } catch (err) {
     console.error(err);
     if (err?.code === '23514') { afterWrite(); return showToast(t('toastTakenElsewhere'), true); }
     showToast(t('toastError'), true);
-  }
+  } finally { setBusy(false); }
 }
 
 // ---------- Weight chart ----------
