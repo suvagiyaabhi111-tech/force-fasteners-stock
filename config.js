@@ -1,14 +1,10 @@
-// Settings for this phone app. Fill in the Firebase values (see README.md, section 3).
-// Leave apiKey empty and the app keeps its stock on this phone only (not shared).
+// Settings for this app (see README.md, section 3).
+// The key below is a publishable key. It is meant to be public: the database only answers
+// the shared factory login, whose code is asked on each device and is never kept in a file.
+// Leave url and key empty and the app keeps its stock on that one device only (not shared).
 window.FF_CONFIG = {
-  // Name of the data folder in Firestore. Keep it the same on every phone.
-  dataId: 'force-fasteners-app',
-  firebase: {
-    apiKey: '',
-    authDomain: '',
-    projectId: '',
-    storageBucket: '',
-    messagingSenderId: '',
-    appId: ''
+  supabase: {
+    url: 'https://pitzlyqhdeysabqdrtib.supabase.co',
+    key: 'sb_publishable_EX3dYvDK_fY1BXsj3dITIA_AtnYqUft'
   }
 };

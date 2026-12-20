@@ -1,4 +1,4 @@
-// Lets the app open without a signal. Stock numbers still need the internet (Firebase).
+// Lets the app open without a signal. Stock numbers still need the internet (Supabase).
 const CACHE = 'ff-stock-v1';
 const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-48.png'];
 
@@ -19,7 +19,7 @@ const fresh = req => new Promise((ok, fail) => {
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
   const fonts = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
-  if (req.method !== 'GET' || (url.origin !== location.origin && !fonts)) return; // Firebase calls go straight to the network
+  if (req.method !== 'GET' || (url.origin !== location.origin && !fonts)) return; // Supabase and library calls go straight to the network
   e.respondWith(
     fresh(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }

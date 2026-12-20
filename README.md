@@ -1,41 +1,67 @@
 # Force Fasteners stock book
 
-A phone app for the factory stock. Pick a screw size, enter a weight in KG (or a number of boxes or
+A stock book for the factory. Pick a screw size, enter a weight in KG (or a number of boxes or
 cartons), see the boxes and cartons it makes, then add it to the stock or deduct it. It works in
-Gujarati and English. It is a web app that sits on the phone's home screen like a normal app.
+Gujarati and English, on any phone or laptop, and every device shows the same stock within a second or two.
+
+It is a website you install from the browser, so there is no app store and no APK. On a phone it sits on
+the home screen like a normal app, and on a laptop it opens in its own window.
 
 Every size on the price list is in it, all starting at 0 stock (see Sizes below).
 
-## 1. Host the files
+## 1. Put the files on the web (GitHub Pages)
 
-The app needs a web address (https) before a phone can add it to the home screen. Pick one:
+A phone needs an https address before it can install the app. GitHub Pages gives one for free and
+updates it every time the files change. It needs a public repository (or a paid GitHub plan).
 
-- GitHub Pages. This needs a public repository or a paid GitHub plan. In the repository open Settings > Pages, set Source to "Deploy from a branch", choose `main` and `/ (root)`, and save. After a minute the address is `https://<your-github-name>.github.io/force-fasteners-stock/`.
-- Netlify Drop. Download this repository as a ZIP, unzip it, and drag the folder onto [app.netlify.com/drop](https://app.netlify.com/drop). Sign in so the site stays up.
-- Firebase Hosting. With Node installed, run `npx firebase-tools login`, then `npx firebase-tools use --add`, then `npx firebase-tools deploy`. The address is `https://<project>.web.app`.
+1. Make the repository public: Settings > General > scroll to the bottom > Danger Zone > Change visibility > Make public. The repository holds no password. The factory code lives only in Supabase, and `config.js` holds a public project address and a publishable key.
+2. Open Settings > Pages. Set Source to "Deploy from a branch", choose `main` and `/ (root)`, and save.
+3. After a minute the address is `https://<your-github-name>.github.io/force-fasteners-stock/`. Open it once to check that the code box appears.
 
-## 2. Put it on a Samsung phone
+Other hosts work too. Netlify Drop ([app.netlify.com/drop](https://app.netlify.com/drop)) takes the unzipped folder and keeps the repository private, but you drag the folder again after each update. Cloudflare Pages can connect to a private repository and updates on every push.
+
+## 2. Install it
+
+On a Samsung phone:
 
 1. Open the address in Samsung Internet or Chrome.
-2. In Samsung Internet, tap the menu (three lines), then Add page to, then Home screen. If you see an Install icon in the address bar, you can tap that instead.
-   In Chrome, tap the three dots, then Install app (or Add to Home screen), then Install.
-3. The Force Fasteners icon appears on the home screen. It opens full screen with no address bar, and it opens even with no signal.
+2. In Samsung Internet, tap the menu (three lines), then Add page to, then Home screen. If you see an Install icon in the address bar, tap that instead. In Chrome, tap the three dots, then Install app (or Add to Home screen), then Install.
+3. The Force Fasteners icon appears on the home screen. It opens full screen with no address bar.
 
-This is the same as Add to Home Screen on an iPhone.
+On a laptop, open the address in Chrome or Edge and click the Install icon at the right end of the address bar. In Chrome you can also use the three dots menu, then Cast, save and share, then Install page as app. In Edge use the three dots menu, then Apps, then Install this site as an app.
 
-Until step 3 below is done, the stock is saved on that phone only and is not shared with other phones.
+On an iPhone, open the address in Safari, tap Share, then Add to Home Screen.
 
-## 3. Share the stock between phones (Firebase)
+A plain bookmark works as well. Installing only removes the address bar.
 
-You need a free Firebase project once.
+The first time a device opens the app it asks for the factory code. Enter it once and the device remembers it.
 
-1. Go to [console.firebase.google.com](https://console.firebase.google.com) and add a project. The free Spark plan is enough.
-2. Build > Firestore Database > Create database. Pick a region near Rajkot (asia-south1, Mumbai).
-3. Build > Authentication > Get started > Sign-in method > Anonymous > Enable.
-4. Open Project settings (the gear icon) > Your apps and register a web app with the `</>` icon. Copy the values it shows into `config.js` (apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId), and publish the change.
-5. Firestore Database > Rules: paste the contents of `firestore.rules` and publish.
-6. Authentication > Settings > Authorized domains: add the address from step 1 (Firebase Hosting addresses are already allowed).
-7. Open the app on each phone. The first phone to connect fills the shared database with the sizes below, all at 0 stock.
+## 3. Shared stock (Supabase)
+
+The stock lives in a Supabase project. `config.js` holds its address and its publishable key, which is
+meant to be public. The factory code is never in the files. It is the password of one shared Supabase
+user, `factory@forcefasteners.app`, and only that user can read or change the stock tables.
+
+To set up a new project, for example if the first one is ever deleted:
+
+1. Create a project at [supabase.com/dashboard](https://supabase.com/dashboard). Pick a region near Rajkot (Mumbai).
+2. SQL Editor > New query. Paste all of `supabase/setup.sql` and run it. This creates the two tables, the safe add and deduct function, the access rules, live updates, and all 120 sizes at 0 stock.
+3. Authentication > Users > Add user > Create new user. Use the email `factory@forcefasteners.app`, choose a code as the password, and tick Auto Confirm User.
+4. Authentication > Sign In / Providers: turn off "Allow new users to sign up", so nobody can add other users.
+5. Project Settings > API Keys: copy the Project URL and the publishable key into `config.js`, then publish the change.
+
+To change the factory code, run this in the SQL Editor, with the new code in place of `NEW CODE`:
+
+```sql
+update auth.users
+set encrypted_password = extensions.crypt('NEW CODE', extensions.gen_salt('bf'))
+where email = 'factory@forcefasteners.app';
+```
+
+Devices that are already signed in stay signed in. To sign every device out as well, run
+`delete from auth.sessions;` and each device asks for the new code the next time it opens.
+
+If `config.js` has no url and key, the app keeps its stock on that one device and does not share it.
 
 ## Sizes
 
@@ -56,16 +82,17 @@ flagged, so the screen stays calm until you enter the first stock.
 
 ## Good to know
 
-- Anyone with the web address can read and change the shared stock, because the rules only ask for an anonymous sign-in. Share the address with the factory team only.
+- Anyone who has the web address and the factory code can read and change the stock. Give the code to the factory team only.
 - Shared stock needs an internet connection. With no signal the app still opens and says there is no connection. It does not show old numbers.
-- Add and deduct change the stock on the server by an amount, so two phones working on the same size at the same time do not overwrite each other.
-- Stock saved on one phone before Firebase is set up does not move to the shared database.
-- Each phone remembers its language (ગુ or EN).
+- Add and deduct change the stock in the database by an amount, so two phones working on the same size at the same time do not overwrite each other, and the stock can never go below 0.
+- Other devices see a change within a second or two. The app also checks every 30 seconds and whenever you come back to it.
+- Saving a size from the Weight chart writes the stock number shown in the form. Use it to set a starting stock, and use Add and Deduct for day to day changes.
+- Each device remembers its language (ગુ or EN).
 
 ## Files
 
 - `index.html` is the whole app, one file with no build step.
-- `config.js` holds your Firebase values.
-- `manifest.webmanifest`, `sw.js` and `icons/` make it installable and let it open offline.
-- `firestore.rules` and `firebase.json` hold the database rules and the Firebase Hosting settings.
-- `.github/workflows/pages.yml` is an optional GitHub Pages publish (the branch method above needs no workflow).
+- `config.js` holds the Supabase address and publishable key.
+- `supabase/setup.sql` creates the tables, rules and sizes in a new Supabase project.
+- `manifest.webmanifest`, `sw.js` and `icons/` make it installable and let it open without a signal.
+- `.github/workflows/pages.yml` is an optional GitHub Pages publish, for when Source is set to GitHub Actions. The branch method above needs no workflow.

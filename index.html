@@ -274,7 +274,9 @@ dialog::backdrop { background: rgba(14, 24, 48, .45); }
 dialog form, .dlg-body { display: grid; gap: 16px; padding: 16px; }
 .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -4px -4px 0 0; }
 .dlg-head h3 { font-size: 16px; font-weight: 600; color: var(--navy); }
-.dlg-head h3.low { display: flex; align-items: center; gap: 8px; color: var(--low); }
+.dlg-head h3.low, .dlg-head h3.iconic { display: flex; align-items: center; gap: 8px; }
+.dlg-head h3.low { color: var(--low); }
+.form-error { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--low); }
 .dlg-actions { display: flex; gap: 12px; }
 .dlg-actions .btn { flex: 1; }
 #toast { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; justify-content: center; gap: 12px; width: calc(100% - 32px); max-width: 360px; padding: 12px 16px; border-radius: 10px; background: var(--navy); color: #fff; font-size: 13px; font-weight: 500; text-align: center; box-shadow: 0 8px 24px rgba(14, 42, 87, .2); }
@@ -340,7 +342,8 @@ dialog form, .dlg-body { display: grid; gap: 16px; padding: 16px; }
   <path d="M12 8 7.26 5.15" />
   <path d="m12 8 4.74-2.85" />
   <path d="M12 13.5V8" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol></svg>
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+  <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol></svg>
 
 <header class="app-header">
   <div class="wrap header-row">
@@ -592,17 +595,33 @@ dialog form, .dlg-body { display: grid; gap: 16px; padding: 16px; }
   </div>
 </dialog>
 
+<!-- Factory code, asked once on each phone -->
+<dialog id="code-modal" aria-labelledby="code-title">
+  <form id="code-form">
+    <div class="dlg-head">
+      <h3 id="code-title" class="iconic"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span data-i18n="codeTitle"></span></h3>
+    </div>
+    <p data-i18n="codeHelp" style="line-height:1.6"></p>
+    <div class="field">
+      <label for="code-input" data-i18n="codeLabel"></label>
+      <input type="password" id="code-input" required autofocus autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+      <p id="code-error" class="form-error" role="alert" hidden></p>
+    </div>
+    <button type="submit" id="code-btn" class="btn btn-primary" data-i18n="codeBtn"></button>
+  </form>
+</dialog>
+
 <div id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="config.js"></script>
 <script type="module">
-// Firebase is loaded on demand: if it is blocked or offline, the app runs on local sample data instead of showing a blank page.
-const FIREBASE_CDN = "https://www.gstatic.com/firebasejs/11.6.1";
+// Supabase is loaded on demand: if it is blocked or offline, the app says so instead of showing a blank page.
+const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
+// Every phone signs in as this one shared user. The code is its password, kept in Supabase, never in this file.
+const FACTORY_EMAIL = 'factory@forcefasteners.app';
 
-// Settings come from the Canvas globals when they exist, otherwise from config.js (web app)
-const cfg = self.FF_CONFIG || {};
-const appId = typeof __app_id !== 'undefined' ? __app_id : (cfg.dataId || 'force-fasteners-app');
-const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : (cfg.firebase?.apiKey ? cfg.firebase : null);
+// Settings come from config.js (web app). Without a url and key the stock is kept on this phone only.
+const sbConfig = self.FF_CONFIG?.supabase?.url && self.FF_CONFIG.supabase.key ? self.FF_CONFIG.supabase : null;
 
 // Translations (Gujarati and English)
 const I18N = {
@@ -716,7 +735,13 @@ const I18N = {
         finishAntique: "એન્ટિક",
         noWeightSet: "વજન નાખ્યું નથી",
         setIt: "નાખો",
-        toastNoWeight: "પહેલા વજન ચાર્ટમાં આ સાઇઝના બોક્સનું વજન નાખો"
+        toastNoWeight: "પહેલા વજન ચાર્ટમાં આ સાઇઝના બોક્સનું વજન નાખો",
+        codeTitle: "ફેક્ટરી કોડ નાખો",
+        codeHelp: "કોડ માલિક પાસેથી લો. દરેક ફોનમાં એક જ વાર નાખવો પડશે.",
+        codeLabel: "કોડ",
+        codeBtn: "ખોલો",
+        wrongCode: "કોડ ખોટો છે. ફરી નાખો.",
+        toastTakenElsewhere: "બીજા ફોનથી આ સ્ટોક બદલાયો. નવો આંકડો જોઈને ફરી કરો."
     },
     en: {
         connecting: "Connecting",
@@ -828,7 +853,13 @@ const I18N = {
         finishAntique: "Antique",
         noWeightSet: "Weight not set",
         setIt: "Set",
-        toastNoWeight: "Set the box weight for this size in the weight chart first"
+        toastNoWeight: "Set the box weight for this size in the weight chart first",
+        codeTitle: "Enter the factory code",
+        codeHelp: "Ask the owner for the code. You enter it once on each phone.",
+        codeLabel: "Code",
+        codeBtn: "Open",
+        wrongCode: "Wrong code. Try again.",
+        toastTakenElsewhere: "Another phone just changed this stock. Check the new number and try again."
     }
 };
 
@@ -986,7 +1017,7 @@ const SEED_SIZES = [
 ];
 
 // ---------- State ----------
-let db = null, auth = null, fb = null, currentUser = null;
+let sb = null; // the Supabase client once the phone is signed in
 let sizes = [], historyLog = [];
 let currentLang = 'gu', currentTab = 'dashboard', syncStatus = 'connecting';
 let selectedCategory = 'ALL', lowOnly = false, calcMode = 'kg', historyFilter = 'all';
@@ -1023,7 +1054,7 @@ function persist() {
     lang: currentLang, tab: currentTab, cat: selectedCategory, low: lowOnly, hf: historyFilter,
     q: $('stock-search').value, cq: $('chart-search').value,
     calcSize: $('calc-size-select').value, mode: calcMode, w: $('calc-weight-input').value,
-    local: db ? null : { sizes, historyLog }
+    local: sb ? null : { sizes, historyLog }
   }));
 }
 
@@ -1074,39 +1105,97 @@ window.showToast = function (msg, isError = false, action) {
   toastTimer = setTimeout(() => { toast.hidden = true; }, action ? 7000 : 3200);
 };
 
-// ---------- Data access: Firestore when connected, in-memory otherwise ----------
-const sizeDoc = id => fb.doc(db, 'artifacts', appId, 'public', 'data', 'ff_sizes_v2', id);
-const col = name => fb.collection(db, 'artifacts', appId, 'public', 'data', name);
+// ---------- Data access: Supabase when connected, this phone otherwise ----------
+// The database uses snake_case columns, the app uses camelCase fields
+const COLS = { category: 'category', name: 'name', finish: 'finish', boxType: 'box_type', pieces: 'pieces', boxWeightKg: 'box_weight_kg', boxesPerCartoon: 'boxes_per_carton', stockBoxes: 'stock_boxes', lowStockThresholdCartoons: 'low_stock_threshold_cartons' };
+const toRow = data => Object.fromEntries(Object.entries(data).filter(([k]) => k in COLS).map(([k, v]) => [COLS[k], v]));
+const fromRow = r => ({ id: r.id, ...Object.fromEntries(Object.entries(COLS).map(([k, c]) => [k, r[c]])), boxWeightKg: Number(r.box_weight_kg) });
+const toLog = e => ({ ts: new Date(e.timestamp).toISOString(), type: e.type, undo: !!e.undo, size_id: e.sizeId ?? null, name: e.name ?? null, category: e.category ?? null, finish: e.finish ?? '', boxes: e.boxes ?? null, weight_kg: e.weightKg ?? null, remaining: e.remaining ?? null, remaining_cartons: e.remainingCartons ?? null });
+const fromLog = r => ({ id: r.id, type: r.type, undo: r.undo, sizeId: r.size_id, name: r.name, category: r.category, finish: r.finish, boxes: r.boxes, weightKg: Number(r.weight_kg), remaining: r.remaining, remainingCartons: r.remaining_cartons, timestamp: Date.parse(r.ts) });
+const failed = err => { console.error('Sync error:', err); setSyncBadge('error'); };
+
+// Read both tables. A second call while one is running makes it go round once more, so the screen never ends on old numbers.
+let refreshing = null, again = false;
+function refresh() {
+  if (refreshing) { again = true; return refreshing; }
+  refreshing = (async () => {
+    do {
+      again = false;
+      const [s, h] = await Promise.all([
+        sb.from('ff_sizes').select('*').retry(false), // no built-in retries: a phone without signal should say so now, the timer below tries again
+        sb.from('ff_history').select('*').order('ts', { ascending: false }).limit(60).retry(false)
+      ]);
+      if (s.error) throw s.error;
+      sizes = s.data.map(fromRow); sortSizes();
+      if (!h.error) historyLog = h.data.map(fromLog);
+      loaded = true;
+      setSyncBadge('live');
+      renderAll();
+    } while (again);
+  })().finally(() => { refreshing = null; });
+  return refreshing;
+}
+const afterWrite = () => refresh().catch(failed);
 
 async function writeSize(id, data) {
-  if (db) return fb.setDoc(sizeDoc(id), data, { merge: true });
+  if (sb) {
+    const row = toRow(data);
+    const { error } = await (sizes.some(s => s.id === id) ? sb.from('ff_sizes').update(row).eq('id', id) : sb.from('ff_sizes').insert({ id, ...row }));
+    if (error) throw error;
+    return afterWrite();
+  }
   const i = sizes.findIndex(s => s.id === id);
   if (i >= 0) sizes[i] = { ...sizes[i], ...data }; else sizes.push({ id, ...data });
   sortSizes(); saveLocal(); renderAll();
 }
-// Add or remove boxes. Firestore applies the change to the value held on the server, so a phone that woke up with an old number cannot overwrite what another phone just did.
+// Add or remove boxes and return the new stock. The database applies the change to the value it holds, so a phone that woke up with an old number cannot overwrite what another phone just did, and stock cannot go below 0.
 async function adjustStock(id, delta) {
-  if (db) return fb.updateDoc(sizeDoc(id), { stockBoxes: fb.increment(delta) });
-  return writeSize(id, { stockBoxes: sizes.find(s => s.id === id).stockBoxes + delta });
+  if (sb) {
+    const { data, error } = await sb.rpc('ff_adjust_stock', { p_id: id, p_delta: delta });
+    if (error) throw error;
+    if (data == null) throw new Error('Size not found');
+    return data;
+  }
+  const next = sizes.find(s => s.id === id).stockBoxes + delta;
+  await writeSize(id, { stockBoxes: next });
+  return next;
 }
 async function removeSize(id) {
-  if (db) return fb.deleteDoc(sizeDoc(id));
+  if (sb) {
+    const { error } = await sb.from('ff_sizes').delete().eq('id', id);
+    if (error) throw error;
+    return afterWrite();
+  }
   sizes = sizes.filter(s => s.id !== id); saveLocal(); renderAll();
+}
+async function zeroAllStock() {
+  if (sb) {
+    const { error } = await sb.from('ff_sizes').update({ stock_boxes: 0 }).neq('stock_boxes', 0);
+    if (error) throw error;
+    return;
+  }
+  await Promise.all(sizes.filter(s => s.stockBoxes !== 0).map(s => writeSize(s.id, { stockBoxes: 0 })));
 }
 const logItem = item => ({ sizeId: item.id, name: item.name, category: item.category, ...(item.finish ? { finish: item.finish } : {}) });
 async function addLog(entry) {
   entry.timestamp = Date.now();
-  if (db) return fb.addDoc(col('ff_history_v2'), entry);
+  if (sb) {
+    const { error } = await sb.from('ff_history').insert(toLog(entry));
+    if (error) throw error;
+    return afterWrite();
+  }
   historyLog = [{ id: 'h' + entry.timestamp, ...entry }, ...historyLog].slice(0, 60); saveLocal(); renderHistory();
 }
+// The stock has already changed when the note is written, so a failed note must not look like a failed change (a retry would add twice)
+const logQuietly = entry => addLog(entry).catch(err => { console.error('History entry not saved:', err); afterWrite(); });
 
-// Without Firebase the stock is kept on this phone only. Every size starts at 0 stock, as in SEED_SIZES.
-// With Firebase set up but unreachable, show nothing rather than numbers that may be old.
+// Without Supabase set up, the stock is kept on this phone only. Every size starts at 0 stock, as in SEED_SIZES.
+// With Supabase set up but unreachable, show nothing rather than numbers that may be old.
 const LOCAL_KEY = 'ff-stock-local';
-const saveLocal = () => { if (!db && syncStatus === 'demo') try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ sizes, historyLog })); } catch {} }; // storage can be unavailable
+const saveLocal = () => { if (!sb && syncStatus === 'demo') try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ sizes, historyLog })); } catch {} }; // storage can be unavailable
 function loadLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY)); } catch { return null; } }
 function startLocal(status, saved) {
-  db = null; fb = null;
+  sb = null;
   loaded = true;
   const kept = status === 'demo' ? saved ?? loadLocal() : null;
   sizes = kept?.sizes ?? (status === 'error' ? [] : SEED_SIZES.map(s => ({ ...s }))); sortSizes();
@@ -1115,45 +1204,61 @@ function startLocal(status, saved) {
   renderAll();
 }
 
-async function initFirebase(saved) {
-  if (!firebaseConfig) return startLocal('demo', saved);
+// Asks for the factory code until it is right. Each phone does this once, then Supabase remembers the sign-in.
+function askCode(client) {
+  const dlg = $('code-modal'), input = $('code-input'), err = $('code-error'), btn = $('code-btn');
+  dlg.addEventListener('cancel', e => e.preventDefault()); // Esc does not skip the code
+  dlg.showModal();
+  return new Promise(done => {
+    $('code-form').onsubmit = async e => {
+      e.preventDefault();
+      btn.disabled = true; err.hidden = true;
+      let error = null;
+      try { ({ error } = await client.auth.signInWithPassword({ email: FACTORY_EMAIL, password: input.value.trim() })); }
+      catch (caught) { error = caught; }
+      btn.disabled = false;
+      if (error) {
+        const wrong = error.code === 'invalid_credentials' || error.status === 400;
+        err.textContent = t(wrong ? 'wrongCode' : error.name === 'AuthRetryableFetchError' ? 'errorNote' : 'toastError');
+        err.hidden = false; input.select();
+        return;
+      }
+      input.value = '';
+      dlg.close();
+      done();
+    };
+  });
+}
+
+// Other phones' changes arrive live. The timer and the wake-up check cover a phone that slept or lost its connection.
+function watch() {
+  let timer;
+  const soon = () => { clearTimeout(timer); timer = setTimeout(() => refresh().catch(failed), 300); };
+  sb.channel('ff-stock')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'ff_sizes' }, soon)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'ff_history' }, soon)
+    .subscribe();
+  setInterval(() => { if (!document.hidden) soon(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(); });
+  addEventListener('online', soon);
+}
+
+async function connect(saved) {
+  if (!sbConfig) return startLocal('demo', saved);
+  let client;
   try {
-    const [appMod, authMod, store] = await Promise.all([
-      import(`${FIREBASE_CDN}/firebase-app.js`),
-      import(`${FIREBASE_CDN}/firebase-auth.js`),
-      import(`${FIREBASE_CDN}/firebase-firestore.js`)
-    ]);
-    const app = appMod.initializeApp(firebaseConfig);
-    auth = authMod.getAuth(app);
-    const firestore = store.getFirestore(app);
-
-    // Authenticate first
-    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await authMod.signInWithCustomToken(auth, __initial_auth_token);
-    else await authMod.signInAnonymously(auth);
-    currentUser = auth.currentUser;
-    if (!currentUser) return startLocal('error', saved);
-    fb = store; db = firestore;
-
-    // Seed once if empty (all stock 0)
-    const existing = await fb.getDocs(col('ff_sizes_v2'));
-    if (existing.empty) await Promise.all(SEED_SIZES.map(item => fb.setDoc(sizeDoc(item.id), item)));
-
-    fb.onSnapshot(col('ff_sizes_v2'), snap => {
-      loaded = true;
-      sizes = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-      sortSizes();
-      setSyncBadge('live');
-      renderAll();
-    }, err => { console.error('Sizes sync error:', err); setSyncBadge('error'); });
-
-    fb.onSnapshot(col('ff_history_v2'), snap => {
-      historyLog = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0)).slice(0, 60);
-      renderHistory();
-    }, err => console.error('History sync error:', err));
+    const { createClient } = await import(SUPABASE_JS);
+    client = createClient(sbConfig.url, sbConfig.key);
+    const { data } = await client.auth.getSession();
+    if (!data.session) await askCode(client);
   } catch (err) {
-    console.error('Firebase init error:', err);
-    startLocal('error', saved);
+    console.error('Supabase init error:', err);
+    return startLocal('error', saved);
   }
+  sb = client;
+  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') location.reload(); }); // sign-in no longer valid: ask for the code again
+  watch();
+  await refresh().catch(err => { failed(err); sizes = []; loaded = true; renderAll(); });
 }
 
 // ---------- Rendering ----------
@@ -1347,21 +1452,21 @@ window.jumpToCalculator = function (sizeId) {
 window.executeStockAction = async function (type) {
   const item = sizes.find(s => s.id === $('calc-size-select').value);
   if (!item) return;
-  if (firebaseConfig && !db && syncStatus === 'connecting') return showToast(t('toastNotConnected'), true);
+  if (sbConfig && !sb && syncStatus === 'connecting') return showToast(t('toastNotConnected'), true);
   const c = calcFor(item);
   if (calcMode === 'kg' && !(item.boxWeightKg > 0)) return showToast(t('toastNoWeight'), true);
   if (c.boxes < 1) return showToast(t(calcMode === 'kg' ? 'toastInvalidWeight' : 'toastInvalidQty'), true);
   if (type === 'deduct' && c.boxes > item.stockBoxes) return showToast(tf('toastInsufficient', { stock: item.stockBoxes }), true);
-  const remaining = item.stockBoxes + (type === 'add' ? c.boxes : -c.boxes);
-  const remainingCartons = Math.floor(remaining / item.boxesPerCartoon);
   try {
-    await adjustStock(item.id, type === 'add' ? c.boxes : -c.boxes);
-    await addLog({ type, ...logItem(item), boxes: c.boxes, weightKg: c.kg, remaining, remainingCartons });
+    const remaining = await adjustStock(item.id, type === 'add' ? c.boxes : -c.boxes);
+    const remainingCartons = Math.floor(remaining / item.boxesPerCartoon);
+    await logQuietly({ type, ...logItem(item), boxes: c.boxes, weightKg: c.kg, remaining, remainingCartons });
     undoable = { id: item.id, type, boxes: c.boxes };
     showToast(tf(type === 'add' ? 'toastAdded' : 'toastDeducted', { n: c.boxes, rem: remaining, car: remainingCartons }), false, { label: t('undo'), fn: undoLast });
     clearWeight();
   } catch (err) {
     console.error(err);
+    if (err?.code === '23514') { afterWrite(); return showToast(t('toastTakenElsewhere'), true); } // another phone took the stock first
     showToast(t('toastError'), true);
   }
 };
@@ -1371,14 +1476,14 @@ async function undoLast() {
   const u = undoable; undoable = null;
   const item = u && sizes.find(s => s.id === u.id);
   if (!item) return;
-  const remaining = item.stockBoxes + (u.type === 'add' ? -u.boxes : u.boxes);
-  if (remaining < 0) return showToast(tf('toastInsufficient', { stock: item.stockBoxes }), true);
+  if (item.stockBoxes + (u.type === 'add' ? -u.boxes : u.boxes) < 0) return showToast(tf('toastInsufficient', { stock: item.stockBoxes }), true);
   try {
-    await adjustStock(item.id, u.type === 'add' ? -u.boxes : u.boxes);
-    await addLog({ type: u.type === 'add' ? 'deduct' : 'add', undo: true, ...logItem(item), boxes: u.boxes, weightKg: Math.round(u.boxes * item.boxWeightKg * 1000) / 1000, remaining, remainingCartons: Math.floor(remaining / item.boxesPerCartoon) });
+    const remaining = await adjustStock(item.id, u.type === 'add' ? -u.boxes : u.boxes);
+    await logQuietly({ type: u.type === 'add' ? 'deduct' : 'add', undo: true, ...logItem(item), boxes: u.boxes, weightKg: Math.round(u.boxes * item.boxWeightKg * 1000) / 1000, remaining, remainingCartons: Math.floor(remaining / item.boxesPerCartoon) });
     showToast(t('toastUndone'));
   } catch (err) {
     console.error(err);
+    if (err?.code === '23514') { afterWrite(); return showToast(t('toastTakenElsewhere'), true); }
     showToast(t('toastError'), true);
   }
 }
@@ -1461,8 +1566,8 @@ window.confirmResetAllStock = async function () {
   const btn = $('confirm-reset-btn');
   btn.disabled = true;
   try {
-    await Promise.all(sizes.filter(s => s.stockBoxes !== 0).map(s => writeSize(s.id, { stockBoxes: 0 })));
-    await addLog({ type: 'reset' });
+    await zeroAllStock();
+    await logQuietly({ type: 'reset' });
     undoable = null;
     closeResetModal();
     showToast(t('toastResetDone'));
@@ -1536,7 +1641,7 @@ function start(saved) {
   $('calc-weight-input').addEventListener('input', updateCalculator);
   applyLanguage();
   if (saved.tab) switchTab(saved.tab);
-  initFirebase(saved.local).then(() => {
+  connect(saved.local).then(() => {
     if (saved.calcSize && sizes.some(s => s.id === saved.calcSize)) { $('calc-size-select').value = saved.calcSize; updateCalculator(); }
   });
 }
