@@ -146,7 +146,21 @@ input:focus-visible, select:focus-visible { outline: 0; border-color: var(--navy
 .chip-sm { flex: 1; height: 40px; padding: 0 8px; border-radius: 8px; background: var(--surface-2); font-size: 13px; font-weight: 600; color: var(--navy); transition: background-color .15s var(--ease); }
 .chip-sm:hover { background: #E8E4D9; }
 .quick .chip-sm.clear { flex: 1.4; color: var(--low); }
-.info { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 8px 12px; border-radius: 10px; background: var(--surface-2); font-size: 12px; line-height: 1.6; color: var(--text-2); }
+.sizecard { padding: 12px 16px; border-radius: 10px; background: var(--surface-2); }
+.sizecard-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.sizecard-top .size-tag { background: var(--surface); font-size: 20px; }
+.sizecard-meta { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 8px; font-size: 12px; line-height: 1.6; color: var(--text-2); }
+.sizecard .meter { margin-top: 12px; background: var(--surface); }
+.sizecard.low .meter i { background: var(--low); }
+/* Coating of a drywall screw: a small coloured dot and its name */
+.fin { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; color: var(--text-2); }
+.fin::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--fin); box-shadow: inset 0 0 0 1px rgba(14, 42, 87, .25); }
+.fin-nickel { --fin: #C4C8CF; }
+.fin-black { --fin: #1B1F27; }
+.fin-antique { --fin: #A87F3C; }
+/* A red dot on a category chip when something in it is low */
+.chip.has-low::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 8px; vertical-align: middle; border-radius: 50%; background: var(--low); }
+.chip.has-low[aria-pressed="true"]::after { background: var(--low-on-navy); }
 
 /* Buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 16px; border-radius: 10px; border: 1px solid transparent; font-size: 14px; font-weight: 600; line-height: 1.4; text-align: center; transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), transform .1s var(--ease); }
@@ -185,7 +199,7 @@ input:focus-visible, select:focus-visible { outline: 0; border-color: var(--navy
 .fig small { margin-left: 4px; font-size: 12px; font-weight: 500; color: var(--text-3); }
 .srow.low .fig { color: var(--low); }
 /* Stock level against the alert limit: the tick marks the limit, the bar runs to four times it */
-.meter { position: relative; grid-column: 1 / -1; height: 4px; margin-top: 12px; border-radius: 2px; background: var(--surface-2); }
+.meter { position: relative; display: block; grid-column: 1 / -1; height: 4px; margin-top: 12px; border-radius: 2px; background: var(--surface-2); }
 .meter i { display: block; width: var(--p); height: 100%; border-radius: 2px; background: var(--navy); }
 .srow.low .meter i { background: var(--low); }
 .meter::after { content: ""; position: absolute; left: 25%; top: -3px; width: 1px; height: 10px; background: var(--text-3); }
@@ -222,7 +236,7 @@ input:focus-visible, select:focus-visible { outline: 0; border-color: var(--navy
 .result-after > div > span:last-child { font-weight: 600; text-align: right; }
 .result-after .bad { color: var(--low-on-navy); }
 .actions .btn { text-wrap: balance; }
-.actions { position: sticky; bottom: calc(65px + env(safe-area-inset-bottom)); z-index: 20; display: grid; grid-template-columns: 1fr 1.2fr; gap: 12px; margin: 0 -16px -16px; padding: 12px 16px; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; background: var(--surface); }
+.actions { position: sticky; bottom: calc(65px + env(safe-area-inset-bottom)); z-index: 20; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 -16px -16px; padding: 12px 16px; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; background: var(--surface); }
 .actions .btn { min-height: 52px; padding: 8px 12px; font-size: 13px; line-height: 1.3; }
 
 /* History */
@@ -390,22 +404,11 @@ dialog form, .dlg-body { display: grid; gap: 16px; padding: 16px; }
   <!-- Tab 2: weight calculator -->
   <section id="tab-calculator" class="tab">
     <div class="card stack">
-      <div>
-        <h2 data-i18n="calcTitle"></h2>
+      <div class="field">
+        <label for="calc-size-select" data-i18n="selectSize"></label>
+        <select id="calc-size-select"></select>
       </div>
-      <div class="field-row">
-        <div class="field">
-          <label for="calc-cat-select" data-i18n="category"></label>
-          <select id="calc-cat-select">
-            <option value="ALL" id="opt-all-cat"></option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="calc-size-select" data-i18n="selectSize"></label>
-          <select id="calc-size-select"></select>
-        </div>
-      </div>
-      <div id="calc-size-info" class="info"></div>
+      <div id="calc-size-info" class="sizecard"></div>
       <div class="seg seg-block" id="calc-mode" role="group" aria-label="Input">
         <button type="button" data-mode="kg" onclick="setCalcMode('kg')">KG</button>
         <button type="button" data-mode="box" onclick="setCalcMode('box')" data-i18n="modeBox"></button>
@@ -524,6 +527,15 @@ dialog form, .dlg-body { display: grid; gap: 16px; padding: 16px; }
     <div class="field">
       <label for="input-category" data-i18n="category"></label>
       <select id="input-category" required autofocus></select>
+    </div>
+    <div class="field">
+      <label for="input-finish" data-i18n="labelFinish"></label>
+      <select id="input-finish">
+        <option value="" data-i18n="noFinish"></option>
+        <option value="Nickel" data-i18n="finishNickel"></option>
+        <option value="Black" data-i18n="finishBlack"></option>
+        <option value="Antique" data-i18n="finishAntique"></option>
+      </select>
     </div>
     <div class="field-row">
       <div class="field">
@@ -687,8 +699,8 @@ const I18N = {
         afterAdd: "ઉમેર્યા પછી",
         afterDeduct: "બાદ કર્યા પછી",
         notEnough: "સ્ટોક પૂરતો નથી",
-        undo: "પાછું ફેરવો",
-        toastUndone: "પાછું ફેરવ્યું",
+        undo: "પાછું લો",
+        toastUndone: "ફેરફાર પાછો લીધો",
         copyList: "લિસ્ટ કોપી કરો",
         toastCopied: "લિસ્ટ કોપી થયું",
         today: "આજે",
@@ -696,6 +708,11 @@ const I18N = {
         logAdded: "ઉમેર્યા",
         logDeducted: "બાદ કર્યા",
         toastInvalidQty: "સાચી સંખ્યા નાખો",
+        labelFinish: "ફિનિશ",
+        noFinish: "ફિનિશ નથી",
+        finishNickel: "નિકલ",
+        finishBlack: "બ્લેક",
+        finishAntique: "એન્ટિક",
         noWeightSet: "વજન નાખ્યું નથી",
         setIt: "નાખો",
         toastNoWeight: "પહેલા વજન ચાર્ટમાં આ સાઇઝના બોક્સનું વજન નાખો"
@@ -802,6 +819,11 @@ const I18N = {
         logAdded: "Added",
         logDeducted: "Deducted",
         toastInvalidQty: "Enter a valid number",
+        labelFinish: "Finish",
+        noFinish: "No finish",
+        finishNickel: "Nickel",
+        finishBlack: "Black",
+        finishAntique: "Antique",
         noWeightSet: "Weight not set",
         setIt: "Set",
         toastNoWeight: "Set the box weight for this size in the weight chart first"
@@ -857,24 +879,56 @@ const SEED_SIZES = [
     { id: 'cb_5_125', category: 'CHIP BOARD', name: '5*125', pieces: 100, boxWeightKg: 0.980, boxesPerCartoon: 24, stockBoxes: 0, lowStockThresholdCartoons: 5 },
 
     // 2. DRY WALL
-    { id: 'dw_6_13', category: 'DRY WALL', name: '6*13', pieces: 1000, boxType: 'S', boxWeightKg: 0.735, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
-    { id: 'dw_6_16', category: 'DRY WALL', name: '6*16', pieces: 1000, boxType: 'S', boxWeightKg: 0.880, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
-    { id: 'dw_6_19', category: 'DRY WALL', name: '6*19', pieces: 1000, boxType: 'S', boxWeightKg: 0.930, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
-    { id: 'dw_6_25', category: 'DRY WALL', name: '6*25', pieces: 1000, boxType: 'B', boxWeightKg: 1.200, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
-    { id: 'dw_6_32', category: 'DRY WALL', name: '6*32', pieces: 500, boxType: 'S', boxWeightKg: 0.740, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
-    { id: 'dw_6_38', category: 'DRY WALL', name: '6*38', pieces: 500, boxType: 'B', boxWeightKg: 0.900, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
-    { id: 'dw_6_50', category: 'DRY WALL', name: '6*50', pieces: 400, boxType: 'B', boxWeightKg: 0.900, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
-    { id: 'dw_6_60', category: 'DRY WALL', name: '6*60', pieces: 250, boxType: 'B', boxWeightKg: 0.675, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
-    { id: 'dw_6_75', category: 'DRY WALL', name: '6*75', pieces: 250, boxType: 'B', boxWeightKg: 0.875, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_13_nickel', category: 'DRY WALL', name: '6*13', finish: 'Nickel', pieces: 1000, boxType: 'S', boxWeightKg: 0.735, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_13_black', category: 'DRY WALL', name: '6*13', finish: 'Black', pieces: 1000, boxType: 'S', boxWeightKg: 0.735, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_13_antique', category: 'DRY WALL', name: '6*13', finish: 'Antique', pieces: 1000, boxType: 'S', boxWeightKg: 0.735, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_16_nickel', category: 'DRY WALL', name: '6*16', finish: 'Nickel', pieces: 1000, boxType: 'S', boxWeightKg: 0.880, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_16_black', category: 'DRY WALL', name: '6*16', finish: 'Black', pieces: 1000, boxType: 'S', boxWeightKg: 0.880, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_16_antique', category: 'DRY WALL', name: '6*16', finish: 'Antique', pieces: 1000, boxType: 'S', boxWeightKg: 0.880, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_19_nickel', category: 'DRY WALL', name: '6*19', finish: 'Nickel', pieces: 1000, boxType: 'S', boxWeightKg: 0.930, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_19_black', category: 'DRY WALL', name: '6*19', finish: 'Black', pieces: 1000, boxType: 'S', boxWeightKg: 0.930, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_19_antique', category: 'DRY WALL', name: '6*19', finish: 'Antique', pieces: 1000, boxType: 'S', boxWeightKg: 0.930, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_25_nickel', category: 'DRY WALL', name: '6*25', finish: 'Nickel', pieces: 1000, boxType: 'B', boxWeightKg: 1.200, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_25_black', category: 'DRY WALL', name: '6*25', finish: 'Black', pieces: 1000, boxType: 'B', boxWeightKg: 1.200, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_25_antique', category: 'DRY WALL', name: '6*25', finish: 'Antique', pieces: 1000, boxType: 'B', boxWeightKg: 1.200, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_32_nickel', category: 'DRY WALL', name: '6*32', finish: 'Nickel', pieces: 500, boxType: 'S', boxWeightKg: 0.740, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_32_black', category: 'DRY WALL', name: '6*32', finish: 'Black', pieces: 500, boxType: 'S', boxWeightKg: 0.740, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_32_antique', category: 'DRY WALL', name: '6*32', finish: 'Antique', pieces: 500, boxType: 'S', boxWeightKg: 0.740, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_38_nickel', category: 'DRY WALL', name: '6*38', finish: 'Nickel', pieces: 500, boxType: 'B', boxWeightKg: 0.900, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_38_black', category: 'DRY WALL', name: '6*38', finish: 'Black', pieces: 500, boxType: 'B', boxWeightKg: 0.900, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_38_antique', category: 'DRY WALL', name: '6*38', finish: 'Antique', pieces: 500, boxType: 'B', boxWeightKg: 0.900, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_50_nickel', category: 'DRY WALL', name: '6*50', finish: 'Nickel', pieces: 400, boxType: 'B', boxWeightKg: 0.900, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_50_black', category: 'DRY WALL', name: '6*50', finish: 'Black', pieces: 400, boxType: 'B', boxWeightKg: 0.900, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_50_antique', category: 'DRY WALL', name: '6*50', finish: 'Antique', pieces: 400, boxType: 'B', boxWeightKg: 0.900, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_60_nickel', category: 'DRY WALL', name: '6*60', finish: 'Nickel', pieces: 250, boxType: 'B', boxWeightKg: 0.675, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_60_black', category: 'DRY WALL', name: '6*60', finish: 'Black', pieces: 250, boxType: 'B', boxWeightKg: 0.675, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_60_antique', category: 'DRY WALL', name: '6*60', finish: 'Antique', pieces: 250, boxType: 'B', boxWeightKg: 0.675, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_75_nickel', category: 'DRY WALL', name: '6*75', finish: 'Nickel', pieces: 250, boxType: 'B', boxWeightKg: 0.875, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_75_black', category: 'DRY WALL', name: '6*75', finish: 'Black', pieces: 250, boxType: 'B', boxWeightKg: 0.875, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_6_75_antique', category: 'DRY WALL', name: '6*75', finish: 'Antique', pieces: 250, boxType: 'B', boxWeightKg: 0.875, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
     { id: 'dw_8_13', category: 'DRY WALL', name: '8*13', pieces: 1000, boxType: 'S', boxWeightKg: 0.900, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
     { id: 'dw_8_16', category: 'DRY WALL', name: '8*16', pieces: 1000, boxType: 'S', boxWeightKg: 0.990, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
-    { id: 'dw_8_19', category: 'DRY WALL', name: '8*19', pieces: 500, boxType: 'S', boxWeightKg: 0.600, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
-    { id: 'dw_8_25', category: 'DRY WALL', name: '8*25', pieces: 500, boxType: 'S', boxWeightKg: 0.750, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
-    { id: 'dw_8_32', category: 'DRY WALL', name: '8*32', pieces: 500, boxType: 'S', boxWeightKg: 0.950, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
-    { id: 'dw_8_38', category: 'DRY WALL', name: '8*38', pieces: 500, boxType: 'B', boxWeightKg: 1.125, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
-    { id: 'dw_8_50', category: 'DRY WALL', name: '8*50', pieces: 250, boxType: 'B', boxWeightKg: 0.775, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
-    { id: 'dw_8_60', category: 'DRY WALL', name: '8*60', pieces: 200, boxType: 'B', boxWeightKg: 0.764, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
-    { id: 'dw_8_75', category: 'DRY WALL', name: '8*75', pieces: 200, boxType: 'B', boxWeightKg: 0.930, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_19_nickel', category: 'DRY WALL', name: '8*19', finish: 'Nickel', pieces: 500, boxType: 'S', boxWeightKg: 0.600, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_19_black', category: 'DRY WALL', name: '8*19', finish: 'Black', pieces: 500, boxType: 'S', boxWeightKg: 0.600, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_19_antique', category: 'DRY WALL', name: '8*19', finish: 'Antique', pieces: 500, boxType: 'S', boxWeightKg: 0.600, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_25_nickel', category: 'DRY WALL', name: '8*25', finish: 'Nickel', pieces: 500, boxType: 'S', boxWeightKg: 0.750, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_25_black', category: 'DRY WALL', name: '8*25', finish: 'Black', pieces: 500, boxType: 'S', boxWeightKg: 0.750, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_25_antique', category: 'DRY WALL', name: '8*25', finish: 'Antique', pieces: 500, boxType: 'S', boxWeightKg: 0.750, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_32_nickel', category: 'DRY WALL', name: '8*32', finish: 'Nickel', pieces: 500, boxType: 'S', boxWeightKg: 0.950, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_32_black', category: 'DRY WALL', name: '8*32', finish: 'Black', pieces: 500, boxType: 'S', boxWeightKg: 0.950, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_32_antique', category: 'DRY WALL', name: '8*32', finish: 'Antique', pieces: 500, boxType: 'S', boxWeightKg: 0.950, boxesPerCartoon: 44, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_38_nickel', category: 'DRY WALL', name: '8*38', finish: 'Nickel', pieces: 500, boxType: 'B', boxWeightKg: 1.125, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_38_black', category: 'DRY WALL', name: '8*38', finish: 'Black', pieces: 500, boxType: 'B', boxWeightKg: 1.125, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_38_antique', category: 'DRY WALL', name: '8*38', finish: 'Antique', pieces: 500, boxType: 'B', boxWeightKg: 1.125, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_50_nickel', category: 'DRY WALL', name: '8*50', finish: 'Nickel', pieces: 250, boxType: 'B', boxWeightKg: 0.775, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_50_black', category: 'DRY WALL', name: '8*50', finish: 'Black', pieces: 250, boxType: 'B', boxWeightKg: 0.775, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_50_antique', category: 'DRY WALL', name: '8*50', finish: 'Antique', pieces: 250, boxType: 'B', boxWeightKg: 0.775, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_60_nickel', category: 'DRY WALL', name: '8*60', finish: 'Nickel', pieces: 200, boxType: 'B', boxWeightKg: 0.764, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_60_black', category: 'DRY WALL', name: '8*60', finish: 'Black', pieces: 200, boxType: 'B', boxWeightKg: 0.764, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_60_antique', category: 'DRY WALL', name: '8*60', finish: 'Antique', pieces: 200, boxType: 'B', boxWeightKg: 0.764, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_75_nickel', category: 'DRY WALL', name: '8*75', finish: 'Nickel', pieces: 200, boxType: 'B', boxWeightKg: 0.930, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_75_black', category: 'DRY WALL', name: '8*75', finish: 'Black', pieces: 200, boxType: 'B', boxWeightKg: 0.930, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
+    { id: 'dw_8_75_antique', category: 'DRY WALL', name: '8*75', finish: 'Antique', pieces: 200, boxType: 'B', boxWeightKg: 0.930, boxesPerCartoon: 34, stockBoxes: 0, lowStockThresholdCartoons: 5 },
 
     // 3. SDS CSK
     { id: 'scsk_6x13', category: 'SDS CSK', name: '6x13', pieces: 1000, boxWeightKg: 0.760, boxesPerCartoon: 24, stockBoxes: 0, lowStockThresholdCartoons: 5 },
@@ -948,17 +1002,22 @@ const fmt = n => nf.format(n);
 const setFig = (id, text) => { const el = $(id); el.textContent = text; el.dataset.long = text.length > 7 ? 2 : text.length > 5 ? 1 : 0; };
 // 6*25, 6x25 and 6 x 25 all mean the same size
 const norm = s => String(s).toLowerCase().replace(/[\s*×]+/g, 'x');
+// Drywall screws come in three coatings; each one is its own stock entry
+const FINISHES = ['Nickel', 'Black', 'Antique'];
+const finishLabel = f => FINISHES.includes(f) ? t('finish' + f) : '';
+const finishChip = item => FINISHES.includes(item.finish) ? `<span class="fin fin-${item.finish.toLowerCase()}">${finishLabel(item.finish)}</span>` : '';
+const levelPct = item => Math.min(100, cartonsOf(item) / ((item.lowStockThresholdCartoons || 5) * 4) * 100);
 const cartonsOf = item => item.stockBoxes / item.boxesPerCartoon;
 const isLow = item => cartonsOf(item) < (item.lowStockThresholdCartoons || 5);
-const matches = (item, q) => !q || norm(item.name).includes(norm(q)) || catLabel(item.category).toLowerCase().includes(q.toLowerCase());
-const sortSizes = () => sizes.sort((a, b) => CATEGORIES.findIndex(c => c.key === a.category) - CATEGORIES.findIndex(c => c.key === b.category) || a.name.localeCompare(b.name, undefined, { numeric: true }));
+const matches = (item, q) => !q || norm(item.name).includes(norm(q)) || catLabel(item.category).toLowerCase().includes(q.toLowerCase()) || (!!item.finish && (item.finish.toLowerCase().includes(q.toLowerCase()) || finishLabel(item.finish).includes(q)));
+const sortSizes = () => sizes.sort((a, b) => CATEGORIES.findIndex(c => c.key === a.category) - CATEGORIES.findIndex(c => c.key === b.category) || a.name.localeCompare(b.name, undefined, { numeric: true }) || FINISHES.indexOf(a.finish) - FINISHES.indexOf(b.finish));
 const stockText = (boxes, perCarton) => `${fmt(boxes)} ${t('boxShort')} (${fmt(Math.floor(boxes / perCarton))} ${t('cartoonWord')})`;
 
 function persist() {
   hot?.snapshot(() => ({
     lang: currentLang, tab: currentTab, cat: selectedCategory, low: lowOnly, hf: historyFilter,
     q: $('stock-search').value, cq: $('chart-search').value,
-    calcCat: $('calc-cat-select').value, calcSize: $('calc-size-select').value, mode: calcMode, w: $('calc-weight-input').value,
+    calcSize: $('calc-size-select').value, mode: calcMode, w: $('calc-weight-input').value,
     local: db ? null : { sizes, historyLog }
   }));
 }
@@ -975,7 +1034,6 @@ function applyLanguage() {
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   $('stock-search').placeholder = t('searchStockPh');
   $('chart-search').placeholder = t('searchChartPh');
-  $('opt-all-cat').textContent = t('allCat');
   document.querySelectorAll('.seg button[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === currentLang));
   setSyncBadge(syncStatus);
   renderCalcMode();
@@ -1030,6 +1088,7 @@ async function removeSize(id) {
   if (db) return fb.deleteDoc(sizeDoc(id));
   sizes = sizes.filter(s => s.id !== id); renderAll();
 }
+const logItem = item => ({ sizeId: item.id, name: item.name, category: item.category, ...(item.finish ? { finish: item.finish } : {}) });
 async function addLog(entry) {
   entry.timestamp = Date.now();
   if (db) return fb.addDoc(col('ff_history_v2'), entry);
@@ -1049,10 +1108,10 @@ function demoHistory() {
   const now = Date.now(), min = 60000;
   const mk = (ago, type, id, boxes, extra = {}) => {
     const s = sizes.find(x => x.id === id);
-    return { id: 'd' + ago, type, sizeId: id, name: s.name, category: s.category, boxes, weightKg: +(boxes * s.boxWeightKg).toFixed(3), remaining: s.stockBoxes, remainingCartons: Math.floor(s.stockBoxes / s.boxesPerCartoon), timestamp: now - ago * min, ...extra };
+    return { id: 'd' + ago, type, ...logItem(s), boxes, weightKg: +(boxes * s.boxWeightKg).toFixed(3), remaining: s.stockBoxes, remainingCartons: Math.floor(s.stockBoxes / s.boxesPerCartoon), timestamp: now - ago * min, ...extra };
   };
   return [
-    mk(14, 'add', 'dw_6_25', 120), mk(52, 'deduct', 'scsk_8x32', 48), mk(140, 'add', 'cb_5_30', 240),
+    mk(14, 'add', 'dw_6_25_nickel', 120), mk(52, 'deduct', 'scsk_8x32', 48), mk(140, 'add', 'cb_5_30', 240),
     mk(260, 'deduct', 'shex_12x45', 24), mk(1500, 'add', 'str_8x25', 96), mk(1520, 'deduct', 'str_8x25', 12, { undo: true }),
     mk(1620, 'deduct', 'dw_8_16', 88), mk(2900, 'add', 'scsk_7x19', 150), mk(3000, 'deduct', 'cb_4_20', 60)
   ];
@@ -1131,7 +1190,6 @@ function buildCategoryControls() {
     `<button type="button" class="chip" data-cat="ALL" onclick="setCategory('ALL')" data-i18n="all"></button>` +
     CATEGORIES.map(c => `<button type="button" class="chip" data-cat="${c.key}" onclick="setCategory('${c.key}')">${c.chip}</button>`).join('');
   const opts = CATEGORIES.map(c => `<option value="${c.key}">${c.label}</option>`).join('');
-  $('calc-cat-select').insertAdjacentHTML('beforeend', opts);
   $('input-category').innerHTML = opts;
 }
 
@@ -1171,7 +1229,10 @@ function renderDashboard() {
   $('header-alert-badge').setAttribute('aria-label', `${lowCount} ${t('lowStock')}`);
 
   // Filters
-  document.querySelectorAll('.chip[data-cat]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === selectedCategory));
+  document.querySelectorAll('.chip[data-cat]').forEach(b => {
+    b.setAttribute('aria-pressed', b.dataset.cat === selectedCategory);
+    b.classList.toggle('has-low', b.dataset.cat === 'ALL' ? lowCount > 0 : sizes.some(s => s.category === b.dataset.cat && isLow(s)));
+  });
   $('toggle-low-btn').setAttribute('aria-pressed', lowOnly);
   $('low-bar').hidden = !lowOnly;
   $('low-bar-count').textContent = `${lowCount} ${t('lowStock')}`;
@@ -1179,12 +1240,12 @@ function renderDashboard() {
   const list = sizes.filter(s => (selectedCategory === 'ALL' || s.category === selectedCategory) && matches(s, q) && (!lowOnly || isLow(s)));
   $('stock-list').innerHTML = list.length ? groupRows(list, item => {
     const cartons = Math.floor(cartonsOf(item)), loose = item.stockBoxes % item.boxesPerCartoon, low = isLow(item);
-    const level = Math.min(100, cartonsOf(item) / ((item.lowStockThresholdCartoons || 5) * 4) * 100);
+    const level = levelPct(item);
     return `
     <button type="button" class="srow${low ? ' low' : ''}" data-id="${esc(item.id)}" title="${t('calcJump')}" onclick="jumpToCalculator(this.dataset.id)">
       <span>
         <span class="srow-top"><span class="size-tag">${esc(item.name)}</span>${item.boxType ? `<span class="cat">(${esc(item.boxType)})</span>` : ''}${low ? `<span class="badge-low">${t('lowStockAlert')}</span>` : ''}</span>
-        <span class="srow-sub">${item.pieces} ${t('pcsBox')}</span>
+        <span class="srow-sub">${FINISHES.includes(item.finish) ? finishChip(item) : `${item.pieces} ${t('pcsBox')}`}</span>
       </span>
       <span class="srow-fig">
         <span class="fig">${fmt(cartons)}<small>${t('cartoonWord')}${loose ? ` + ${loose} ${t('boxShort')}` : ''}</small></span>
@@ -1206,7 +1267,7 @@ window.copyLowList = async function () {
     lines.push('', c.label);
     for (const s of items) {
       const loose = s.stockBoxes % s.boxesPerCartoon;
-      lines.push(`${s.name}${s.boxType ? ` (${s.boxType})` : ''}: ${Math.floor(cartonsOf(s))} ${t('cartoonWord')}${loose ? ` + ${loose} ${t('boxShort')}` : ''}`);
+      lines.push(`${s.name}${s.boxType ? ` (${s.boxType})` : ''}${s.finish ? ` ${s.finish}` : ''}: ${Math.floor(cartonsOf(s))} ${t('cartoonWord')}${loose ? ` + ${loose} ${t('boxShort')}` : ''}`);
     }
   }
   const text = lines.join('\n');
@@ -1221,10 +1282,9 @@ window.copyLowList = async function () {
 
 // ---------- Calculator ----------
 function populateCalcSizeDropdown() {
-  const cat = $('calc-cat-select').value, sel = $('calc-size-select'), keep = sel.value;
-  const list = sizes.filter(s => cat === 'ALL' || s.category === cat);
+  const sel = $('calc-size-select'), keep = sel.value, list = sizes;
   sel.innerHTML = CATEGORIES.filter(c => list.some(s => s.category === c.key)).map(c =>
-    `<optgroup label="${c.label}">${list.filter(s => s.category === c.key).map(s => `<option value="${esc(s.id)}">${esc(s.name)}${s.boxType ? ` (${esc(s.boxType)})` : ''}</option>`).join('')}</optgroup>`).join('');
+    `<optgroup label="${c.label}">${list.filter(s => s.category === c.key).map(s => `<option value="${esc(s.id)}">${esc(s.name)}${s.boxType ? ` (${esc(s.boxType)})` : ''}${FINISHES.includes(s.finish) ? ` · ${finishLabel(s.finish)}` : ''}</option>`).join('')}</optgroup>`).join('');
   if (list.some(s => s.id === keep)) sel.value = keep;
 }
 
@@ -1258,7 +1318,11 @@ function updateCalculator() {
   const item = sizes.find(s => s.id === $('calc-size-select').value);
   if (!item) { $('calc-size-info').innerHTML = ''; return; }
   const c = calcFor(item);
-  $('calc-size-info').innerHTML = `<span>${item.pieces} ${t('pcsBox')}</span><span>${item.boxWeightKg > 0 ? `${Number(item.boxWeightKg).toFixed(3)} KG/${t('boxShort')}` : `<b class="unset">${t('noWeightSet')}</b>`}</span><span>${item.boxesPerCartoon} ${t('boxCartoon')}</span>`;
+  const card = $('calc-size-info');
+  card.classList.toggle('low', isLow(item));
+  card.innerHTML = `<div class="sizecard-top"><span class="size-tag">${esc(item.name)}</span>${item.boxType ? `<span class="cat">(${esc(item.boxType)})</span>` : ''}${finishChip(item)}${isLow(item) ? `<span class="badge-low">${t('lowStockAlert')}</span>` : ''}</div>
+    <div class="sizecard-meta"><span>${item.pieces} ${t('pcsBox')}</span><span>${item.boxWeightKg > 0 ? `${Number(item.boxWeightKg).toFixed(3)} KG/${t('boxShort')}` : `<b class="unset">${t('noWeightSet')}</b>`}</span><span>${item.boxesPerCartoon} ${t('boxCartoon')}</span></div>
+    <span class="meter"><i style="--p:${levelPct(item).toFixed(1)}%"></i></span>`;
   setFig('calc-result-boxes', fmt(c.boxes));
   $('calc-result-rem-kg').textContent = calcMode === 'kg' ? `${c.rem} ${t('extraKg')}` : `${c.kg} KG`;
   setFig('calc-result-cartoons', fmt(c.cartons));
@@ -1284,7 +1348,6 @@ window.clearWeight = function () { $('calc-weight-input').value = ''; updateCalc
 window.jumpToCalculator = function (sizeId) {
   const item = sizes.find(s => s.id === sizeId);
   if (!item) return;
-  $('calc-cat-select').value = item.category;
   populateCalcSizeDropdown();
   $('calc-size-select').value = sizeId;
   updateCalculator();
@@ -1303,7 +1366,7 @@ window.executeStockAction = async function (type) {
   const remainingCartons = Math.floor(remaining / item.boxesPerCartoon);
   try {
     await adjustStock(item.id, type === 'add' ? c.boxes : -c.boxes);
-    await addLog({ type, sizeId: item.id, name: item.name, category: item.category, boxes: c.boxes, weightKg: c.kg, remaining, remainingCartons });
+    await addLog({ type, ...logItem(item), boxes: c.boxes, weightKg: c.kg, remaining, remainingCartons });
     undoable = { id: item.id, type, boxes: c.boxes };
     showToast(tf(type === 'add' ? 'toastAdded' : 'toastDeducted', { n: c.boxes, rem: remaining, car: remainingCartons }), false, { label: t('undo'), fn: undoLast });
     clearWeight();
@@ -1322,7 +1385,7 @@ async function undoLast() {
   if (remaining < 0) return showToast(tf('toastInsufficient', { stock: item.stockBoxes }), true);
   try {
     await adjustStock(item.id, u.type === 'add' ? -u.boxes : u.boxes);
-    await addLog({ type: u.type === 'add' ? 'deduct' : 'add', undo: true, sizeId: item.id, name: item.name, category: item.category, boxes: u.boxes, weightKg: Math.round(u.boxes * item.boxWeightKg * 1000) / 1000, remaining, remainingCartons: Math.floor(remaining / item.boxesPerCartoon) });
+    await addLog({ type: u.type === 'add' ? 'deduct' : 'add', undo: true, ...logItem(item), boxes: u.boxes, weightKg: Math.round(u.boxes * item.boxWeightKg * 1000) / 1000, remaining, remainingCartons: Math.floor(remaining / item.boxesPerCartoon) });
     showToast(t('toastUndone'));
   } catch (err) {
     console.error(err);
@@ -1336,7 +1399,7 @@ function renderChartList() {
   const list = sizes.filter(s => matches(s, q));
   $('chart-list').innerHTML = list.length ? groupRows(list, item => `
     <button type="button" class="srow crow" data-id="${esc(item.id)}" aria-label="${t('edit')} ${esc(item.name)}" onclick="openSizeModal(this.dataset.id)">
-      <span class="srow-top"><span class="size-tag">${esc(item.name)}</span>${item.boxType ? `<span class="cat">(${esc(item.boxType)})</span>` : ''}</span>
+      <span class="srow-top"><span class="size-tag">${esc(item.name)}</span>${item.boxType ? `<span class="cat">(${esc(item.boxType)})</span>` : ''}${finishChip(item)}</span>
       ${ico('pencil')}
       <span class="kv">
         <span><span class="k">${t('piecesLabel')}</span><span class="v">${item.pieces}</span></span>
@@ -1372,6 +1435,7 @@ window.openSizeModal = function (id) {
   resetDeleteButton();
   if (item) {
     $('input-category').value = item.category;
+    $('input-finish').value = FINISHES.includes(item.finish) ? item.finish : '';
     $('input-size-name').value = item.name;
     $('input-pieces').value = item.pieces;
     $('input-box-weight').value = item.boxWeightKg > 0 ? Number(item.boxWeightKg).toFixed(3) : ''; // blank until the weight is known
@@ -1386,9 +1450,10 @@ window.closeSizeModal = () => $('size-modal').close();
 window.saveSize = async function (e) {
   e.preventDefault();
   const category = $('input-category').value, name = $('input-size-name').value.trim();
-  const id = $('edit-size-id').value || `${category.toLowerCase().replace(/\W+/g, '_')}_${name.replace(/\W+/g, '_')}_${Date.now().toString(36)}`;
+  const finish = $('input-finish').value;
+  const id = $('edit-size-id').value || `${category.toLowerCase().replace(/\W+/g, '_')}_${name.replace(/\W+/g, '_')}${finish ? '_' + finish.toLowerCase() : ''}_${Date.now().toString(36)}`;
   const data = {
-    category, name,
+    category, name, finish: $('input-finish').value,
     pieces: parseInt($('input-pieces').value, 10),
     boxWeightKg: parseFloat($('input-box-weight').value),
     boxesPerCartoon: parseInt($('input-boxes-per-cartoon').value, 10),
@@ -1451,7 +1516,7 @@ function renderHistory() {
         const add = h.type === 'add';
         return `
           <div class="log"><span class="log-ico ${add ? 'add' : 'deduct'}">${ico(add ? 'package-plus' : 'package-minus')}</span>
-            <p class="log-title">${esc(h.name)}<span>${esc(catLabel(h.category))}</span>${h.undo ? `<span class="undo-tag">${t('undo')}</span>` : ''}</p>
+            <p class="log-title">${esc(h.name)}<span>${h.finish ? finishLabel(h.finish) + ' · ' : ''}${esc(catLabel(h.category))}</span>${h.undo ? `<span class="undo-tag">${t('undo')}</span>` : ''}</p>
             <span class="log-n ${add ? 'add' : 'deduct'}">${add ? '+' : '−'}${fmt(h.boxes)} ${t('boxShort')}</span>
             <p class="log-meta">${t('remainingLabel')}: ${fmt(h.remaining)} ${t('boxShort')} (${fmt(h.remainingCartons ?? 0)} ${t('cartoonWord')})</p>
             <time>${when}</time></div>`;
@@ -1475,10 +1540,8 @@ function start(saved) {
   $('stock-search').value = saved.q ?? '';
   $('chart-search').value = saved.cq ?? '';
   $('calc-weight-input').value = saved.w ?? '';
-  if (saved.calcCat) $('calc-cat-select').value = saved.calcCat;
   $('stock-search').addEventListener('input', () => { renderDashboard(); persist(); });
   $('chart-search').addEventListener('input', () => { renderChartList(); persist(); });
-  $('calc-cat-select').addEventListener('change', () => { populateCalcSizeDropdown(); updateCalculator(); });
   $('calc-size-select').addEventListener('change', updateCalculator);
   $('calc-weight-input').addEventListener('input', updateCalculator);
   applyLanguage();
