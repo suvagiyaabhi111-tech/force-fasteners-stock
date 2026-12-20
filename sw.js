@@ -1,0 +1,29 @@
+// Lets the app open without a signal. Stock numbers still need the internet (Firebase).
+const CACHE = 'ff-stock-v1';
+const SHELL = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-48.png'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)));
+  self.skipWaiting();
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+// Network first, so a new version or a new config.js shows up on the next open. If the network is down or slow (4 s), use the saved copy.
+const fresh = req => new Promise((ok, fail) => {
+  const timer = setTimeout(fail, 4000);
+  fetch(req).then(res => { clearTimeout(timer); ok(res); }, err => { clearTimeout(timer); fail(err); });
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request, url = new URL(req.url);
+  const fonts = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
+  if (req.method !== 'GET' || (url.origin !== location.origin && !fonts)) return; // Firebase calls go straight to the network
+  e.respondWith(
+    fresh(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      return res;
+    }).catch(() => caches.match(req).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error())))
+  );
+});
