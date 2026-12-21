@@ -12,9 +12,10 @@ self.addEventListener('activate', e => {
 });
 
 // Network first, so a new version or a new config.js shows up on the next open. If the network is down or slow (4 s), use the saved copy.
+// no-cache = ask the server whether the file changed. Without it GitHub Pages lets the browser keep a page for 10 minutes.
 const fresh = req => new Promise((ok, fail) => {
   const timer = setTimeout(fail, 4000);
-  fetch(req).then(res => { clearTimeout(timer); ok(res); }, err => { clearTimeout(timer); fail(err); });
+  fetch(req, { cache: 'no-cache' }).then(res => { clearTimeout(timer); ok(res); }, err => { clearTimeout(timer); fail(err); });
 });
 
 self.addEventListener('fetch', e => {

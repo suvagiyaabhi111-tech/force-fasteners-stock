@@ -2234,7 +2234,7 @@ function startLocal(status, saved) {
 
 // Asks for the factory code until it is right. Each phone does this once, then Supabase remembers the sign-in.
 // The owner uses the second form in the same dialog (own email and password).
-function askCode(client) {
+function askCode(client, ownerFirst = false) {
   const dlg = $('code-modal');
   dlg.addEventListener('cancel', e => e.preventDefault()); // Esc does not skip the sign-in
   dlg.showModal();
@@ -2245,6 +2245,7 @@ function askCode(client) {
   };
   $('to-owner').onclick = () => show(true);
   $('to-factory').onclick = () => show(false);
+  if (ownerFirst) show(true);
   return new Promise(done => {
     for (const [id, credentials, wrongKey] of [
       ['code-form', () => ({ email: FACTORY_EMAIL, password: $('code-input').value.trim() }), 'wrongCode'],
@@ -2276,7 +2277,8 @@ function askCode(client) {
 // The role comes from the signed-in user. Only the database can set 'owner' (app_metadata), so the page just follows it.
 // The database applies the same rule to every table, so hiding things here is for looks, not for safety.
 const roleOf = session => session?.user.app_metadata?.ff_role === 'owner' ? 'owner' : 'factory';
-window.signOut = () => sb?.auth.signOut(); // the SIGNED_OUT handler in connect() reloads the page
+// 'local' = this browser only: the default would sign out every device that uses the same login
+window.signOut = () => sb?.auth.signOut({ scope: 'local' }); // the SIGNED_OUT handler in connect() reloads the page
 
 // Other phones' changes arrive live. The timer and the wake-up check cover a phone that slept or lost its connection.
 function watch() {
@@ -2300,7 +2302,10 @@ async function connect(saved) {
     const { createClient } = await import(SUPABASE_JS);
     client = createClient(sbConfig.url, sbConfig.key);
     let { data } = await client.auth.getSession();
-    if (!data.session) { await askCode(client); ({ data } = await client.auth.getSession()); }
+    // Opening the address with ?owner shows the owner form even where the factory code is already saved (this browser only).
+    const wantOwner = new URLSearchParams(location.search).has('owner') && roleOf(data.session) !== 'owner';
+    if (wantOwner && data.session) await client.auth.signOut({ scope: 'local' });
+    if (wantOwner || !data.session) { await askCode(client, wantOwner); ({ data } = await client.auth.getSession()); }
     root.dataset.role = roleOf(data.session);
   } catch (err) {
     console.error('Supabase init error:', err);
