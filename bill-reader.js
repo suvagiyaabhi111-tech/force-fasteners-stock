@@ -269,11 +269,73 @@ export function describeProduct(text) {
   return { size, pieces: p ? Number(p[1]) : null, category, finish, raw };
 }
 
+// ---------- Products that are not in the six built-in screw categories (carriage bolts and so on) ----------
+// They are added from a bill with a category of the owner's own. Their bill text is matched by words, so a typo in the bill
+// ("CARRIGE BOLT") still finds "Carriage bolt": vowels and doubled letters are left out before comparing.
+const BUILT_IN = new Set(['CHIP BOARD', 'DRY WALL', 'SDS CSK', 'SDS TRUSH', 'SDS PAN PHILIPS', 'SDS HEX']);
+const NOISE = new Set(['BOX', 'BOXES', 'PCS', 'PC', 'NOS', 'NO', 'KG', 'KGS', 'CARTON', 'CTN', 'OF', 'THE', 'AND', 'WITH', 'X', 'INCH', 'IN', 'MM']);
+const FIN_WORDS = /\b(NICKEL|NICKLE|NIKLE|NICKL|NICK|BLACK|BLK|ANTIQUE|ANTIQ|ANTIC|ZINC|RAW|PLAIN|WHITE)\b/g;
+const nums = n => (String(n).match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+const productWords = text => String(text).toUpperCase().replace(/\([^)]*\)/g, ' ').replace(FIN_WORDS, ' ').replace(/[^A-Z]+/g, ' ').trim().split(' ').filter(w => w.length > 1 && !NOISE.has(w));
+const skeleton = w => w.replace(/[AEIOU]/g, '').replace(/(.)\1+/g, '$1');
+const skeletonOf = text => productWords(text).map(skeleton).join('');
+// The measure of a product: 8x100, or 2 inch ("2''"), or a lone number
+function measureOf(text) {
+  const t = String(text).toUpperCase().replace(/\([^)]*\)/g, ' ');
+  const wl = t.match(/(\d+(?:\.\d+)?)\s*(?:X|\*|×)\s*(\d+(?:\.\d+)?)/);
+  if (wl) return { nums: [Number(wl[1]), Number(wl[2])], inch: false };
+  const inch = [...t.matchAll(/(\d+(?:\.\d+)?)\s*(?:''|"|”|“|’’|‘‘|INCH\b|IN\b)/g)].map(m => Number(m[1]));
+  if (inch.length) return { nums: inch, inch: true };
+  const all = nums(t);
+  return { nums: all.length === 1 ? all : [], inch: false };
+}
+function matchCustom(text, d, sizes) {
+  const own = sizes.filter(s => !BUILT_IN.has(s.category));
+  const sk = skeletonOf(text);
+  if (!own.length || !sk) return null;
+  const cats = own.filter(s => { const ck = skeletonOf(s.category); return ck && sk.includes(ck); });
+  if (!cats.length) return null;
+  const mine = measureOf(text).nums.join('x');
+  const notes = [];
+  let c = cats.filter(s => mine && nums(s.name).join('x') === mine);
+  if (!c.length) return { ...d, status: 'none', candidates: [], pick: null, notes };
+  if (d.finish && c.some(s => s.finish)) {
+    const f = c.filter(s => s.finish === d.finish);
+    if (f.length) c = f;
+  } else if (c.length > 1 && c.every(s => s.finish)) notes.push(d.raw ? 'rawFinish' : 'noFinish');
+  if (d.pieces) {
+    const byP = c.filter(s => s.pieces === d.pieces);
+    if (byP.length) c = byP; else notes.push('piecesDiffer');
+  }
+  const ids = c.map(s => s.id);
+  if (c.length > 1) {
+    if (!notes.includes('rawFinish') && !notes.includes('noFinish')) notes.push('several');
+    return { ...d, status: 'pick', candidates: ids, pick: null, notes };
+  }
+  // Sure only when the bill text is the category and nothing else (the product name is the whole of the words)
+  const whole = skeletonOf(c[0].category) === sk;
+  if (!whole) notes.push('check');
+  return { ...d, status: notes.length ? 'check' : 'exact', candidates: ids, pick: ids[0], notes };
+}
+
+// What to suggest when the owner adds a product from a bill to the stock list: { category, finish, name, pieces }.
+// category is a stock key for a built-in category, or the product words ("CARRIGE BOLT") for a new one.
+export function guessNewSize(text, sizes = []) {
+  const d = describeProduct(text), sk = skeletonOf(text);
+  const own = sizes.find(s => !BUILT_IN.has(s.category) && sk && sk.includes(skeletonOf(s.category) || '\u0000'));
+  const category = d.category && d.category !== 'SDS' ? d.category : own ? own.category : productWords(text).join(' ');
+  const m = measureOf(text);
+  const name = d.size ? d.size : m.inch && m.nums.length === 1 ? `${m.nums[0]}"` : '';
+  return { category, finish: d.finish ?? '', name, pieces: d.pieces };
+}
+
 // sizes: the stock list [{ id, category, name, finish, pieces, ... }].
 // status: exact (one size, sure), check (one size, but look at it), pick (several fit, choose), none (not in the stock list).
 export function matchProduct(text, sizes) {
   const d = describeProduct(text);
   const notes = [];
+  const own = matchCustom(text, d, sizes);
+  if (own) return own;
   if (!d.size) return { ...d, status: 'none', candidates: [], pick: null, notes };
   let c = sizes.filter(s => sizeKey(s.name) === d.size);
   if (d.category === 'SDS') c = c.filter(s => s.category.startsWith('SDS'));
