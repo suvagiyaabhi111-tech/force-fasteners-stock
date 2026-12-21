@@ -63,15 +63,168 @@ $$;
 revoke execute on function public.ff_adjust_stock(text, integer) from public, anon;
 grant execute on function public.ff_adjust_stock(text, integer) to authenticated;
 
+-- Bills: a sales or purchase bill read from a PDF and applied to the stock in one step.
+-- bill_key is unique, so the same bill cannot be applied twice (even from two phones at once).
+create table if not exists public.ff_bills (
+  id bigint generated always as identity primary key,
+  bill_key text not null unique,
+  direction text not null check (direction in ('sale', 'purchase')),
+  invoice_no text not null default '',
+  bill_date date,
+  issuer_name text not null default '',
+  party_name text not null default '',
+  party_gstin text not null default '',
+  vendor_id bigint references public.ff_vendors (id),
+  file_name text not null default '',
+  lines jsonb not null default '[]'::jsonb,
+  boxes_total integer not null default 0,
+  applied_at timestamptz not null default now(),
+  undone_at timestamptz
+);
+create index if not exists ff_bills_date_idx on public.ff_bills (bill_date);
+alter table public.ff_history add column if not exists bill_id bigint references public.ff_bills (id);
+create index if not exists ff_history_bill_idx on public.ff_history (bill_id);
+
+-- Apply a whole bill or nothing. A sale takes boxes out and carries its vendor, a purchase puts boxes in.
+-- Fails with 23514 when a sale would take a size below 0, 23505 when this bill was already applied, P0002 for an unknown size.
+create or replace function public.ff_apply_bill(p_bill jsonb)
+returns jsonb
+language plpgsql
+set search_path = ''
+as $$
+declare
+  v_dir text := p_bill ->> 'direction';
+  v_sign integer;
+  v_vendor_id bigint;
+  v_vendor_name text;
+  v_bill_id bigint;
+  v_line jsonb;
+  v_size public.ff_sizes;
+  v_boxes integer;
+  v_total integer := 0;
+  v_out jsonb := '[]'::jsonb;
+  v_ts timestamptz := now();
+begin
+  if v_dir is null or v_dir not in ('sale', 'purchase') then
+    raise exception 'direction must be sale or purchase' using errcode = '22023';
+  end if;
+  if jsonb_typeof(p_bill -> 'lines') is distinct from 'array' or jsonb_array_length(p_bill -> 'lines') = 0 then
+    raise exception 'a bill needs at least one line' using errcode = '22023';
+  end if;
+  if coalesce(trim(p_bill ->> 'bill_key'), '') = '' then
+    raise exception 'bill_key is required' using errcode = '22023';
+  end if;
+  v_sign := case when v_dir = 'sale' then -1 else 1 end;
+
+  if v_dir = 'sale' then
+    v_vendor_id := nullif(p_bill ->> 'vendor_id', '')::bigint;
+    if v_vendor_id is null and coalesce(trim(p_bill ->> 'new_vendor_name'), '') <> '' then
+      select id into v_vendor_id from public.ff_vendors where lower(trim(name)) = lower(trim(p_bill ->> 'new_vendor_name'));
+      if v_vendor_id is null then
+        insert into public.ff_vendors (name, city)
+        values (trim(p_bill ->> 'new_vendor_name'), coalesce(trim(p_bill ->> 'new_vendor_city'), ''))
+        returning id into v_vendor_id;
+      end if;
+    end if;
+    if v_vendor_id is not null then
+      select name into v_vendor_name from public.ff_vendors where id = v_vendor_id;
+    end if;
+  end if;
+
+  insert into public.ff_bills (bill_key, direction, invoice_no, bill_date, issuer_name, party_name, party_gstin, vendor_id, file_name, lines)
+  values (
+    trim(p_bill ->> 'bill_key'), v_dir, coalesce(p_bill ->> 'invoice_no', ''), nullif(p_bill ->> 'bill_date', '')::date,
+    coalesce(p_bill ->> 'issuer_name', ''), coalesce(p_bill ->> 'party_name', ''), coalesce(p_bill ->> 'party_gstin', ''),
+    v_vendor_id, coalesce(p_bill ->> 'file_name', ''), p_bill -> 'lines'
+  ) returning id into v_bill_id;
+
+  for v_line in select value from jsonb_array_elements(p_bill -> 'lines') loop
+    v_boxes := (v_line ->> 'boxes')::integer;
+    if v_boxes is null or v_boxes < 1 then
+      raise exception 'boxes must be 1 or more' using errcode = '22023';
+    end if;
+    update public.ff_sizes
+    set stock_boxes = stock_boxes + v_sign * v_boxes, updated_at = v_ts
+    where id = v_line ->> 'size_id'
+    returning * into v_size;
+    if not found then
+      raise exception 'size % not found', v_line ->> 'size_id' using errcode = 'P0002';
+    end if;
+    insert into public.ff_history (ts, type, undo, size_id, name, category, finish, boxes, weight_kg, remaining, remaining_cartons, vendor_id, vendor_name, bill_id)
+    values (
+      v_ts, case when v_dir = 'sale' then 'deduct' else 'add' end, false, v_size.id, v_size.name, v_size.category, v_size.finish,
+      v_boxes, round(v_boxes * v_size.box_weight_kg, 3), v_size.stock_boxes, v_size.stock_boxes / v_size.boxes_per_carton,
+      v_vendor_id, v_vendor_name, v_bill_id
+    );
+    v_total := v_total + v_boxes;
+    v_out := v_out || jsonb_build_object('size_id', v_size.id, 'remaining', v_size.stock_boxes);
+  end loop;
+
+  update public.ff_bills set boxes_total = v_total where id = v_bill_id;
+  return jsonb_build_object('bill_id', v_bill_id, 'vendor_id', v_vendor_id, 'lines', v_out);
+end;
+$$;
+
+-- Take a whole bill back. Every line is reversed against the stock as it is now, so a purchase whose boxes were already sold fails with 23514.
+-- The bill key is freed, so a corrected bill with the same number can be applied again. Fails with 55000 when it was already taken back.
+create or replace function public.ff_undo_bill(p_bill_id bigint)
+returns jsonb
+language plpgsql
+set search_path = ''
+as $$
+declare
+  v_bill public.ff_bills;
+  v_h public.ff_history;
+  v_size public.ff_sizes;
+  v_ts timestamptz := now();
+  v_done integer := 0;
+  v_skipped integer := 0;
+begin
+  select * into v_bill from public.ff_bills where id = p_bill_id for update;
+  if not found then
+    raise exception 'bill % not found', p_bill_id using errcode = 'P0002';
+  end if;
+  if v_bill.undone_at is not null then
+    raise exception 'bill % was already taken back', p_bill_id using errcode = '55000';
+  end if;
+  for v_h in select * from public.ff_history where bill_id = p_bill_id and not undo order by id loop
+    update public.ff_sizes
+    set stock_boxes = stock_boxes + case when v_h.type = 'deduct' then v_h.boxes else -v_h.boxes end, updated_at = v_ts
+    where id = v_h.size_id
+    returning * into v_size;
+    if not found then
+      v_skipped := v_skipped + 1; -- the size was deleted since
+      continue;
+    end if;
+    insert into public.ff_history (ts, type, undo, size_id, name, category, finish, boxes, weight_kg, remaining, remaining_cartons, vendor_id, vendor_name, bill_id)
+    values (
+      v_ts, case when v_h.type = 'deduct' then 'add' else 'deduct' end, true, v_h.size_id, v_h.name, v_h.category, v_h.finish,
+      v_h.boxes, v_h.weight_kg, v_size.stock_boxes, v_size.stock_boxes / v_size.boxes_per_carton,
+      v_h.vendor_id, v_h.vendor_name, p_bill_id
+    );
+    v_done := v_done + 1;
+  end loop;
+  update public.ff_bills set undone_at = v_ts, bill_key = bill_key || '#undone#' || id where id = p_bill_id;
+  return jsonb_build_object('bill_id', p_bill_id, 'reversed', v_done, 'skipped', v_skipped);
+end;
+$$;
+
+revoke execute on function public.ff_apply_bill(jsonb) from public, anon;
+revoke execute on function public.ff_undo_bill(bigint) from public, anon;
+grant execute on function public.ff_apply_bill(jsonb) to authenticated;
+grant execute on function public.ff_undo_bill(bigint) to authenticated;
+
 -- Signed-in users may use the tables; the policies below then limit this to the shared factory login.
 grant select, insert, update, delete on public.ff_sizes to authenticated;
 grant select, insert on public.ff_history to authenticated;
 grant select, insert, update, delete on public.ff_vendors to authenticated;
+grant select, insert, update on public.ff_bills to authenticated;
 
 -- Only the shared factory login can read or change anything.
 alter table public.ff_sizes enable row level security;
 alter table public.ff_history enable row level security;
 alter table public.ff_vendors enable row level security;
+alter table public.ff_bills enable row level security;
 
 drop policy if exists ff_sizes_factory on public.ff_sizes;
 create policy ff_sizes_factory on public.ff_sizes for all to authenticated
@@ -80,6 +233,11 @@ create policy ff_sizes_factory on public.ff_sizes for all to authenticated
 
 drop policy if exists ff_vendors_factory on public.ff_vendors;
 create policy ff_vendors_factory on public.ff_vendors for all to authenticated
+  using (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app')
+  with check (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app');
+
+drop policy if exists ff_bills_factory on public.ff_bills;
+create policy ff_bills_factory on public.ff_bills for all to authenticated
   using (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app')
   with check (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app');
 
@@ -102,6 +260,9 @@ begin
   end if;
   if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'ff_vendors') then
     alter publication supabase_realtime add table public.ff_vendors;
+  end if;
+  if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'ff_bills') then
+    alter publication supabase_realtime add table public.ff_bills;
   end if;
 end $$;
 

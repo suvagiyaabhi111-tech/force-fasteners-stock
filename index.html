@@ -439,6 +439,77 @@ table.st { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 1
 .sheet-foot > div:last-child { flex: none; text-align: right; white-space: nowrap; }
 #print-root { display: none; }
 
+/* Bills tab: upload a PDF bill, check it, update the stock */
+.drop { display: grid; justify-items: center; gap: 8px; padding: 24px 16px; text-align: center; border: 2px dashed var(--line-strong); border-radius: 14px; background: var(--surface); transition: border-color .15s var(--ease), background-color .15s var(--ease); }
+.drop.over { border-color: var(--navy); background: var(--surface-2); }
+.drop .btn { min-width: 240px; }
+.drop > .i { width: 28px; height: 28px; color: var(--gold-text); }
+.drop .sub { max-width: 560px; }
+.bill { display: grid; gap: 12px; }
+.bill-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.bill-head > div { display: grid; gap: 2px; min-width: 0; }
+.bill-title, .bill-head > div > b { font-size: 18px; line-height: 1.3; font-weight: 600; color: var(--navy); overflow-wrap: anywhere; }
+.bill-head .file { font-size: 12px; color: var(--text-3); overflow-wrap: anywhere; }
+.dirseg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dirseg button { display: grid; gap: 2px; justify-items: center; padding: 8px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--text-2); transition: background-color .15s var(--ease), border-color .15s var(--ease); }
+.dirseg button b { font-size: 14px; font-weight: 600; }
+.dirseg button span { font-size: 12px; color: var(--text-3); }
+.dirseg button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.dirseg button[aria-pressed="true"] span { color: var(--gold-soft); }
+.bill-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: end; }
+.bill-meta .static { display: flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600; color: var(--navy); overflow-wrap: anywhere; }
+input[type="checkbox"] { width: 22px; height: 22px; padding: 0; border-radius: 4px; accent-color: var(--navy); cursor: pointer; }
+.bill-lines { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.bl { display: grid; grid-template-columns: 44px minmax(0, 1.5fr) minmax(0, 1.5fr) 100px minmax(0, 1fr); gap: 8px 12px; align-items: start; padding: 12px; border-top: 1px solid var(--line); }
+.bl-head { padding: 8px 12px; border-top: 0; background: var(--surface-2); font-size: 12px; font-weight: 600; color: var(--text-2); align-items: end; }
+.bl.off:not(.bl-head) { background: var(--bg); }
+.bl.off:not(.bl-head) .bl-text { color: var(--text-3); }
+.bl.bad { box-shadow: inset 3px 0 0 var(--low); background: var(--low-bg); }
+.bl .c-use { display: grid; place-items: center; height: 44px; cursor: pointer; }
+.bl-text { font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--navy); overflow-wrap: anywhere; }
+.qu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.bl input:not([type="checkbox"]), .bl select { height: 40px; font-size: 13px; }
+.bl .c-stock { padding-top: 10px; font-size: 13px; color: var(--text-2); }
+.bl .c-stock .arrow { color: var(--text-3); }
+.bl .c-stock b { color: var(--navy); }
+.bl .c-stock b.bad { color: var(--low); }
+.cl { display: none; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--text-3); }
+.c-note { display: grid; gap: 2px; margin-top: 4px; }
+.ln { font-size: 12px; line-height: 1.4; color: var(--text-3); }
+.ln.warn { color: var(--gold-text); font-weight: 500; }
+.ln.bad { color: var(--low); font-weight: 600; }
+.alert { display: flex; align-items: flex-start; gap: 8px; padding: 8px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; font-weight: 500; }
+.alert .i { margin-top: 2px; }
+.alert.warn { background: var(--note-bg); color: var(--gold-text); }
+.alert.bad { background: var(--low-bg); color: var(--low); }
+.alert.good { background: var(--ok-bg); color: var(--ok); }
+.alert .ack { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-weight: 600; cursor: pointer; }
+.bill-foot { display: grid; gap: 12px; }
+.bill-sum { font-size: 14px; font-weight: 600; color: var(--navy); }
+.bill-sum.out { color: var(--low); }
+.bill-sum.in { color: var(--ok); }
+.bill-hint { font-size: 13px; color: var(--text-3); }
+.bill-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.bill-actions .btn-primary { min-width: 200px; }
+.bill-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; background: var(--note-bg); font-size: 11px; font-weight: 600; color: var(--gold-text); white-space: nowrap; }
+.bill-fig { display: grid; justify-items: end; gap: 4px; }
+.btn-xs { min-height: 32px; padding: 4px 10px; font-size: 12px; }
+.bill-row .fig { font-size: 16px; }
+.bill-row .fig.deduct { color: var(--low); }
+.bill-row .fig.add { color: var(--ok); }
+@media (max-width: 760px) {
+  .bl-head { display: none; }
+  .bl { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr); }
+  .bl > .c-bill, .bl > .c-size { grid-column: 2 / 4; }
+  .bl > .c-boxes { grid-column: 2; }
+  .bl > .c-stock { grid-column: 3; }
+  .bl > .c-use { grid-row: 1 / span 3; align-self: start; }
+  .cl { display: block; }
+  .bl .c-stock { padding-top: 0; }
+  .bill-actions .btn { flex: 1; }
+  .bill-actions .btn-primary { min-width: 0; }
+}
+
 @media (max-width: 640px) {
   .sheet-head { flex-wrap: wrap; padding: 16px; }
   .sheet-body { padding: 16px; }
@@ -560,7 +631,9 @@ table.st { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 1
   <path d="M14 2v4a2 2 0 0 0 2 2h4" />
   <path d="M10 9H8" />
   <path d="M16 13H8" />
-  <path d="M16 17H8" /></symbol><symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <path d="M16 17H8" /></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <polyline points="17 8 12 3 7 8" />
+  <line x1="12" x2="12" y1="3" y2="15" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
   <circle cx="9" cy="7" r="4" />
   <line x1="19" x2="19" y1="8" y2="14" />
   <line x1="22" x2="16" y1="11" y2="11" /></symbol></svg>
@@ -704,6 +777,29 @@ table.st { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 1
     </div>
   </section>
 
+  <!-- Tab: bills (upload a PDF bill and update the stock) -->
+  <section id="tab-bills" class="tab">
+    <div class="head">
+      <div>
+        <h2 data-i18n="billsTitle"></h2>
+        <p class="sub" data-i18n="billsSub"></p>
+      </div>
+    </div>
+    <div id="bill-drop" class="drop">
+      <svg class="i" aria-hidden="true"><use href="#i-file-text"/></svg>
+      <button type="button" class="btn btn-primary" onclick="document.getElementById('bill-file').click()"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg><span data-i18n="billUploadBtn"></span></button>
+      <p class="sub full-only" data-i18n="billDrop"></p>
+      <p class="sub" data-i18n="billHint"></p>
+      <input type="file" id="bill-file" accept="application/pdf,.pdf" multiple hidden>
+    </div>
+    <div id="bill-reading" class="note" data-i18n="billReading" hidden></div>
+    <div id="bill-cards" class="stack"></div>
+    <div class="card panel">
+      <div class="panel-head"><h3 class="h3" data-i18n="billsRecent"></h3></div>
+      <div id="bill-list"></div>
+    </div>
+  </section>
+
   <!-- Tab 3: vendors and sales report (laptop) -->
   <section id="tab-vendors" class="tab">
     <div class="head">
@@ -804,6 +900,9 @@ table.st { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 1
     </button>
     <button type="button" id="nav-calculator" onclick="switchTab('calculator')">
       <svg class="i" aria-hidden="true"><use href="#i-calculator"/></svg><span data-i18n="tabCalc"></span>
+    </button>
+    <button type="button" id="nav-bills" onclick="switchTab('bills')">
+      <svg class="i" aria-hidden="true"><use href="#i-file-text"/></svg><span data-i18n="tabBills"></span>
     </button>
     <button type="button" id="nav-vendors" class="full-only" onclick="switchTab('vendors')">
       <svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span data-i18n="tabVendors"></span>
@@ -1152,7 +1251,87 @@ const I18N = {
         allVendors: "બધી પાર્ટી",
         searchHistoryPh: "સાઇઝ કે પાર્ટી શોધો",
         searchLabel: "શોધો",
-        showingLatest: "તાજેતરની {n} એન્ટ્રી બતાવી છે. જૂની જોવા તારીખ ઓછી કરો."
+        showingLatest: "તાજેતરની {n} એન્ટ્રી બતાવી છે. જૂની જોવા તારીખ ઓછી કરો.",
+        tabBills: "બિલ",
+        billsTitle: "બિલ",
+        billsSub: "બિલ અપલોડ કરો. સ્ટોક જાતે અપડેટ થઈ જશે.",
+        billUploadBtn: "બિલ અપલોડ કરો (PDF)",
+        billDrop: "અથવા PDF અહીં મૂકો",
+        billHint: "બિલિંગ સોફ્ટવેરમાંથી બનેલું PDF બિલ ચાલશે. વેચાણનું બિલ હોય તો સ્ટોક ઘટશે, ખરીદીનું હોય તો વધશે. ફોટો કે સ્કેન કરેલું બિલ હજુ વંચાતું નથી.",
+        billReading: "બિલ વાંચી રહ્યા છીએ...",
+        billReadFail: "આ ફાઇલ વંચાઈ નહીં. બિલિંગ સોફ્ટવેરમાંથી બનેલું PDF વાપરો.",
+        billNotPdf: "ફક્ત PDF ફાઇલ ચાલશે.",
+        billNoLines: "આ બિલમાં કોઈ આઇટમ મળી નહીં.",
+        billSale: "વેચાણ",
+        billSaleSub: "સ્ટોક ઘટશે",
+        billPurchase: "ખરીદી",
+        billPurchaseSub: "સ્ટોક વધશે",
+        billPickDir: "પહેલા વેચાણ કે ખરીદી પસંદ કરો.",
+        billFrom: "બિલ કોનું",
+        billNo: "બિલ નંબર",
+        billDate: "બિલની તારીખ",
+        billNewParty: "+ નવી પાર્ટી: {name}",
+        billPartyName: "પાર્ટીનું નામ",
+        billFile: "ફાઇલ",
+        lnBill: "બિલમાં",
+        lnSize: "સ્ટોકની સાઇઝ",
+        lnBoxes: "બોક્સ",
+        lnStock: "સ્ટોક",
+        lnUse: "આ લાઇન વાપરો",
+        lnSkip: "આ લાઇન છોડો",
+        lnChoose: "સાઇઝ પસંદ કરો",
+        lnMaybe: "મળતી સાઇઝ",
+        lnAll: "બધી સાઇઝ",
+        lnNotFound: "સ્ટોકની યાદીમાં નથી. સાઇઝ પસંદ કરો અથવા છોડો.",
+        lnCheck: "સાઇઝ સાચી છે કે નહીં તે જોઈ લો.",
+        lnSeveral: "ઘણી સાઇઝ મળે છે. એક પસંદ કરો.",
+        lnRawFinish: "બિલમાં RAW લખ્યું છે, ફિનિશ નથી. ફિનિશ પસંદ કરો.",
+        lnNoFinish: "બિલમાં ફિનિશ લખ્યું નથી. ફિનિશ પસંદ કરો.",
+        lnNoCategory: "બિલમાં કેટેગરીનું નામ નથી.",
+        lnPiecesDiffer: "બિલમાં બોક્સદીઠ {n} પીસ છે, સ્ટોકમાં {m} પીસ છે.",
+        lnKgInfo: "{q} KG ÷ {w} KG પ્રતિ બોક્સ = {b} બોક્સ, {e} KG વધ્યા.",
+        lnPcsInfo: "{q} પીસ ÷ {p} પીસ પ્રતિ બોક્સ = {b} બોક્સ, {e} પીસ વધ્યા.",
+        lnNoWeight: "પહેલા વજન ચાર્ટમાં આ સાઇઝના બોક્સનું વજન નાખો, અથવા બોક્સ જાતે લખો.",
+        lnNotWhole: "બોક્સ પૂરા નથી. નીચેનો પૂરો આંકડો લીધો છે.",
+        lnUnitAssumed: "બિલમાં એકમ નથી, બોક્સ ગણ્યા છે.",
+        lnUnitOther: "એકમ {u} બોક્સ, KG કે પીસ નથી. બોક્સ જાતે લખો.",
+        lnTooMany: "સ્ટોકમાં ફક્ત {n} બોક્સ છે.",
+        unitBox: "બોક્સ",
+        unitCarton: "કાર્ટૂન",
+        unitKg: "KG",
+        unitPcs: "પીસ",
+        billOutSummary: "{s} સાઇઝમાંથી {n} બોક્સ ઓછા થશે",
+        billInSummary: "{s} સાઇઝમાં {n} બોક્સ ઉમેરાશે",
+        billLeftOut: "{n} લાઇન છોડી છે",
+        billApply: "સ્ટોક અપડેટ કરો",
+        billApplying: "અપડેટ થઈ રહ્યું છે...",
+        billRemove: "યાદીમાંથી કાઢો",
+        billNothing: "ઓછામાં ઓછી એક લાઇન પસંદ કરો.",
+        billFix: "લાલ નિશાનવાળી લાઇન પહેલા સુધારો.",
+        billNeedNo: "બિલ નંબર લખો.",
+        billNeedParty: "પાર્ટીનું નામ લખો.",
+        billDupSame: "આ બિલ સ્ટોકમાં પહેલેથી નોંધાઈ ગયું છે ({no}, {when}). બીજી વાર નોંધાય નહીં. ફરી નોંધવું હોય તો પહેલા એ બિલ પાછું લો.",
+        billDupSimilar: "આ બિલ {no} જેવું જ લાગે છે: એ જ પાર્ટી, એ જ તારીખ, એ જ બોક્સ. અલગ વેચાણ હોય તો જ નોંધો.",
+        billDupAck: "આ અલગ વેચાણ છે, આ પણ ગણો",
+        billTotalOk: "બધી લાઇન વંચાઈ. કુલ {t}.",
+        billTotalDiff: "લાઇનનો સરવાળો {a} છે, બિલમાં {b} છે. કોઈ લાઇન રહી ગઈ તો નથી ને, તે જોઈ લો.",
+        billDone: "સ્ટોક અપડેટ થઈ ગયો",
+        billUndo: "આ બિલ પાછું લો",
+        billUndoSure: "પાછું લેવા ફરી દબાવો",
+        billClose: "બંધ કરો",
+        toastBillDone: "બિલ {no}: સ્ટોક અપડેટ થયો",
+        toastBillBack: "બિલ {no} પાછું લીધું",
+        toastBillExists: "આ બિલ પહેલેથી નોંધાઈ ગયું છે.",
+        toastBillShort: "એક લાઇન માટે સ્ટોક પૂરતો નથી. કંઈ બદલાયું નથી.",
+        toastBillBackShort: "પાછું લઈ શકાય નહીં, આમાંના કેટલાક બોક્સ વેચાઈ ગયા છે. કંઈ બદલાયું નથી.",
+        toastBillGone: "આ બિલ પહેલેથી પાછું લેવાઈ ગયું છે.",
+        billsRecent: "તાજેતરના બિલ",
+        billsNone: "હજુ કોઈ બિલ નોંધ્યું નથી",
+        billTaken: "પાછું લીધું",
+        billLinesWord: "લાઇન",
+        billTag: "બિલ {no}",
+        thBill: "બિલ",
+        lnUnit: "એકમ"
     },
     en: {
         connecting: "Connecting",
@@ -1356,7 +1535,87 @@ const I18N = {
         allVendors: "All vendors",
         searchHistoryPh: "Search size or vendor",
         searchLabel: "Search",
-        showingLatest: "Showing the latest {n} entries. Narrow the dates to see older ones."
+        showingLatest: "Showing the latest {n} entries. Narrow the dates to see older ones.",
+        tabBills: "Bills",
+        billsTitle: "Bills",
+        billsSub: "Upload a bill and the stock updates by itself.",
+        billUploadBtn: "Upload bill (PDF)",
+        billDrop: "or drop the PDF here",
+        billHint: "Works with PDF bills made by your billing software. A sale takes stock out, a purchase puts stock in. Photos and scanned bills cannot be read yet.",
+        billReading: "Reading the bill...",
+        billReadFail: "Could not read this file. Use the PDF from your billing software.",
+        billNotPdf: "Only PDF files work.",
+        billNoLines: "No items found in this bill.",
+        billSale: "Sale",
+        billSaleSub: "takes stock out",
+        billPurchase: "Purchase",
+        billPurchaseSub: "puts stock in",
+        billPickDir: "Choose sale or purchase first.",
+        billFrom: "Bill from",
+        billNo: "Bill number",
+        billDate: "Bill date",
+        billNewParty: "+ New party: {name}",
+        billPartyName: "Party name",
+        billFile: "File",
+        lnBill: "On the bill",
+        lnSize: "Stock size",
+        lnBoxes: "Boxes",
+        lnStock: "Stock",
+        lnUse: "Use this line",
+        lnSkip: "Skip this line",
+        lnChoose: "Choose size",
+        lnMaybe: "Sizes that fit",
+        lnAll: "All sizes",
+        lnNotFound: "Not in the stock list. Choose a size or skip it.",
+        lnCheck: "Check that this is the right size.",
+        lnSeveral: "Several sizes fit. Choose one.",
+        lnRawFinish: "The bill says raw, with no finish. Choose the finish.",
+        lnNoFinish: "The bill has no finish. Choose the finish.",
+        lnNoCategory: "The bill does not name the category.",
+        lnPiecesDiffer: "The bill says {n} pieces per box, the stock list has {m}.",
+        lnKgInfo: "{q} KG \u00F7 {w} KG per box = {b} boxes, {e} KG left over.",
+        lnPcsInfo: "{q} pieces \u00F7 {p} per box = {b} boxes, {e} pieces left over.",
+        lnNoWeight: "Set the box weight for this size in the Weight chart first, or type the boxes.",
+        lnNotWhole: "Not a whole number of boxes. Rounded down.",
+        lnUnitAssumed: "No unit on the bill, counted as boxes.",
+        lnUnitOther: "Unit {u} is not boxes, KG or pieces. Type the boxes.",
+        lnTooMany: "Only {n} boxes in stock.",
+        unitBox: "Box",
+        unitCarton: "Carton",
+        unitKg: "KG",
+        unitPcs: "Pieces",
+        billOutSummary: "Takes {n} boxes out of {s} sizes",
+        billInSummary: "Puts {n} boxes into {s} sizes",
+        billLeftOut: "{n} lines left out",
+        billApply: "Update stock",
+        billApplying: "Updating...",
+        billRemove: "Remove from list",
+        billNothing: "Tick at least one line.",
+        billFix: "Fix the lines marked in red first.",
+        billNeedNo: "Type the bill number.",
+        billNeedParty: "Type the party name.",
+        billDupSame: "This bill is already in the stock book ({no}, {when}). It cannot be added twice. To add it again, take the first one back.",
+        billDupSimilar: "Looks like bill {no}: same party, same date, same boxes. Add it only if it is a different sale.",
+        billDupAck: "It is a different sale, count it too",
+        billTotalOk: "All lines read. Total {t}.",
+        billTotalDiff: "The lines add up to {a} but the bill says {b}. Check that no line is missing.",
+        billDone: "Stock updated",
+        billUndo: "Take this bill back",
+        billUndoSure: "Tap again to take it back",
+        billClose: "Close",
+        toastBillDone: "Bill {no}: stock updated",
+        toastBillBack: "Bill {no} taken back",
+        toastBillExists: "This bill was already added.",
+        toastBillShort: "Not enough stock for one of the lines. Nothing was changed.",
+        toastBillBackShort: "Cannot take it back, some of these boxes were already sold. Nothing was changed.",
+        toastBillGone: "This bill was already taken back.",
+        billsRecent: "Recent bills",
+        billsNone: "No bills added yet",
+        billTaken: "Taken back",
+        billLinesWord: "lines",
+        billTag: "Bill {no}",
+        thBill: "Bill",
+        lnUnit: "Unit"
     }
 };
 
@@ -1525,7 +1784,7 @@ const hot = self.claude?.hot;
 const root = document.documentElement;
 if (!root.dataset.view) root.dataset.view = innerWidth >= 900 ? 'full' : 'basic';
 const isFull = () => root.dataset.view === 'full';
-const BASIC_TABS = ['dashboard', 'calculator'];
+const BASIC_TABS = ['dashboard', 'calculator', 'bills'];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ico = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -1606,7 +1865,7 @@ function persist() {
     lang: currentLang, tab: currentTab, cat: selectedCategory, low: lowOnly,
     q: $('stock-search').value, cq: $('chart-search').value,
     calcSize: $('calc-size-select').value, mode: calcMode, w: $('calc-weight-input').value,
-    local: sb ? null : { sizes, historyLog, vendors }
+    local: sb ? null : { sizes, historyLog, vendors, bills }
   }));
 }
 
@@ -1627,6 +1886,7 @@ function applyLanguage() {
   document.querySelectorAll('.seg button[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === currentLang));
   setSyncBadge(syncStatus);
   renderCalcMode();
+  billsDirty = true; // the bills on screen are drawn again in the new language
   renderAll();
   renderReport();
 }
@@ -1665,8 +1925,8 @@ window.showToast = function (msg, isError = false, action) {
 const COLS = { category: 'category', name: 'name', finish: 'finish', boxType: 'box_type', pieces: 'pieces', boxWeightKg: 'box_weight_kg', boxesPerCartoon: 'boxes_per_carton', stockBoxes: 'stock_boxes', lowStockThresholdCartoons: 'low_stock_threshold_cartons' };
 const toRow = data => Object.fromEntries(Object.entries(data).filter(([k]) => k in COLS).map(([k, v]) => [COLS[k], v]));
 const fromRow = r => ({ id: r.id, ...Object.fromEntries(Object.entries(COLS).map(([k, c]) => [k, r[c]])), boxWeightKg: Number(r.box_weight_kg) });
-const toLog = e => ({ ts: new Date(e.timestamp).toISOString(), type: e.type, undo: !!e.undo, size_id: e.sizeId ?? null, name: e.name ?? null, category: e.category ?? null, finish: e.finish ?? '', boxes: e.boxes ?? null, weight_kg: e.weightKg ?? null, remaining: e.remaining ?? null, remaining_cartons: e.remainingCartons ?? null, vendor_id: e.vendorId ?? null, vendor_name: e.vendorName ?? null });
-const fromLog = r => ({ id: r.id, type: r.type, undo: r.undo, sizeId: r.size_id, name: r.name, category: r.category, finish: r.finish, boxes: r.boxes, weightKg: Number(r.weight_kg), remaining: r.remaining, remainingCartons: r.remaining_cartons, timestamp: Date.parse(r.ts), vendorId: r.vendor_id ?? null, vendorName: r.vendor_name ?? '' });
+const toLog = e => ({ ts: new Date(e.timestamp).toISOString(), type: e.type, undo: !!e.undo, size_id: e.sizeId ?? null, name: e.name ?? null, category: e.category ?? null, finish: e.finish ?? '', boxes: e.boxes ?? null, weight_kg: e.weightKg ?? null, remaining: e.remaining ?? null, remaining_cartons: e.remainingCartons ?? null, vendor_id: e.vendorId ?? null, vendor_name: e.vendorName ?? null, bill_id: e.billId ?? null });
+const fromLog = r => ({ id: r.id, type: r.type, undo: r.undo, sizeId: r.size_id, name: r.name, category: r.category, finish: r.finish, boxes: r.boxes, weightKg: Number(r.weight_kg), remaining: r.remaining, remainingCartons: r.remaining_cartons, timestamp: Date.parse(r.ts), vendorId: r.vendor_id ?? null, vendorName: r.vendor_name ?? '', billId: r.bill_id ?? null });
 const fromVendor = r => ({ id: r.id, name: r.name, phone: r.phone ?? '', city: r.city ?? '' });
 const failed = err => { console.error('Sync error:', err); setSyncBadge('error'); };
 
@@ -1677,15 +1937,17 @@ function refresh() {
   refreshing = (async () => {
     do {
       again = false;
-      const [s, h, v] = await Promise.all([
+      const [s, h, v, b] = await Promise.all([
         sb.from('ff_sizes').select('*').retry(false), // no built-in retries: a phone without signal should say so now, the timer below tries again
         sb.from('ff_history').select('*').order('ts', { ascending: false }).limit(60).retry(false),
-        sb.from('ff_vendors').select('*').order('name').retry(false)
+        sb.from('ff_vendors').select('*').order('name').retry(false),
+        sb.from('ff_bills').select('*').order('applied_at', { ascending: false }).limit(200).retry(false)
       ]);
       if (s.error) throw s.error;
       sizes = s.data.map(fromRow); sortSizes();
       if (!h.error) historyLog = h.data.map(fromLog);
       if (!v.error) vendors = v.data.map(fromVendor).sort(byName); // the stock still works if the vendor table is missing
+      if (!b.error) bills = b.data.map(fromBill); // and without the bills table
       loaded = true;
       setSyncBadge('live');
       renderAll();
@@ -1800,7 +2062,7 @@ const logQuietly = entry => addLog(entry).catch(err => { console.error('History 
 // Without Supabase set up, the stock is kept on this phone only. Every size starts at 0 stock, as in SEED_SIZES.
 // With Supabase set up but unreachable, show nothing rather than numbers that may be old.
 const LOCAL_KEY = 'ff-stock-local';
-const saveLocal = () => { if (!sb && syncStatus === 'demo') try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ sizes, historyLog, vendors })); } catch {} }; // storage can be unavailable
+const saveLocal = () => { if (!sb && syncStatus === 'demo') try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ sizes, historyLog, vendors, bills })); } catch {} }; // storage can be unavailable
 function loadLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY)); } catch { return null; } }
 function startLocal(status, saved) {
   sb = null;
@@ -1809,6 +2071,7 @@ function startLocal(status, saved) {
   sizes = kept?.sizes ?? (status === 'error' ? [] : SEED_SIZES.map(s => ({ ...s }))); sortSizes();
   historyLog = kept?.historyLog ?? [];
   vendors = kept?.vendors ?? [];
+  bills = kept?.bills ?? [];
   setSyncBadge(status);
   renderAll();
 }
@@ -1847,6 +2110,7 @@ function watch() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ff_sizes' }, soon)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ff_history' }, soon)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ff_vendors' }, soon)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'ff_bills' }, soon)
     .subscribe();
   setInterval(() => { if (!document.hidden) soon(); }, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(); });
@@ -1880,6 +2144,7 @@ function renderAll() {
   updateCalculator();
   renderChartList();
   renderVendors();
+  try { renderBills(); } catch (err) { console.error('Bills screen:', err); } // a problem here must never stop the stock screens
   if (currentTab === 'history') loadHistoryDesk();
   $('view-switch').textContent = t(isFull() ? 'openBasic' : 'openFull');
   persist();
@@ -2027,7 +2292,7 @@ function renderRecentPanel() {
     const add = h.type === 'add';
     return `<div class="mrow with-ico"><span class="log-ico ${add ? 'add' : 'deduct'}">${ico(add ? 'package-plus' : 'package-minus')}</span>
       <span><span class="mrow-name">${esc(h.name)}${h.finish ? `<span class="cat">${finishLabel(h.finish)}</span>` : ''}${h.undo ? `<span class="undo-tag">${t('undo')}</span>` : ''}</span>
-      <span class="mrow-sub">${whenText(h.timestamp)}${vendorLabel(h) ? ` · ${esc(vendorLabel(h))}` : ''}</span></span>
+      <span class="mrow-sub">${whenText(h.timestamp)}${vendorLabel(h) ? ` · ${esc(vendorLabel(h))}` : ''}${billTag(h)}</span></span>
       <span class="fig ${add ? 'add' : 'deduct'}">${add ? '+' : '\u2212'}${fmt(h.boxes)}<small> ${t('boxShort')}</small></span></div>`;
   }).join('') : `<p class="panel-empty">${t('noHistory')}</p>`;
 }
@@ -2574,7 +2839,7 @@ function deskFilter() {
   const f = $('hist-from').value, e = $('hist-to').value;
   return { from: f ? parseYmd(f).getTime() : null, to: e ? dayStart(parseYmd(e).getTime(), 1) : null, vendorId: $('hist-vendor').value || null, type: $('hist-type').value || null };
 }
-const deskMatch = (h, q) => !q || [h.name, vendorLabel(h), catLabel(h.category), h.finish].some(x => x && String(x).toLowerCase().includes(q.toLowerCase())) || norm(h.name ?? '').includes(norm(q));
+const deskMatch = (h, q) => !q || [h.name, vendorLabel(h), catLabel(h.category), h.finish, billOf(h.billId)?.invoiceNo].some(x => x && String(x).toLowerCase().includes(q.toLowerCase())) || norm(h.name ?? '').includes(norm(q));
 window.setHistRange = function (p) { const [a, b] = presetRange(p); $('hist-from').value = ymd(a); $('hist-to').value = ymd(b); loadHistoryDesk(); };
 function loadHistoryDesk() {
   clearTimeout(deskTimer);
@@ -2599,7 +2864,7 @@ function renderHistoryDesk() {
     if (h.type === 'reset') return `<tr><td>${fmtDate(h.timestamp)}</td><td>${fmtTime(h.timestamp)}</td><td colspan="8">${t('resetLogText')}</td></tr>`;
     const add = h.type === 'add';
     return `<tr><td>${fmtDate(h.timestamp)}</td><td>${fmtTime(h.timestamp)}</td>
-      <td>${add ? t('logAdded') : t('logDeducted')}${h.undo ? `<span class="undo-tag">${t('undo')}</span>` : ''}</td>
+      <td>${add ? t('logAdded') : t('logDeducted')}${h.undo ? `<span class="undo-tag">${t('undo')}</span>` : ''}${billTag(h)}</td>
       <td><span class="size-tag">${esc(h.name)}</span></td><td>${esc(catLabel(h.category))}</td>
       <td>${FINISHES.includes(h.finish) ? finishChip(h) : '<span class="muted">–</span>'}</td>
       <td class="n ${add ? 'add-text' : 'low-text'}">${add ? '+' : '\u2212'}${fmt(h.boxes)}</td>
@@ -2613,10 +2878,430 @@ window.exportHistoryCsv = async function () {
   try {
     const q = $('hist-q').value.trim();
     const rows = (await fetchHistory({ ...deskFilter(), limit: 20000 })).filter(h => deskMatch(h, q));
-    const out = [[t('rDate'), t('thTime'), t('thType'), t('thSize'), t('thCategory'), t('labelFinish'), t('rBoxes'), 'KG', t('remainingLabel'), t('thVendor')]];
-    for (const h of rows) out.push([fmtDate(h.timestamp), fmtTime(h.timestamp), h.type === 'reset' ? t('resetLogText') : (h.type === 'add' ? t('logAdded') : t('logDeducted')) + (h.undo ? ` (${t('undo')})` : ''), h.name ?? '', h.category ? catLabel(h.category) : '', h.finish || '', h.type === 'reset' ? '' : (h.type === 'add' ? 1 : -1) * h.boxes, h.weightKg || '', h.remaining ?? '', vendorLabel(h)]);
+    const out = [[t('rDate'), t('thTime'), t('thType'), t('thSize'), t('thCategory'), t('labelFinish'), t('rBoxes'), 'KG', t('remainingLabel'), t('thVendor'), t('thBill')]];
+    for (const h of rows) out.push([fmtDate(h.timestamp), fmtTime(h.timestamp), h.type === 'reset' ? t('resetLogText') : (h.type === 'add' ? t('logAdded') : t('logDeducted')) + (h.undo ? ` (${t('undo')})` : ''), h.name ?? '', h.category ? catLabel(h.category) : '', h.finish || '', h.type === 'reset' ? '' : (h.type === 'add' ? 1 : -1) * h.boxes, h.weightKg || '', h.remaining ?? '', vendorLabel(h), billOf(h.billId)?.invoiceNo ?? '']);
     downloadFile(`force-fasteners-history-${fileDate()}.csv`, toCsv(out));
   } catch (err) { console.error(err); showToast(t('toastError'), true); }
+};
+
+// ---------- Bills: upload a PDF bill, check it, update the stock ----------
+// The PDF is read in this browser (bill-reader.js and pdf.js). Nothing is sent anywhere until "Update stock" is pressed.
+// Then one database call applies the whole bill or nothing (ff_apply_bill), and the bill is kept so it cannot be added twice.
+let bills = [];       // bills already in the stock book, newest first
+let cards = [];       // bills read from files, waiting to be checked
+let cardSeq = 0, billsDirty = true, readingBills = 0, readerMod = null, pdfMod = null;
+const fromBill = r => ({ id: r.id, key: r.bill_key, direction: r.direction, invoiceNo: r.invoice_no ?? '', date: r.bill_date ?? null, party: r.party_name ?? '', issuer: r.issuer_name ?? '', vendorId: r.vendor_id ?? null, file: r.file_name ?? '', lines: Array.isArray(r.lines) ? r.lines : [], boxes: r.boxes_total ?? 0, at: Date.parse(r.applied_at), undoneAt: r.undone_at ? Date.parse(r.undone_at) : null });
+const billOf = id => bills.find(b => sameId(b.id, id));
+const billTag = h => h.billId == null ? '' : `<span class="bill-tag">${esc(billOf(h.billId)?.invoiceNo ? tf('billTag', { no: billOf(h.billId).invoiceNo }) : t('thBill'))}</span>`;
+const billDateText = d => d ? fmtDate(parseYmd(d).getTime()) : '';
+const counterparty = b => b.direction === 'sale' ? b.party : b.issuer;
+const showName = s => readerMod ? readerMod.cleanPartyName(s) : s;
+const unitLabel = k => ({ box: t('unitBox'), carton: t('unitCarton'), kg: t('unitKg'), pcs: t('unitPcs') }[k] ?? k);
+
+async function loadReader() {
+  readerMod ??= await import('./bill-reader.js');
+  return readerMod;
+}
+async function loadPdf() {
+  if (!pdfMod) {
+    const m = await import('./vendor/pdfjs/pdf.min.mjs');
+    m.GlobalWorkerOptions.workerSrc = new URL('vendor/pdfjs/pdf.worker.min.mjs', document.baseURI).href;
+    pdfMod = m;
+  }
+  return pdfMod;
+}
+
+function makeLine(it) {
+  const m = readerMod.matchProduct(it.desc, sizes), kind = readerMod.unitKind(it.unit);
+  const line = { desc: it.desc, qty: it.qty ?? 0, unit: it.unit, kind: kind || 'box', unitAssumed: !kind, status: m.status, candidates: m.candidates, auto: m.pick ?? '', pickId: m.pick ?? '', notes: m.notes, askPieces: m.pieces, boxes: 0, touched: false, tick: false, conv: null };
+  lineBoxes(line);
+  line.tick = m.status === 'exact' && line.boxes > 0;
+  return line;
+}
+// Boxes for a line: the bill quantity turned into whole boxes of the chosen size, unless the owner typed the boxes
+function lineBoxes(line) {
+  const size = sizes.find(s => s.id === line.pickId);
+  if (!size) { line.conv = null; if (!line.touched) line.boxes = 0; return; }
+  line.conv = line.kind === 'other' ? { boxes: 0, extra: 0, note: 'unitOther' } : readerMod.toBoxes(line.qty, line.kind, size);
+  if (!line.touched) line.boxes = line.conv.boxes;
+}
+function makeCard(parsed, file) {
+  const R = readerMod;
+  const card = {
+    uid: ++cardSeq, file, state: 'review', error: '', result: null, ack: false,
+    direction: parsed.direction, invoiceNo: parsed.invoiceNo, date: parsed.date ?? '', issuer: parsed.issuer, party: parsed.party, partyGstin: parsed.partyGstin,
+    partyName: R.cleanPartyName(parsed.party), partyCity: R.guessCity(parsed.partyAddress), vendorChoice: '',
+    totalCheck: parsed.totalCheck, linesTotal: parsed.linesTotal, subTotal: parsed.subTotal,
+    lines: parsed.items.map(makeLine)
+  };
+  const hit = vendors.find(v => R.sameParty(v.name, card.partyName));
+  card.vendorChoice = hit ? String(hit.id) : '__new';
+  return card;
+}
+const cardKey = c => readerMod.billKey({ direction: c.direction, issuer: c.issuer, invoiceNo: c.invoiceNo, date: c.date || null });
+
+// Is this bill already in the stock book? Same key = the same bill. Same party, date and boxes under another number (an estimate and its tax invoice) = probably the same sale.
+function dupOf(card) {
+  if (!readerMod || !card.direction) return null;
+  const live = bills.filter(b => !b.undoneAt);
+  const key = cardKey(card);
+  const same = live.find(b => b.key === key);
+  if (same) return { kind: 'same', bill: same };
+  const mine = new Set(card.lines.filter(l => l.tick && l.pickId && l.boxes > 0).map(l => `${l.pickId}:${l.boxes}`));
+  if (!mine.size) return null;
+  const who = card.direction === 'sale' ? card.partyName : card.issuer;
+  for (const b of live) {
+    if (b.direction !== card.direction || (b.date ?? '') !== (card.date || '') || !readerMod.sameParty(counterparty(b), who)) continue;
+    const overlap = b.lines.filter(l => mine.has(`${l.size_id}:${l.boxes}`)).length;
+    if (overlap >= Math.min(2, mine.size)) return { kind: 'similar', bill: b };
+  }
+  return null;
+}
+
+// Everything the screen shows about one bill, worked out from its state and the stock as it is now
+function cardView(card) {
+  const sale = card.direction === 'sale';
+  const demand = new Map();
+  for (const l of card.lines) { const s = sizes.find(x => x.id === l.pickId); if (l.tick && s && l.boxes > 0) demand.set(s.id, (demand.get(s.id) ?? 0) + l.boxes); }
+  let short = false, used = 0, boxesTotal = 0;
+  const views = card.lines.map(l => {
+    const size = sizes.find(s => s.id === l.pickId);
+    const on = !!(l.tick && size && l.boxes > 0);
+    const total = on ? demand.get(size.id) : 0;
+    const tooMany = on && sale && total > size.stockBoxes;
+    if (on) { used++; boxesTotal += l.boxes; }
+    if (tooMany) short = true;
+    return { size, on, tooMany, now: size ? size.stockBoxes : null, after: size ? size.stockBoxes + (on ? (sale ? -total : total) : 0) : null };
+  });
+  const sizeCount = new Set(card.lines.filter((l, i) => views[i].on).map(l => l.pickId)).size;
+  const dup = dupOf(card);
+  let why = '';
+  if (!card.direction) why = 'billPickDir';
+  else if (!card.invoiceNo.trim()) why = 'billNeedNo';
+  else if (sale && card.vendorChoice === '__new' && !card.partyName.trim()) why = 'billNeedParty';
+  else if (!used) why = 'billNothing';
+  else if (short) why = 'billFix';
+  else if (dup?.kind === 'same') why = 'dup';
+  else if (dup?.kind === 'similar' && !card.ack) why = 'ack';
+  return { views, used, sizeCount, boxesTotal, short, dup, why, ready: !why && card.state === 'review', left: card.lines.length - used };
+}
+
+function sizeOption(s) { return `<option value="${esc(s.id)}">${esc(s.name)}${s.boxType ? ` (${esc(s.boxType)})` : ''}${FINISHES.includes(s.finish) ? ` · ${finishLabel(s.finish)}` : ''} · ${esc(catLabel(s.category))}</option>`; }
+function sizeSelectHtml(line) {
+  const cands = line.candidates.map(id => sizes.find(s => s.id === id)).filter(Boolean);
+  const rest = sizes.filter(s => !line.candidates.includes(s.id));
+  return `<option value="">${t(line.status === 'pick' ? 'lnChoose' : 'lnSkip')}</option>${cands.length ? `<optgroup label="${t('lnMaybe')}">${cands.map(sizeOption).join('')}</optgroup>` : ''}<optgroup label="${t('lnAll')}">${rest.map(sizeOption).join('')}</optgroup>`;
+}
+function unitSelectHtml(line) {
+  return ['box', 'carton', 'kg', 'pcs'].map(k => `<option value="${k}">${unitLabel(k)}</option>`).join('') + (line.kind === 'other' ? `<option value="other">${esc(line.unit)}</option>` : '');
+}
+
+function cardHtml(card) {
+  if (card.state === 'done') {
+    const r = card.result;
+    return `<article class="card bill done" data-uid="${card.uid}"><div class="bill-head"><div><b>${esc(card.invoiceNo)}</b><span class="file">${esc(card.file)}</span></div>
+      <button type="button" class="icon-btn" data-act="close" aria-label="${t('billClose')}">${ico('x')}</button></div>
+      <p class="alert ${r.undone ? 'warn' : 'good'}">${ico(r.undone ? 'rotate-ccw' : 'check')}<span>${r.undone ? t('billTaken') : t('billDone')} · ${tf(card.direction === 'sale' ? 'billOutSummary' : 'billInSummary', { n: fmt(r.boxes), s: r.sizes })}</span></p>
+      ${r.undone ? '' : `<button type="button" class="btn btn-danger btn-sm" data-act="back" data-bid="${esc(r.billId)}">${ico('rotate-ccw')}<span>${t('billUndo')}</span></button>`}</article>`;
+  }
+  const vendorOpts = `<option value="">${t('noVendor')}</option>${vendors.map(v => `<option value="${esc(v.id)}">${esc(v.name)}${v.city ? ` · ${esc(v.city)}` : ''}</option>`).join('')}<option value="__new">${tf('billNewParty', { name: card.partyName || '…' })}</option>`;
+  const lines = card.lines.map((l, n) => `<div class="bl" data-n="${n}">
+      <label class="c-use"><input type="checkbox" data-k="tick" aria-label="${t('lnUse')}"></label>
+      <div class="c-bill"><span class="cl">${t('lnBill')}</span><p class="bl-text">${esc(l.desc)}</p>
+        <div class="qu"><input type="number" inputmode="decimal" min="0" step="any" data-k="qty" value="${l.qty}" aria-label="${t('lnBill')}"><select data-k="unit" aria-label="${t('lnUnit')}">${unitSelectHtml(l)}</select></div></div>
+      <div class="c-size"><span class="cl">${t('lnSize')}</span><select data-k="size">${sizeSelectHtml(l)}</select><div class="c-note"></div></div>
+      <div class="c-boxes"><span class="cl">${t('lnBoxes')}</span><input type="number" inputmode="numeric" min="0" step="1" data-k="boxes" aria-label="${t('lnBoxes')}"></div>
+      <div class="c-stock"><span class="cl">${t('lnStock')}</span><span class="c-stock-v"></span></div></div>`).join('');
+  return `<article class="card bill" data-uid="${card.uid}">
+    <div class="bill-head"><div><b class="bill-title"></b><span class="file">${t('billFile')}: ${esc(card.file)}</span></div>
+      <button type="button" class="icon-btn" data-act="remove" aria-label="${t('billRemove')}">${ico('x')}</button></div>
+    <div class="dirseg" role="group"><button type="button" data-act="dir" data-d="sale"><b>${t('billSale')}</b><span>${t('billSaleSub')}</span></button><button type="button" data-act="dir" data-d="purchase"><b>${t('billPurchase')}</b><span>${t('billPurchaseSub')}</span></button></div>
+    <div class="bill-meta">
+      <div class="field"><label>${t('billNo')}</label><input type="text" data-f="no" maxlength="40" autocomplete="off"></div>
+      <div class="field"><label>${t('billDate')}</label><input type="date" data-f="date"></div>
+      <div class="field f-from"><label>${t('billFrom')}</label><p class="static">${esc(showName(card.issuer))}</p></div>
+      <div class="field f-vendor"><label>${t('soldTo')}</label><select data-f="vendor">${vendorOpts}</select></div>
+      <div class="field f-pname"><label>${t('billPartyName')}</label><input type="text" data-f="pname" maxlength="80" autocomplete="off"></div>
+      <div class="field f-pcity"><label>${t('vendorCity')}</label><input type="text" data-f="pcity" maxlength="60" autocomplete="off"></div>
+    </div>
+    <div class="bill-lines"><div class="bl bl-head" aria-hidden="true"><span></span><span>${t('lnBill')}</span><span>${t('lnSize')}</span><span>${t('lnBoxes')}</span><span>${t('lnStock')}</span></div>${lines}</div>
+    <div class="bill-foot"></div></article>`;
+}
+
+function lineNotes(card, l, lv) {
+  const out = [], size = lv.size;
+  if (!l.pickId) {
+    if (l.status === 'none') out.push([t('lnNotFound'), 'warn']);
+    else if (l.status === 'pick') out.push([t(l.notes.includes('rawFinish') ? 'lnRawFinish' : l.notes.includes('noFinish') ? 'lnNoFinish' : 'lnSeveral'), 'warn']);
+    return out;
+  }
+  if (l.status === 'check' && l.pickId === l.auto) {
+    out.push([t('lnCheck'), 'warn']);
+    if (l.notes.includes('piecesDiffer') && size) out.push([tf('lnPiecesDiffer', { n: l.askPieces, m: size.pieces }), 'warn']);
+    if (l.notes.includes('noCategory')) out.push([t('lnNoCategory'), 'warn']);
+  }
+  if (l.conv?.note === 'noWeight') out.push([t('lnNoWeight'), 'bad']);
+  else if (l.conv?.note === 'unitOther') out.push([tf('lnUnitOther', { u: l.unit }), 'warn']);
+  else if (!l.touched && size && l.conv) {
+    if (l.kind === 'kg') out.push([tf('lnKgInfo', { q: fmt1(l.qty), w: Number(size.boxWeightKg).toFixed(3), b: fmt(l.conv.boxes), e: fmt1(l.conv.extra) }), 'info']);
+    else if (l.kind === 'pcs') out.push([tf('lnPcsInfo', { q: fmt(l.qty), p: fmt(size.pieces), b: fmt(l.conv.boxes), e: fmt(l.conv.extra) }), 'info']);
+    else if (l.conv.note === 'notWhole') out.push([t('lnNotWhole'), 'warn']);
+  }
+  if (l.unitAssumed && l.kind === 'box') out.push([t('lnUnitAssumed'), 'info']);
+  if (lv.tooMany) out.push([tf('lnTooMany', { n: size.stockBoxes }), 'bad']);
+  return out;
+}
+
+function footHtml(card, v) {
+  const sale = card.direction === 'sale';
+  const alerts = [];
+  if (v.dup?.kind === 'same') alerts.push(`<p class="alert bad">${ico('triangle-alert')}<span>${tf('billDupSame', { no: v.dup.bill.invoiceNo, when: fmtDate(v.dup.bill.at) })}</span></p>`);
+  else if (v.dup?.kind === 'similar') alerts.push(`<div class="alert warn">${ico('triangle-alert')}<span>${tf('billDupSimilar', { no: v.dup.bill.invoiceNo })}<label class="ack"><input type="checkbox" data-f="ack" ${card.ack ? 'checked' : ''}> ${t('billDupAck')}</label></span></div>`);
+  if (card.totalCheck === 'ok') alerts.push(`<p class="alert good">${ico('check')}<span>${tf('billTotalOk', { t: fmt(card.subTotal) })}</span></p>`);
+  else if (card.totalCheck === 'diff') alerts.push(`<p class="alert warn">${ico('triangle-alert')}<span>${tf('billTotalDiff', { a: fmt(card.linesTotal), b: fmt(card.subTotal) })}</span></p>`);
+  const sum = v.used ? `${tf(sale ? 'billOutSummary' : 'billInSummary', { n: fmt(v.boxesTotal), s: v.sizeCount })}${v.left ? ` · ${tf('billLeftOut', { n: v.left })}` : ''}` : '';
+  const hint = v.why && v.why !== 'dup' && v.why !== 'ack' ? t(v.why) : '';
+  return `${alerts.join('')}${card.error ? `<p class="alert bad">${ico('triangle-alert')}<span>${esc(card.error)}</span></p>` : ''}
+    ${sum ? `<p class="bill-sum ${sale ? 'out' : 'in'}">${sum}</p>` : ''}${hint ? `<p class="bill-hint">${hint}</p>` : ''}
+    <div class="bill-actions"><button type="button" class="btn btn-quiet" data-act="remove">${t('billRemove')}</button>
+      <button type="button" class="btn btn-primary" data-act="apply" ${v.ready ? '' : 'disabled'}>${ico(sale ? 'package-minus' : 'package-plus')}<span>${t(card.state === 'applying' ? 'billApplying' : 'billApply')}</span></button></div>`;
+}
+
+const setIf = (el, prop, val) => { if (el && el[prop] !== val && document.activeElement !== el) el[prop] = val; };
+// Only touch the page when the text really changed. A button that is replaced between mouse down and mouse up swallows the click (typing a number, then pressing Update stock).
+const setHtml = (el, html) => { if (el._h !== html) { el.innerHTML = html; el._h = html; } };
+// Updates the numbers and notes of a bill on screen without replacing the fields the owner is typing in
+function patchCard(card) {
+  const el = document.querySelector(`.bill[data-uid="${card.uid}"]`);
+  if (!el || card.state === 'done') return;
+  const v = cardView(card), sale = card.direction === 'sale';
+  el.querySelector('.bill-title').textContent = card.invoiceNo || t('billNo');
+  el.querySelectorAll('[data-act="dir"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.d === card.direction)));
+  setIf(el.querySelector('[data-f="no"]'), 'value', card.invoiceNo);
+  setIf(el.querySelector('[data-f="date"]'), 'value', card.date);
+  setIf(el.querySelector('[data-f="vendor"]'), 'value', card.vendorChoice);
+  setIf(el.querySelector('[data-f="pname"]'), 'value', card.partyName);
+  setIf(el.querySelector('[data-f="pcity"]'), 'value', card.partyCity);
+  el.querySelector('.f-from').hidden = !card.direction || sale;
+  el.querySelector('.f-vendor').hidden = !sale;
+  el.querySelector('.f-pname').hidden = !(sale && card.vendorChoice === '__new');
+  el.querySelector('.f-pcity').hidden = !(sale && card.vendorChoice === '__new');
+  card.lines.forEach((l, n) => {
+    const row = el.querySelector(`.bl[data-n="${n}"]`), lv = v.views[n];
+    row.classList.toggle('off', !lv.on);
+    row.classList.toggle('bad', lv.tooMany);
+    setIf(row.querySelector('[data-k="tick"]'), 'checked', !!l.tick);
+    setIf(row.querySelector('[data-k="size"]'), 'value', l.pickId);
+    setIf(row.querySelector('[data-k="unit"]'), 'value', l.kind);
+    setIf(row.querySelector('[data-k="qty"]'), 'value', String(l.qty));
+    setIf(row.querySelector('[data-k="boxes"]'), 'value', String(l.boxes));
+    setHtml(row.querySelector('.c-note'), lineNotes(card, l, lv).map(([text, lvl]) => `<p class="ln ${lvl}">${esc(text)}</p>`).join(''));
+    setHtml(row.querySelector('.c-stock-v'), lv.size && card.direction ? `${fmt(lv.now)} <span class="arrow">\u2192</span> <b class="${lv.tooMany ? 'bad' : ''}">${fmt(lv.after)}</b>` : '<span class="muted">–</span>');
+  });
+  setHtml(el.querySelector('.bill-foot'), footHtml(card, v));
+}
+
+function renderBillList() {
+  const list = bills.slice(0, 20);
+  $('bill-list').innerHTML = list.length ? list.map(b => {
+    const sale = b.direction === 'sale', n = b.lines.length;
+    return `<div class="mrow with-ico bill-row"><span class="log-ico ${sale ? 'deduct' : 'add'}">${ico(sale ? 'package-minus' : 'package-plus')}</span>
+      <span><span class="mrow-name">${esc(b.invoiceNo)}${b.undoneAt ? `<span class="undo-tag">${t('billTaken')}</span>` : ''}</span>
+      <span class="mrow-sub">${esc(showName(counterparty(b)))} · ${billDateText(b.date) || fmtDate(b.at)} · ${n} ${t('billLinesWord')}</span></span>
+      <span class="bill-fig"><span class="fig ${sale ? 'deduct' : 'add'}">${sale ? '\u2212' : '+'}${fmt(b.boxes)}<small> ${t('boxShort')}</small></span>${b.undoneAt ? '' : `<button type="button" class="btn btn-quiet btn-xs" data-act="back" data-bid="${esc(b.id)}">${t('billUndo')}</button>`}</span></div>`;
+  }).join('') : `<p class="panel-empty">${t('billsNone')}</p>`;
+}
+
+function renderBills() {
+  renderBillList();
+  $('bill-reading').hidden = !readingBills;
+  const host = $('bill-cards');
+  if (billsDirty) { host.innerHTML = cards.map(cardHtml).join(''); billsDirty = false; }
+  cards.forEach(patchCard);
+}
+
+window.pickBillFiles = async function (files) {
+  for (const file of [...files]) {
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { showToast(t('billNotPdf'), true); continue; }
+    if (!sizes.length) { showToast(t('toastError'), true); continue; }
+    readingBills++; renderBills();
+    try {
+      if (file.size > 15e6) throw new Error('File too large');
+      const R = await loadReader(), pdf = await loadPdf();
+      const parsed = R.parseBill(await R.pdfPieces(pdf, new Uint8Array(await file.arrayBuffer())));
+      if (!parsed.items.length) { showToast(t('billNoLines'), true); continue; }
+      cards.push(makeCard(parsed, file.name));
+      billsDirty = true;
+    } catch (err) { console.error(err); showToast(t('billReadFail'), true); }
+    finally { readingBills--; renderBills(); }
+  }
+};
+
+// Edits on a bill: state first, then update the screen in place
+function onCardEdit(e) {
+  const el = e.target, cardEl = el.closest('.bill');
+  if (!cardEl || (e.type === 'input' && (el.tagName === 'SELECT' || el.type === 'checkbox' || el.type === 'date'))) return;
+  const card = cards.find(c => c.uid === Number(cardEl.dataset.uid));
+  if (!card || card.state !== 'review') return;
+  const row = el.closest('.bl'), k = el.dataset.k, f = el.dataset.f;
+  if (row && k) {
+    const l = card.lines[Number(row.dataset.n)];
+    if (k === 'tick') l.tick = el.checked;
+    else if (k === 'size') { l.pickId = el.value; l.touched = false; lineBoxes(l); l.tick = !!el.value && l.boxes > 0; }
+    else if (k === 'qty') { l.qty = Math.max(0, parseFloat(el.value) || 0); l.touched = false; lineBoxes(l); }
+    else if (k === 'unit') { l.kind = el.value; l.unitAssumed = false; l.touched = false; lineBoxes(l); }
+    else if (k === 'boxes') { l.boxes = Math.max(0, Math.floor(Number(el.value) || 0)); l.touched = true; if (l.boxes > 0 && l.pickId) l.tick = true; }
+  } else if (f) {
+    if (f === 'no') card.invoiceNo = el.value;
+    else if (f === 'date') card.date = el.value;
+    else if (f === 'vendor') card.vendorChoice = el.value;
+    else if (f === 'pname') card.partyName = el.value;
+    else if (f === 'pcity') card.partyCity = el.value;
+    else if (f === 'ack') card.ack = el.checked;
+  }
+  card.ack = f === 'ack' ? card.ack : false; // a changed bill must be agreed to again
+  patchCard(card);
+  if (f === 'pname') { const o = cardEl.querySelector('[data-f="vendor"] option[value="__new"]'); if (o) o.textContent = tf('billNewParty', { name: card.partyName || '…' }); }
+}
+
+function wireBills() {
+  const host = $('bill-cards');
+  host.addEventListener('input', onCardEdit);
+  host.addEventListener('change', onCardEdit);
+  $('tab-bills').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const cardEl = b.closest('.bill'), card = cardEl && cards.find(c => c.uid === Number(cardEl.dataset.uid));
+    const act = b.dataset.act;
+    if (act === 'dir' && card?.state === 'review') { card.direction = b.dataset.d; card.ack = false; patchCard(card); }
+    else if (act === 'apply' && card) applyCard(card);
+    else if ((act === 'remove' || act === 'close') && card && card.state !== 'applying') { cards = cards.filter(c => c !== card); billsDirty = true; renderBills(); }
+    else if (act === 'back') askUndoBill(b);
+  });
+  const drop = $('bill-drop');
+  ['dragenter', 'dragover'].forEach(n => addEventListener(n, e => { if (e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); drop.classList.add('over'); } }));
+  ['dragleave', 'drop'].forEach(n => addEventListener(n, e => { if (n === 'dragleave' && e.relatedTarget) return; drop.classList.remove('over'); }));
+  addEventListener('drop', e => { if (e.dataTransfer?.files?.length) { e.preventDefault(); switchTab('bills'); pickBillFiles(e.dataTransfer.files); } });
+  $('bill-file').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; pickBillFiles(files); });
+}
+
+// One database call for the whole bill. Without Supabase (this device only) the same rules run here.
+async function applyBill(p) {
+  if (sb) {
+    const { data, error } = await sb.rpc('ff_apply_bill', { p_bill: p });
+    if (error) throw error;
+    return data;
+  }
+  return applyBillLocal(p);
+}
+const codeError = (code, msg) => Object.assign(new Error(msg), { code });
+function applyBillLocal(p) {
+  if (bills.some(b => b.key === p.bill_key && !b.undoneAt)) throw codeError('23505', 'Bill exists');
+  const sale = p.direction === 'sale', sign = sale ? -1 : 1;
+  const run = new Map(sizes.map(s => [s.id, s.stockBoxes]));
+  for (const l of p.lines) {
+    if (!run.has(l.size_id)) throw codeError('P0002', 'Size not found');
+    const n = run.get(l.size_id) + sign * l.boxes;
+    if (n < 0) throw codeError('23514', 'Not enough stock');
+    run.set(l.size_id, n);
+  }
+  let vendor = null;
+  if (sale) {
+    vendor = vendors.find(v => sameId(v.id, p.vendor_id)) ?? null;
+    if (!vendor && p.new_vendor_name) {
+      vendor = vendors.find(v => v.name.trim().toLowerCase() === p.new_vendor_name.trim().toLowerCase()) ?? null;
+      if (!vendor) { vendor = { id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: p.new_vendor_name.trim(), phone: '', city: (p.new_vendor_city ?? '').trim() }; vendors = [...vendors, vendor].sort(byName); }
+    }
+  }
+  const id = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ts = Date.now();
+  const after = new Map(sizes.map(s => [s.id, s.stockBoxes])), entries = [];
+  for (const l of p.lines) {
+    const s = sizes.find(x => x.id === l.size_id), left = after.get(s.id) + sign * l.boxes;
+    after.set(s.id, left);
+    entries.push({ id: `h${ts}_${entries.length}`, type: sale ? 'deduct' : 'add', undo: false, sizeId: s.id, name: s.name, category: s.category, finish: s.finish ?? '', boxes: l.boxes, weightKg: Math.round(l.boxes * s.boxWeightKg * 1000) / 1000, remaining: left, remainingCartons: Math.floor(left / s.boxesPerCartoon), timestamp: ts, vendorId: vendor?.id ?? null, vendorName: vendor?.name ?? '', billId: id });
+  }
+  sizes = sizes.map(s => ({ ...s, stockBoxes: after.get(s.id) }));
+  historyLog = [...entries.reverse(), ...historyLog].slice(0, 1000);
+  bills = [{ id, key: p.bill_key, direction: p.direction, invoiceNo: p.invoice_no, date: p.bill_date, party: p.party_name, issuer: p.issuer_name, vendorId: vendor?.id ?? null, file: p.file_name, lines: p.lines, boxes: p.lines.reduce((n, l) => n + l.boxes, 0), at: ts, undoneAt: null }, ...bills];
+  saveLocal(); renderAll();
+  return { bill_id: id };
+}
+async function undoBill(id) {
+  if (sb) {
+    const { error } = await sb.rpc('ff_undo_bill', { p_bill_id: Number(id) }); // the id comes back from a data attribute as text
+    if (error) throw error;
+    return;
+  }
+  const b = billOf(id);
+  if (!b) throw codeError('P0002', 'Bill not found');
+  if (b.undoneAt) throw codeError('55000', 'Already taken back');
+  const rows = historyLog.filter(h => sameId(h.billId, id) && !h.undo).sort((x, y) => String(x.id).localeCompare(String(y.id)));
+  const after = new Map(sizes.map(s => [s.id, s.stockBoxes])), ts = Date.now(), entries = [];
+  for (const h of rows) {
+    if (!after.has(h.sizeId)) continue;
+    const s = sizes.find(x => x.id === h.sizeId), left = after.get(s.id) + (h.type === 'deduct' ? h.boxes : -h.boxes);
+    if (left < 0) throw codeError('23514', 'Not enough stock');
+    after.set(s.id, left);
+    entries.push({ id: `h${ts}_${entries.length}`, type: h.type === 'deduct' ? 'add' : 'deduct', undo: true, sizeId: s.id, name: s.name, category: s.category, finish: s.finish ?? '', boxes: h.boxes, weightKg: h.weightKg, remaining: left, remainingCartons: Math.floor(left / s.boxesPerCartoon), timestamp: ts, vendorId: h.vendorId, vendorName: h.vendorName, billId: id });
+  }
+  sizes = sizes.map(s => ({ ...s, stockBoxes: after.get(s.id) }));
+  historyLog = [...entries.reverse(), ...historyLog].slice(0, 1000);
+  bills = bills.map(x => sameId(x.id, id) ? { ...x, undoneAt: ts, key: `${x.key}#undone#${id}` } : x);
+  saveLocal(); renderAll();
+}
+
+async function applyCard(card) {
+  const v = cardView(card);
+  if (!v.ready || card.state !== 'review') return;
+  if (sbConfig && !sb && syncStatus === 'connecting') return showToast(t('toastNotConnected'), true);
+  card.state = 'applying'; card.error = '';
+  patchCard(card);
+  const sale = card.direction === 'sale', vendor = sale ? vendors.find(x => sameId(x.id, card.vendorChoice)) : null;
+  const payload = {
+    direction: card.direction, bill_key: cardKey(card), invoice_no: card.invoiceNo.trim(), bill_date: card.date || null, issuer_name: card.issuer, party_name: card.party, party_gstin: card.partyGstin, file_name: card.file,
+    ...(vendor ? { vendor_id: vendor.id } : sale && card.vendorChoice === '__new' ? { new_vendor_name: card.partyName.trim(), new_vendor_city: card.partyCity.trim() } : {}),
+    lines: card.lines.flatMap((l, i) => v.views[i].on ? [{ size_id: l.pickId, boxes: l.boxes, desc: l.desc, qty: l.qty, unit: l.unit }] : [])
+  };
+  try {
+    const res = await applyBill(payload);
+    card.state = 'done'; card.result = { billId: res.bill_id, boxes: v.boxesTotal, sizes: v.sizeCount, undone: false };
+    billsDirty = true;
+    showToast(tf('toastBillDone', { no: card.invoiceNo }));
+    if (sb) await afterWrite(); else renderBills();
+  } catch (err) {
+    console.error(err);
+    card.state = 'review';
+    const code = err?.code;
+    card.error = t(code === '23514' ? 'toastBillShort' : code === '23505' ? 'toastBillExists' : 'toastError');
+    showToast(card.error, true);
+    if (sb) afterWrite();
+    renderBills();
+  }
+}
+
+// Two taps to take a whole bill back: the first arms the button
+window.askUndoBill = async function (btn) {
+  if (!btn.classList.contains('solid')) {
+    const label = btn.querySelector('span') ?? btn, old = label.textContent;
+    btn.classList.add('solid'); label.textContent = t('billUndoSure');
+    setTimeout(() => { btn.classList.remove('solid'); label.textContent = old; }, 3000);
+    return;
+  }
+  const id = btn.dataset.bid, b = billOf(id);
+  btn.disabled = true;
+  try {
+    await undoBill(id);
+    const c = cards.find(x => x.result && sameId(x.result.billId, id));
+    if (c) { c.result.undone = true; billsDirty = true; }
+    showToast(tf('toastBillBack', { no: b?.invoiceNo ?? '' }));
+    if (sb) await afterWrite();
+    renderBills();
+  } catch (err) {
+    console.error(err);
+    btn.disabled = false; btn.classList.remove('solid');
+    showToast(t(err?.code === '23514' ? 'toastBillBackShort' : err?.code === '55000' ? 'toastBillGone' : 'toastError'), true);
+    if (sb) afterWrite();
+  }
 };
 
 // ---------- Start ----------
@@ -2643,6 +3328,8 @@ function start(saved) {
   $('hist-q').addEventListener('input', renderHistoryDesk);
   ['hist-from', 'hist-to', 'hist-type', 'hist-vendor'].forEach(id => $(id).addEventListener('change', loadHistoryDesk));
   $('calc-weight-input').addEventListener('input', updateCalculator);
+  wireBills();
+  loadReader().then(renderBills).catch(err => console.warn('Bill reader not available:', err)); // small file, the PDF library itself loads only when a bill is opened
   applyLanguage();
   if (saved.tab) switchTab(saved.tab);
   connect(saved.local).then(() => {

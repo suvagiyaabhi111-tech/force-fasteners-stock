@@ -31,6 +31,28 @@ Vendors, Weight chart and History.
 To switch version, use the button at the bottom of the page ("Open the laptop version" or "Open the
 phone version"). Adding `?v=basic` or `?v=full` to the address does the same, and the device remembers the choice.
 
+## Bills: upload a PDF to update the stock
+
+The Bills tab reads a bill and changes the stock for you. The app only reads bills, it does not make them. Make the bill in your billing software, save the PDF, and upload it here.
+
+1. Open Bills and press Upload bill (PDF), or drop the PDF anywhere on the page. You can pick several files at once.
+2. The app reads the bill in your browser. It decides whether it is a sale or a purchase: a bill issued by Force Fasteners (or Force Estimate) is a sale and takes stock out, a bill made out to Force Fasteners is a purchase and puts stock in. You can switch it with the Sale and Purchase buttons.
+3. Each bill line is matched to a stock size from its text, for example `6X19 CSK PHILIPS DRYWALL NICKLE (1000)` is the 6*19 Nickel dry wall size, and `5 X 75 CHIPBOARD` is the 5*75 chip board size. Sure matches are ticked. A line that is not in the stock list (for example carriage bolts), or that fits several sizes (dry wall marked RAW with no finish), is left unticked, and you pick a size or skip it.
+4. Quantities become boxes. BOX counts as it is, CARTON uses the boxes per carton, KG uses the box weight in the Weight chart and keeps only whole boxes (the same rule as the Calculator), and PCS uses pieces per box. A bill with no unit is counted as boxes. You can change the quantity, the unit or the boxes on any line.
+5. Check the summary, then press Update stock. One database call applies the whole bill or nothing. A sale is refused if any size would go below 0, and the card shows which line is short.
+6. A sale is saved with its party (vendor), so it shows in the vendor sales report. If the party is not in the Vendors list, the app offers to add it (name and city from the bill). A purchase carries no vendor.
+
+Safety:
+
+- The same bill cannot be added twice. The key is the issuer, the bill number and the date, and the database enforces it, even from two phones at once.
+- A bill with another number but the same party, date and boxes (for example an estimate and its tax invoice) is flagged as probably the same sale. You must agree before it is counted.
+- Take this bill back (two taps) reverses every line against the stock as it is now and keeps the party on the reversed sale, so the report takes it off. It is refused if a purchase's boxes were already sold. After a bill is taken back, the same bill number can be added again.
+- The stock changes at the time you press Update stock, not at the bill date. Reports use that time.
+- Not read yet: photos and scanned bills (they have no text). Enter those in the Calculator.
+- History shows a Bill tag on every change that came from a bill, and its search finds a bill number.
+
+The PDF reader is pdf.js (Apache 2.0, in `vendor/pdfjs/`, loaded only when a bill is opened). The bill rules are in `bill-reader.js`. Both are plain files, no build step.
+
 ## 1. Put the files on the web (GitHub Pages)
 
 A phone needs an https address before it can install the app. GitHub Pages gives one for free and
@@ -67,7 +89,7 @@ user, `factory@forcefasteners.app`, and only that user can read or change the st
 To set up a new project, for example if the first one is ever deleted:
 
 1. Create a project at [supabase.com/dashboard](https://supabase.com/dashboard). Pick a region near Rajkot (Mumbai).
-2. SQL Editor > New query. Paste all of `supabase/setup.sql` and run it. This creates the three tables (sizes, history, vendors), the safe add and deduct function, the access rules, live updates, and all 120 sizes at 0 stock. It is safe to run again on an existing project: it adds the vendor tables and leaves your stock alone.
+2. SQL Editor > New query. Paste all of `supabase/setup.sql` and run it. This creates the four tables (sizes, history, vendors, bills), the safe add and deduct function, the apply and take-back functions for bills, the access rules, live updates, and all 120 sizes at 0 stock. It is safe to run again on an existing project: it adds any missing tables (vendors, bills) and leaves your stock alone.
 3. Authentication > Users > Add user > Create new user. Use the email `factory@forcefasteners.app`, choose a code as the password, and tick Auto Confirm User.
 4. Authentication > Sign In / Providers: turn off "Allow new users to sign up", so nobody can add other users.
 5. Project Settings > API Keys: copy the Project URL and the publishable key into `config.js`, then publish the change.
@@ -117,6 +139,7 @@ flagged, so the screen stays calm until you enter the first stock.
 ## Files
 
 - `index.html` is the whole app, one file with no build step.
+- `bill-reader.js` reads a bill PDF and matches its lines to sizes. `vendor/pdfjs/` is the PDF library (pdf.js 6.5.438, Apache 2.0, legacy build).
 - `config.js` holds the Supabase address and publishable key.
 - `supabase/setup.sql` creates the tables, rules and sizes in a new Supabase project, and adds the vendor tables to an older one.
 - `manifest.webmanifest`, `sw.js` and `icons/` make it installable and let it open without a signal.
