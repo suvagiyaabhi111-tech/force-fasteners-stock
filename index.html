@@ -303,7 +303,10 @@ html[data-view="basic"] .full-only, html[data-view="full"] .basic-only { display
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 12px 0 24px; font-size: 12px; color: var(--text-3); }
 .link-btn { min-height: 36px; padding: 0 8px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--gold-text); transition: background-color .15s var(--ease); }
 .link-btn:hover { background: var(--surface-2); }
-.link-btn[hidden] { display: none; }
+.link-btn[hidden], dialog form[hidden] { display: none; }
+.foot-actions { display: flex; align-items: center; gap: 4px; }
+/* Owner screens and buttons (rates, customers) carry .owner-only; the database enforces the same rule. */
+html:not([data-role="owner"]) .owner-only { display: none !important; }
 
 /* Stock tab: summary, category cards, low list, recent changes */
 .dash-top { display: grid; gap: 12px; grid-template-areas: "hero" "cards" "low" "recent"; }
@@ -888,8 +891,11 @@ input[type="checkbox"] { width: 22px; height: 22px; padding: 0; border-radius: 4
   </section>
 
   <div class="foot">
-    <span>Force Fasteners</span>
-    <button type="button" id="view-switch" class="link-btn" onclick="setView()"></button>
+    <span>Force Fasteners<span class="owner-only"> · <span data-i18n="roleOwner"></span></span></span>
+    <span class="foot-actions">
+      <button type="button" id="sign-out" class="link-btn owner-only" onclick="signOut()" data-i18n="signOut"></button>
+      <button type="button" id="view-switch" class="link-btn" onclick="setView()"></button>
+    </span>
   </div>
 </main>
 
@@ -1031,6 +1037,23 @@ input[type="checkbox"] { width: 22px; height: 22px; padding: 0; border-radius: 4
       <p id="code-error" class="form-error" role="alert" hidden></p>
     </div>
     <button type="submit" id="code-btn" class="btn btn-primary" data-i18n="codeBtn"></button>
+    <button type="button" id="to-owner" class="link-btn" style="justify-self:start" data-i18n="ownerLink"></button>
+  </form>
+  <form id="owner-form" hidden>
+    <div class="dlg-head">
+      <h3 id="owner-title" class="iconic"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span data-i18n="ownerTitle"></span></h3>
+    </div>
+    <div class="field">
+      <label for="owner-email" data-i18n="emailLabel"></label>
+      <input type="email" id="owner-email" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="field">
+      <label for="owner-pass" data-i18n="passLabel"></label>
+      <input type="password" id="owner-pass" required autocomplete="current-password">
+      <p id="owner-error" class="form-error" role="alert" hidden></p>
+    </div>
+    <button type="submit" class="btn btn-primary" data-i18n="codeBtn"></button>
+    <button type="button" id="to-factory" class="link-btn" style="justify-self:start" data-i18n="factoryLink"></button>
   </form>
 </dialog>
 
@@ -1165,6 +1188,14 @@ const I18N = {
         codeLabel: "કોડ",
         codeBtn: "ખોલો",
         wrongCode: "કોડ ખોટો છે. ફરી નાખો.",
+        ownerLink: "માલિક લૉગિન",
+        ownerTitle: "માલિક લૉગિન",
+        emailLabel: "ઇમેઇલ",
+        passLabel: "પાસવર્ડ",
+        wrongLogin: "ઇમેઇલ કે પાસવર્ડ ખોટો છે. ફરી નાખો.",
+        factoryLink: "ફેક્ટરી કોડથી ખોલો",
+        signOut: "લૉગઆઉટ",
+        roleOwner: "માલિક",
         toastTakenElsewhere: "બીજા ફોનથી આ સ્ટોક બદલાયો. નવો આંકડો જોઈને ફરી કરો.",
         tabVendors: "પાર્ટી",
         openFull: "લેપટોપ વર્ઝન ખોલો",
@@ -1449,6 +1480,14 @@ const I18N = {
         codeLabel: "Code",
         codeBtn: "Open",
         wrongCode: "Wrong code. Try again.",
+        ownerLink: "Owner sign-in",
+        ownerTitle: "Owner sign-in",
+        emailLabel: "Email",
+        passLabel: "Password",
+        wrongLogin: "Wrong email or password. Try again.",
+        factoryLink: "Use the factory code",
+        signOut: "Sign out",
+        roleOwner: "Owner",
         toastTakenElsewhere: "Another phone just changed this stock. Check the new number and try again.",
         tabVendors: "Vendors",
         openFull: "Open the laptop version",
@@ -2077,30 +2116,50 @@ function startLocal(status, saved) {
 }
 
 // Asks for the factory code until it is right. Each phone does this once, then Supabase remembers the sign-in.
+// The owner uses the second form in the same dialog (own email and password).
 function askCode(client) {
-  const dlg = $('code-modal'), input = $('code-input'), err = $('code-error'), btn = $('code-btn');
-  dlg.addEventListener('cancel', e => e.preventDefault()); // Esc does not skip the code
+  const dlg = $('code-modal');
+  dlg.addEventListener('cancel', e => e.preventDefault()); // Esc does not skip the sign-in
   dlg.showModal();
+  const show = owner => {
+    $('code-form').hidden = owner; $('owner-form').hidden = !owner;
+    dlg.setAttribute('aria-labelledby', owner ? 'owner-title' : 'code-title');
+    $(owner ? 'owner-email' : 'code-input').focus();
+  };
+  $('to-owner').onclick = () => show(true);
+  $('to-factory').onclick = () => show(false);
   return new Promise(done => {
-    $('code-form').onsubmit = async e => {
-      e.preventDefault();
-      btn.disabled = true; err.hidden = true;
-      let error = null;
-      try { ({ error } = await client.auth.signInWithPassword({ email: FACTORY_EMAIL, password: input.value.trim() })); }
-      catch (caught) { error = caught; }
-      btn.disabled = false;
-      if (error) {
-        const wrong = error.code === 'invalid_credentials' || error.status === 400;
-        err.textContent = t(wrong ? 'wrongCode' : error.name === 'AuthRetryableFetchError' ? 'errorNote' : 'toastError');
-        err.hidden = false; input.select();
-        return;
-      }
-      input.value = '';
-      dlg.close();
-      done();
-    };
+    for (const [id, credentials, wrongKey] of [
+      ['code-form', () => ({ email: FACTORY_EMAIL, password: $('code-input').value.trim() }), 'wrongCode'],
+      ['owner-form', () => ({ email: $('owner-email').value.trim(), password: $('owner-pass').value }), 'wrongLogin'],
+    ]) {
+      const form = $(id), err = form.querySelector('.form-error'), btn = form.querySelector('[type=submit]');
+      form.onsubmit = async e => {
+        e.preventDefault();
+        btn.disabled = true; err.hidden = true;
+        let error = null;
+        try { ({ error } = await client.auth.signInWithPassword(credentials())); }
+        catch (caught) { error = caught; }
+        btn.disabled = false;
+        if (error) {
+          const wrong = error.code === 'invalid_credentials' || error.status === 400;
+          err.textContent = t(wrong ? wrongKey : error.name === 'AuthRetryableFetchError' ? 'errorNote' : 'toastError');
+          err.hidden = false;
+          form.querySelector('input[type=password]').select();
+          return;
+        }
+        form.reset();
+        dlg.close();
+        done();
+      };
+    }
   });
 }
+
+// The role comes from the signed-in user. Only the database can set 'owner' (app_metadata), so the page just follows it.
+// The database applies the same rule to every table, so hiding things here is for looks, not for safety.
+const roleOf = session => session?.user.app_metadata?.ff_role === 'owner' ? 'owner' : 'factory';
+window.signOut = () => sb?.auth.signOut(); // the SIGNED_OUT handler in connect() reloads the page
 
 // Other phones' changes arrive live. The timer and the wake-up check cover a phone that slept or lost its connection.
 function watch() {
@@ -2123,14 +2182,15 @@ async function connect(saved) {
   try {
     const { createClient } = await import(SUPABASE_JS);
     client = createClient(sbConfig.url, sbConfig.key);
-    const { data } = await client.auth.getSession();
-    if (!data.session) await askCode(client);
+    let { data } = await client.auth.getSession();
+    if (!data.session) { await askCode(client); ({ data } = await client.auth.getSession()); }
+    root.dataset.role = roleOf(data.session);
   } catch (err) {
     console.error('Supabase init error:', err);
     return startLocal('error', saved);
   }
   sb = client;
-  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') location.reload(); }); // sign-in no longer valid: ask for the code again
+  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') location.reload(); }); // signed out or sign-in no longer valid: ask again
   watch();
   await refresh().catch(err => { failed(err); sizes = []; loaded = true; renderAll(); });
 }

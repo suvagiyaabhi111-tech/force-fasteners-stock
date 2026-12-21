@@ -214,40 +214,60 @@ revoke execute on function public.ff_undo_bill(bigint) from public, anon;
 grant execute on function public.ff_apply_bill(jsonb) to authenticated;
 grant execute on function public.ff_undo_bill(bigint) to authenticated;
 
--- Signed-in users may use the tables; the policies below then limit this to the shared factory login.
+-- Signed-in users may use the tables; the policies below then limit this to the factory login and the owners.
 grant select, insert, update, delete on public.ff_sizes to authenticated;
 grant select, insert on public.ff_history to authenticated;
 grant select, insert, update, delete on public.ff_vendors to authenticated;
 grant select, insert, update on public.ff_bills to authenticated;
 
--- Only the shared factory login can read or change anything.
+-- Who is signed in. factory = the shared login (its email). owner = an account that an admin marked with
+-- app_metadata {"ff_role": "owner"}; a signed-in user cannot edit app_metadata. Anyone else gets null and nothing.
+-- Owner-only tables (rates, customers) use (select public.ff_role()) = 'owner' in their policy.
+create or replace function public.ff_role()
+returns text
+language sql
+stable
+set search_path = ''
+as $$
+  select case
+    when (select auth.jwt()) -> 'app_metadata' ->> 'ff_role' = 'owner' then 'owner'
+    when (select auth.jwt()) ->> 'email' = 'factory@forcefasteners.app' then 'factory'
+  end;
+$$;
+
+revoke execute on function public.ff_role() from public, anon;
+grant execute on function public.ff_role() to authenticated;
+
 alter table public.ff_sizes enable row level security;
 alter table public.ff_history enable row level security;
 alter table public.ff_vendors enable row level security;
 alter table public.ff_bills enable row level security;
 
 drop policy if exists ff_sizes_factory on public.ff_sizes;
-create policy ff_sizes_factory on public.ff_sizes for all to authenticated
-  using (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app')
-  with check (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app');
+drop policy if exists ff_sizes_staff on public.ff_sizes;
+create policy ff_sizes_staff on public.ff_sizes for all to authenticated
+  using ((select public.ff_role()) in ('factory', 'owner'))
+  with check ((select public.ff_role()) in ('factory', 'owner'));
 
 drop policy if exists ff_vendors_factory on public.ff_vendors;
-create policy ff_vendors_factory on public.ff_vendors for all to authenticated
-  using (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app')
-  with check (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app');
+drop policy if exists ff_vendors_staff on public.ff_vendors;
+create policy ff_vendors_staff on public.ff_vendors for all to authenticated
+  using ((select public.ff_role()) in ('factory', 'owner'))
+  with check ((select public.ff_role()) in ('factory', 'owner'));
 
 drop policy if exists ff_bills_factory on public.ff_bills;
-create policy ff_bills_factory on public.ff_bills for all to authenticated
-  using (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app')
-  with check (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app');
+drop policy if exists ff_bills_staff on public.ff_bills;
+create policy ff_bills_staff on public.ff_bills for all to authenticated
+  using ((select public.ff_role()) in ('factory', 'owner'))
+  with check ((select public.ff_role()) in ('factory', 'owner'));
 
 drop policy if exists ff_history_read on public.ff_history;
 create policy ff_history_read on public.ff_history for select to authenticated
-  using (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app');
+  using ((select public.ff_role()) in ('factory', 'owner'));
 
 drop policy if exists ff_history_add on public.ff_history;
 create policy ff_history_add on public.ff_history for insert to authenticated
-  with check (((select auth.jwt()) ->> 'email') = 'factory@forcefasteners.app');
+  with check ((select public.ff_role()) in ('factory', 'owner'));
 
 -- Live updates to every phone
 do $$

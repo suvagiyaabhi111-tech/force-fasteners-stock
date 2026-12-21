@@ -107,6 +107,32 @@ Devices that are already signed in stay signed in. To sign every device out as w
 
 If `config.js` has no url and key, the app keeps its stock on that one device and does not share it.
 
+### Owner logins
+
+Two kinds of login exist. The factory login (the shared code above) works the stock. An owner login is a
+personal email and password, for the screens that only the owner may see (rates and customers, coming
+later). Owners see and do everything the factory does, plus a small "Owner" mark and a Sign out button at
+the bottom of the page. On the sign-in screen the owner taps "Owner sign-in".
+
+The role is kept where a user cannot change it. To add an owner:
+
+1. Authentication > Users > Add user > Create new user. Type the email, choose a password yourself, and tick Auto Confirm User. Never send the password to anyone.
+2. Give that user the owner role in the SQL Editor, with the owner's email in place of `OWNER EMAIL`:
+
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"ff_role": "owner"}'
+where email = 'OWNER EMAIL';
+```
+
+3. The owner signs in once on each device. If the owner was already signed in, sign out and in again.
+
+To take the role away, set `"ff_role"` to `"none"` the same way, or delete the user. "Allow new users to sign
+up" must stay off (step 4 above), otherwise a stranger could add an account of their own.
+
+`supabase/roles-check.sql` checks the rules. Paste it in the SQL Editor after `setup.sql`: it changes
+nothing (everything is rolled back) and an error message means a rule is broken.
+
 ## Sizes
 
 Every size on the price list is in the app: 84 sizes with the same pieces per box as the list. Dry wall
@@ -142,5 +168,6 @@ flagged, so the screen stays calm until you enter the first stock.
 - `bill-reader.js` reads a bill PDF and matches its lines to sizes. `vendor/pdfjs/` is the PDF library (pdf.js 6.5.438, Apache 2.0, legacy build).
 - `config.js` holds the Supabase address and publishable key.
 - `supabase/setup.sql` creates the tables, rules and sizes in a new Supabase project, and adds the vendor tables to an older one.
+- `supabase/roles-check.sql` tests the factory, owner and stranger rules. It changes nothing.
 - `manifest.webmanifest`, `sw.js` and `icons/` make it installable and let it open without a signal.
 - `.github/workflows/pages.yml` is an optional GitHub Pages publish, for when Source is set to GitHub Actions. The branch method above needs no workflow.
