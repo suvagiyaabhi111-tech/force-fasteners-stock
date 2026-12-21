@@ -126,7 +126,15 @@ set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"ff_role":
 where email = 'OWNER EMAIL';
 ```
 
-3. The owner signs in once on each device. If the owner was already signed in, sign out and in again.
+3. The owner signs in once on each device: open the app address with `?owner` at the end (for example `https://suvagiyaabhi111-tech.github.io/force-fasteners-stock/?owner`). That link shows the owner form even on a browser that already holds the factory code, and signs out that browser only. If the owner was already signed in, sign out and in again.
+
+To change an owner's password, the owner runs this in the SQL Editor with the new password in place of `NEW PASSWORD`, and then deletes the query from the editor:
+
+```sql
+update auth.users
+set encrypted_password = extensions.crypt('NEW PASSWORD', extensions.gen_salt('bf'))
+where email = 'OWNER EMAIL';
+```
 
 To take the role away, set `"ff_role"` to `"none"` the same way, or delete the user. "Allow new users to sign
 up" must stay off (step 4 above), otherwise a stranger could add an account of their own.
