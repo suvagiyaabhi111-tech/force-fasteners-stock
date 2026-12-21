@@ -7,7 +7,8 @@ self.addEventListener('install', e => {
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  // Only this app's own old copies. Other apps on the same address (suvagiyaabhi111-tech.github.io) keep their caches.
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('ff-stock-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 // Network first, so a new version or a new config.js shows up on the next open. If the network is down or slow (4 s), use the saved copy.
