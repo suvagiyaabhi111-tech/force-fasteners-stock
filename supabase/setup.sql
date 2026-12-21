@@ -269,6 +269,57 @@ drop policy if exists ff_history_add on public.ff_history;
 create policy ff_history_add on public.ff_history for insert to authenticated
   with check ((select public.ff_role()) in ('factory', 'owner'));
 
+-- Rates and customers: owner only (the factory login sees none of this).
+-- A customer is a vendor (ff_vendors) with a price list and a discount or margin in ff_customers.
+-- Items are the Rate Book's product and finish, with the same keys, like dw-6x13|nickel.
+create table if not exists public.ff_rate_lists (
+  id text primary key,
+  name text not null check (length(trim(name)) > 0),
+  gst numeric(5, 2) not null default 0 check (gst >= 0),
+  price_date date,
+  sort integer not null default 0
+);
+create table if not exists public.ff_rate_items (
+  id text primary key,
+  cat text not null,
+  variant text not null default '',
+  size text not null,
+  pieces integer,
+  box_weight_kg numeric(8, 3),
+  sort integer not null default 0
+);
+create table if not exists public.ff_rate_prices (
+  item_id text not null references public.ff_rate_items (id) on delete cascade,
+  list_id text not null references public.ff_rate_lists (id) on delete cascade,
+  price numeric(10, 2) not null check (price >= 0),
+  primary key (item_id, list_id)
+);
+create table if not exists public.ff_customers (
+  vendor_id bigint primary key references public.ff_vendors (id) on delete cascade,
+  list_id text references public.ff_rate_lists (id) on delete set null,
+  disc_type text not null default 'pct' check (disc_type in ('pct', 'amt')),
+  disc_value text not null default '',
+  disc_up boolean not null default false
+);
+create table if not exists public.ff_special_rates (
+  vendor_id bigint not null references public.ff_vendors (id) on delete cascade,
+  list_id text not null references public.ff_rate_lists (id) on delete cascade,
+  item_id text not null references public.ff_rate_items (id) on delete cascade,
+  price numeric(10, 2) not null check (price >= 0),
+  primary key (vendor_id, list_id, item_id)
+);
+
+do $$
+declare t text;
+begin
+  foreach t in array array['ff_rate_lists', 'ff_rate_items', 'ff_rate_prices', 'ff_customers', 'ff_special_rates'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('grant select, insert, update, delete on public.%I to authenticated', t);
+    execute format('drop policy if exists %I on public.%I', t || '_owner', t);
+    execute format('create policy %I on public.%I for all to authenticated using ((select public.ff_role()) = ''owner'') with check ((select public.ff_role()) = ''owner'')', t || '_owner', t);
+  end loop;
+end $$;
+
 -- Live updates to every phone
 do $$
 begin

@@ -111,8 +111,7 @@ If `config.js` has no url and key, the app keeps its stock on that one device an
 ### Owner logins
 
 Two kinds of login exist. The factory login (the shared code above) works the stock. An owner login is a
-personal email and password, for the screens that only the owner may see (rates and customers, coming
-later). Owners see and do everything the factory does, plus a small "Owner" mark and a Sign out button at
+personal email and password, for the screens that only the owner may see (Rates and Customers, below). Owners see and do everything the factory does, plus a small "Owner" mark and a Sign out button at
 the bottom of the page. On the sign-in screen the owner taps "Owner sign-in".
 
 The role is kept where a user cannot change it. To add an owner:
@@ -141,6 +140,22 @@ up" must stay off (step 4 above), otherwise a stranger could add an account of t
 
 `supabase/roles-check.sql` checks the rules. Paste it in the SQL Editor after `setup.sql`: it changes
 nothing (everything is rolled back) and an error message means a rule is broken.
+
+## Rates and customers (owner only)
+
+Two more tabs, Rates and Customers, show only after an owner signs in. The factory login does not see them, and
+the database does not give factory logins a single row of these tables, so a hidden tab is not the only lock.
+
+- Rates: pick a customer and a list (Regular or Bill) and search by size. Each size shows the rate for that customer: the list price, then their discount (like 5 or 5+2, or rupees per box) or their margin, and their special rate where they have one. The rate is rounded to the whole rupee. Tap a size to see the working, change the list prices, or set a special rate for that customer.
+- Customers: every vendor is a customer. Add or edit one with the same dialog as in Vendors, with the owner's fields (price list, discount or margin) at the bottom. "See their rates" opens the Rates tab for them.
+- Import: Customers > Import from the Rate Book app takes the backup file from the Rate Book app (Settings > Save backup). It adds the customers, their discounts and their special rates. It never changes a list price: if the file has a different price from this app, it only says how many differ.
+
+To set this up on an existing project, run `supabase/setup.sql` again (safe to repeat), then load the prices once
+with `rates-seed.sql` (231 sizes and 296 prices from the Rate Book app; it skips anything already there), then check
+with `supabase/roles-check.sql`. The price file is not in this repository, because the repository is public: keep it
+in a private place and paste it straight into the SQL Editor. To make it again,
+`python3 supabase/make-rates-seed.py <prices.json>` rebuilds `supabase/rates-seed.sql` from the Rate Book app's
+`tool/seed/prices.json`; `.gitignore` keeps that file from being committed.
 
 ## Sizes
 
@@ -174,9 +189,11 @@ flagged, so the screen stays calm until you enter the first stock.
 ## Files
 
 - `index.html` is the whole app, one file with no build step.
+- `rate-logic.js` holds the rate rules (list price, discount or margin, special rate, rounding) and the backup reader; `rate-logic.test.mjs` checks them (`node rate-logic.test.mjs`).
 - `bill-reader.js` reads a bill PDF and matches its lines to sizes. `vendor/pdfjs/` is the PDF library (pdf.js 6.5.438, Apache 2.0, legacy build).
 - `config.js` holds the Supabase address and publishable key.
 - `supabase/setup.sql` creates the tables, rules and sizes in a new Supabase project, and adds the vendor tables to an older one.
+- `supabase/make-rates-seed.py` builds `rates-seed.sql` (the price lists) from the Rate Book app's price file. That output is never committed.
 - `supabase/roles-check.sql` tests the factory, owner and stranger rules. It changes nothing.
 - `manifest.webmanifest`, `sw.js` and `icons/` make it installable and let it open without a signal.
 - `.github/workflows/pages.yml` is an optional GitHub Pages publish, for when Source is set to GitHub Actions. The branch method above needs no workflow.

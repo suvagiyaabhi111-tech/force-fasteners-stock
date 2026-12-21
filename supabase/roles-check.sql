@@ -75,4 +75,78 @@ begin
 end $$;
 reset role;
 
+-- Rates and customers: only the owner. The test rows are made here, as the database owner, and rolled back with everything else.
+insert into public.ff_rate_lists (id, name) values ('chk', 'Check list');
+insert into public.ff_rate_items (id, cat, size) values ('chk|x', 'Check', '1x1');
+insert into public.ff_rate_prices (item_id, list_id, price) values ('chk|x', 'chk', 10);
+insert into public.ff_vendors (name) values ('Check customer');
+insert into public.ff_customers (vendor_id, list_id, disc_value) select id, 'chk', '5+2' from public.ff_vendors where name = 'Check customer';
+insert into public.ff_special_rates (vendor_id, list_id, item_id, price) select id, 'chk', 'chk|x', 5 from public.ff_vendors where name = 'Check customer';
+
+do $$
+declare t text; n bigint; v bigint;
+begin
+  perform set_config('request.jwt.claims', '{"email":"factory@forcefasteners.app"}', true);
+  set local role authenticated;
+  foreach t in array array['ff_rate_lists', 'ff_rate_items', 'ff_rate_prices', 'ff_customers', 'ff_special_rates'] loop
+    execute format('select count(*) from public.%I', t) into n;
+    assert n = 0, 'factory: sees no ' || t;
+  end loop;
+  select id into v from public.ff_vendors where name = 'Check customer';
+  begin
+    insert into public.ff_special_rates (vendor_id, list_id, item_id, price) values (v, 'chk', 'chk|x', 6);
+    raise exception 'factory: special rate insert should have been refused';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.ff_customers set disc_value = '90';
+    get diagnostics n = row_count;
+    assert n = 0, 'factory: cannot change a customer';
+  end;
+  begin
+    update public.ff_rate_prices set price = 1;
+    get diagnostics n = row_count;
+    assert n = 0, 'factory: cannot change a price';
+  end;
+end $$;
+reset role;
+
+do $$
+declare v bigint; n bigint;
+begin
+  perform set_config('request.jwt.claims', '{"email":"owner@example.com","app_metadata":{"ff_role":"owner"}}', true);
+  set local role authenticated;
+  assert (select count(*) from public.ff_rate_lists) >= 1, 'owner: reads lists';
+  assert (select count(*) from public.ff_rate_items) >= 1, 'owner: reads items';
+  assert (select count(*) from public.ff_rate_prices) >= 1, 'owner: reads prices';
+  assert (select count(*) from public.ff_customers) = 1, 'owner: reads customers';
+  assert (select count(*) from public.ff_special_rates) = 1, 'owner: reads special rates';
+  update public.ff_customers set disc_value = '10';
+  get diagnostics n = row_count;
+  assert n = 1, 'owner: changes a customer';
+  update public.ff_rate_prices set price = 11 where item_id = 'chk|x';
+  get diagnostics n = row_count;
+  assert n = 1, 'owner: changes a price';
+  begin
+    insert into public.ff_rate_prices (item_id, list_id, price) values ('chk|x', 'chk', -1);
+    raise exception 'owner: a negative price should be refused';
+  exception when check_violation or unique_violation then null;
+  end;
+  delete from public.ff_special_rates;
+  delete from public.ff_customers;
+end $$;
+reset role;
+
+do $$
+declare t text; n bigint;
+begin
+  perform set_config('request.jwt.claims', '{"email":"someone@example.com","user_metadata":{"ff_role":"owner"}}', true);
+  set local role authenticated;
+  foreach t in array array['ff_rate_lists', 'ff_rate_items', 'ff_rate_prices', 'ff_customers', 'ff_special_rates'] loop
+    execute format('select count(*) from public.%I', t) into n;
+    assert n = 0, 'stranger: sees no ' || t;
+  end loop;
+end $$;
+reset role;
+
 rollback;

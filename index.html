@@ -303,7 +303,7 @@ html[data-view="basic"] .full-only, html[data-view="full"] .basic-only { display
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 12px 0 24px; font-size: 12px; color: var(--text-3); }
 .link-btn { min-height: 36px; padding: 0 8px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--gold-text); transition: background-color .15s var(--ease); }
 .link-btn:hover { background: var(--surface-2); }
-.link-btn[hidden], dialog form[hidden] { display: none; }
+.link-btn[hidden], dialog form[hidden], .field[hidden], #vendor-rates[hidden] { display: none; }
 .foot-actions { display: flex; align-items: center; gap: 4px; }
 /* Owner screens and buttons (rates, customers) carry .owner-only; the database enforces the same rule. */
 html:not([data-role="owner"]) .owner-only { display: none !important; }
@@ -394,6 +394,18 @@ th[aria-sort="ascending"] .th-sort .i { transform: rotate(180deg); }
 .vrow-sub { font-size: 12px; line-height: 1.4; color: var(--text-3); overflow-wrap: anywhere; }
 .vrow-act { display: flex; align-items: center; gap: 4px; }
 .vrow-act .btn { min-height: 36px; padding: 4px 12px; font-size: 12px; }
+/* Rates (owner only): one quiet row per size, the rate on the right, a gold dot for a special rate */
+.rcat { padding: 12px 16px 4px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 600; color: var(--gold-text); }
+.rcat:first-child { border-top: 0; }
+.rrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; width: 100%; min-height: 56px; padding: 8px 16px; text-align: left; background: none; transition: background-color .15s var(--ease); }
+.rcat + .rrow, .rrow + .rrow { border-top: 1px solid var(--line); }
+.rrow:hover { background: var(--surface-2); }
+.rname b { font-size: 15px; font-weight: 600; color: var(--navy); }
+.rname span { margin-left: 8px; font-size: 12px; color: var(--text-3); }
+.rval { text-align: right; font-variant-numeric: tabular-nums; }
+.rval b { font-size: 16px; font-weight: 600; color: var(--navy); }
+.rval small { display: block; font-size: 11px; line-height: 1.4; color: var(--text-3); }
+.rval .dot { display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--gold); vertical-align: middle; }
 .report-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 
 /* Branded sheet: sales report and stock report, on screen and on paper */
@@ -640,7 +652,7 @@ input[type="checkbox"] { width: 22px; height: 22px; padding: 0; border-radius: 4
   <path d="M16 13H8" />
   <path d="M16 17H8" /></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
   <polyline points="17 8 12 3 7 8" />
-  <line x1="12" x2="12" y1="3" y2="15" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <line x1="12" x2="12" y1="3" y2="15" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-indian-rupee" viewBox="0 0 24 24"><path d="M6 3h12" /><path d="M6 8h12" /><path d="m6 13 8.5 8" /><path d="M6 13h3" /><path d="M9 13c6.667 0 6.667-10 0-10" /></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></symbol><symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
   <circle cx="9" cy="7" r="4" />
   <line x1="19" x2="19" y1="8" y2="14" />
   <line x1="22" x2="16" y1="11" y2="11" /></symbol></svg>
@@ -894,6 +906,35 @@ input[type="checkbox"] { width: 22px; height: 22px; padding: 0; border-radius: 4
     <p id="history-cap" class="sub" hidden></p>
   </section>
 
+  <!-- Rates (owner only) -->
+  <section id="tab-rates" class="tab owner-only">
+    <div class="head"><div><h2 data-i18n="r_tabRates"></h2><p class="sub" id="rate-sub"></p></div></div>
+    <div class="card stack">
+      <div class="field-row">
+        <div class="field"><label for="rate-cust" data-i18n="r_for"></label><select id="rate-cust"></select></div>
+        <div class="field"><label for="rate-list" data-i18n="r_list"></label><select id="rate-list"></select></div>
+      </div>
+      <div class="field"><label for="rate-q" data-i18n="r_search"></label><input type="search" id="rate-q" placeholder="6x25" autocomplete="off"></div>
+    </div>
+    <div id="rate-out" class="card panel"></div>
+    <p class="sub" id="rate-legend"></p>
+  </section>
+
+  <!-- Customers (owner only): the vendors, with their price list and discount -->
+  <section id="tab-customers" class="tab owner-only">
+    <div class="head">
+      <div><h2 data-i18n="r_tabCust"></h2><p class="sub" id="cust-sub"></p></div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openVendorModal()"><svg class="i" aria-hidden="true"><use href="#i-user-plus"/></svg><span data-i18n="r_addCust"></span></button>
+    </div>
+    <div id="customer-list" class="card panel"></div>
+    <div class="card stack">
+      <div><h3 class="h3" data-i18n="r_importTitle"></h3><p class="sub" data-i18n="r_importHelp"></p></div>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+      <button type="button" id="import-btn" class="btn btn-quiet"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg><span data-i18n="r_importBtn"></span></button>
+      <p id="import-out" class="sub" role="status"></p>
+    </div>
+  </section>
+
   <div class="foot">
     <span>Force Fasteners<span class="owner-only"> · <span data-i18n="roleOwner"></span></span></span>
     <span class="foot-actions">
@@ -922,6 +963,12 @@ input[type="checkbox"] { width: 22px; height: 22px; padding: 0; border-radius: 4
     </button>
     <button type="button" id="nav-history" class="full-only" onclick="switchTab('history')">
       <svg class="i" aria-hidden="true"><use href="#i-history"/></svg><span data-i18n="tabHistory"></span>
+    </button>
+    <button type="button" id="nav-rates" class="owner-only" onclick="switchTab('rates')">
+      <svg class="i" aria-hidden="true"><use href="#i-indian-rupee"/></svg><span data-i18n="r_tabRates"></span>
+    </button>
+    <button type="button" id="nav-customers" class="owner-only" onclick="switchTab('customers')">
+      <svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span data-i18n="r_tabCust"></span>
     </button>
   </div>
 </nav>
@@ -1059,12 +1106,44 @@ input[type="checkbox"] { width: 22px; height: 22px; padding: 0; border-radius: 4
       <div class="field"><label for="vendor-phone" data-i18n="vendorPhone"></label><input type="tel" id="vendor-phone" maxlength="30" autocomplete="off"></div>
       <div class="field"><label for="vendor-city" data-i18n="vendorCity"></label><input type="text" id="vendor-city" maxlength="60" autocomplete="off"></div>
     </div>
+    <div class="stack owner-only" id="vendor-rates" hidden>
+      <div class="field-row">
+        <div class="field"><label for="vendor-rate-list" data-i18n="r_fList"></label><select id="vendor-rate-list"></select></div>
+        <div class="field"><label for="vendor-dir" data-i18n="r_fDisc"></label><select id="vendor-dir"><option value="down" data-i18n="r_dirDown"></option><option value="up" data-i18n="r_dirUp"></option></select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="vendor-unit" data-i18n="r_fUnit"></label><select id="vendor-unit"><option value="pct">%</option><option value="amt" data-i18n="r_unitAmt"></option></select></div>
+        <div class="field"><label for="vendor-disc" data-i18n="r_fNumber"></label><input type="text" inputmode="decimal" id="vendor-disc" maxlength="20" autocomplete="off" placeholder="5+2"></div>
+      </div>
+      <p class="sub" id="vendor-disc-help"></p>
+    </div>
     <button type="button" id="delete-vendor-btn" class="btn btn-danger" hidden onclick="askDeleteVendor(this)">
       <svg class="i" aria-hidden="true"><use href="#i-trash-2"/></svg><span id="delete-vendor-label"></span>
     </button>
     <div class="dlg-actions">
       <button type="button" class="btn btn-quiet" onclick="closeVendorModal()" data-i18n="cancel"></button>
       <button type="submit" class="btn btn-primary" data-i18n="save"></button>
+    </div>
+  </form>
+</dialog>
+
+<!-- One rate: the list prices, and a special rate for the customer picked on the Rates screen (owner only) -->
+<dialog id="rate-modal" aria-labelledby="rate-title">
+  <form id="rate-form">
+    <div class="dlg-head">
+      <h3 id="rate-title"></h3>
+      <button type="button" class="icon-btn" id="rate-close" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="sub" id="rate-basis"></p>
+    <div id="rate-prices" class="stack"></div>
+    <div class="field" id="rate-sp-field" hidden>
+      <label for="rate-sp" id="rate-sp-label"></label>
+      <input type="text" inputmode="decimal" id="rate-sp" autocomplete="off" placeholder="180">
+      <p class="sub" id="rate-sp-note"></p>
+    </div>
+    <div class="dlg-actions">
+      <button type="button" class="btn btn-quiet" id="rate-cancel" data-i18n="cancel"></button>
+      <button type="submit" class="btn btn-primary" id="rate-save" data-i18n="save"></button>
     </div>
   </form>
 </dialog>
@@ -1256,6 +1335,73 @@ const I18N = {
         factoryLink: "ફેક્ટરી કોડથી ખોલો",
         signOut: "લૉગઆઉટ",
         roleOwner: "માલિક",
+        r_tabRates: "ભાવ",
+        r_tabCust: "ગ્રાહકો",
+        r_for: "ગ્રાહક",
+        r_noCust: "લિસ્ટ ભાવ બતાવો (ગ્રાહક વગર)",
+        r_list: "લિસ્ટ",
+        r_asOf: "{list} લિસ્ટના ભાવ {d} મુજબ. ભાવ બોક્સ દીઠ ₹ માં છે.",
+        r_legend: "સોનેરી ટપકું: આ ગ્રાહકનો ખાસ ભાવ.",
+        r_search: "સાઇઝથી શોધો",
+        r_noMatch: "“{q}” જેવી કોઈ સાઇઝ નથી.",
+        r_discPct: "{p}% ઓછા",
+        r_discAmt: "બોક્સ દીઠ ₹{a} ઓછા",
+        r_noDisc: "ડિસ્કાઉન્ટ નથી",
+        r_upPct: "{p}% વધારે",
+        r_upAmt: "બોક્સ દીઠ ₹{a} વધારે",
+        r_basisListNocust: "{list} લિસ્ટનો ભાવ.",
+        r_basisListNodisc: "{list} લિસ્ટનો ભાવ. આ ગ્રાહકને ડિસ્કાઉન્ટ નથી.",
+        r_basisPct: "{list} લિસ્ટ {lp} − {p}% = {raw}",
+        r_basisPctRound: "{list} લિસ્ટ {lp} − {p}% = {raw}, રાઉન્ડ કરીને {r}",
+        r_basisAmt: "{list} લિસ્ટ {lp} − {a} = {r}",
+        r_basisPctUp: "{list} લિસ્ટ {lp} + {p}% = {raw}",
+        r_basisPctUpRound: "{list} લિસ્ટ {lp} + {p}% = {raw}, રાઉન્ડ કરીને {r}",
+        r_basisAmtUp: "{list} લિસ્ટ {lp} + {a} = {r}",
+        r_fbNote: "આ આઇટમનો {list} ભાવ નથી, એટલે {base} નો ભાવ લીધો છે.",
+        r_basisSpecial: "ખાસ ભાવ. {list} લિસ્ટનો ભાવ {lp} છે.",
+        r_basisSpecialNolist: "ખાસ ભાવ.",
+        r_noPrice: "{list} લિસ્ટમાં આ આઇટમનો ભાવ હજી નક્કી નથી.",
+        r_listPriceIn: "{list} લિસ્ટમાં લિસ્ટ ભાવ (બોક્સ દીઠ ₹)",
+        r_spTitle: "{c} માટે ખાસ ભાવ",
+        r_spNoteDisc: "{list} લિસ્ટમાં ફક્ત આ આઇટમ પર તેમના {d} ની જગ્યાએ આ ભાવ લાગશે.",
+        r_spNoteNodisc: "{list} લિસ્ટમાં ફક્ત આ આઇટમ માટે તેમનો ભાવ નક્કી કરે છે.",
+        r_tSpSaved: "ખાસ ભાવ સચવાઈ ગયો",
+        r_tSpRemoved: "ખાસ ભાવ હટાવ્યો",
+        r_tPriceSaved: "લિસ્ટ ભાવ સચવાઈ ગયો",
+        r_tBad: "આંકડો લખો, જેમ કે 180.",
+        r_addCust: "ગ્રાહક ઉમેરો",
+        r_custCount: "{n} ગ્રાહકો",
+        r_custCountOne: "1 ગ્રાહક",
+        r_spCount: "{n} ખાસ ભાવ",
+        r_spCountOne: "1 ખાસ ભાવ",
+        r_seeRates: "તેમના ભાવ જુઓ",
+        r_noCusts: "હજી કોઈ ગ્રાહક નથી. ગ્રાહકને તેના ડિસ્કાઉન્ટ સાથે ઉમેરો, પછી દરેક સાઇઝ પર તેનો ભાવ દેખાશે.",
+        r_fList: "લિસ્ટ",
+        r_fDisc: "ડિસ્કાઉન્ટ કે નફો",
+        r_dirDown: "ડિસ્કાઉન્ટ",
+        r_dirUp: "નફો",
+        r_fUnit: "ટકા કે રૂપિયા",
+        r_unitAmt: "બોક્સ દીઠ ₹",
+        r_discHelpPct: "5 એટલે 5% ઓછા. 5+2 એટલે પહેલા 5% ઓછા, પછી તેના પર બીજા 2% ઓછા. ડિસ્કાઉન્ટ ન હોય તો ખાલી રાખો.",
+        r_discHelpAmt: "દરેક બોક્સ પર આટલા રૂપિયા ઓછા થશે. ડિસ્કાઉન્ટ ન હોય તો ખાલી રાખો.",
+        r_upHelpPct: "10 એટલે દરેક ભાવમાં 10% ઉમેરાશે. નફો ન રાખવો હોય તો ખાલી રાખો.",
+        r_upHelpAmt: "દરેક બોક્સ પર આટલા રૂપિયા ઉમેરાશે. નફો ન રાખવો હોય તો ખાલી રાખો.",
+        r_discBad: "5 કે 5+2 જેવો આંકડો લખો, દરેક 100 થી ઓછો.",
+        r_discBadAmt: "બોક્સ દીઠ કેટલા રૂપિયા ઓછા, તે લખો, જેમ કે 10.",
+        r_upBad: "આંકડો લખો, જેમ કે 10.",
+        r_upBadAmt: "બોક્સ દીઠ કેટલા રૂપિયા ઉમેરવા, તે લખો, જેમ કે 10.",
+        r_special: "ખાસ ભાવ",
+        r_fbShort: "{base} નો ભાવ",
+        r_spHelp: "સામાન્ય ભાવ રાખવો હોય તો ખાલી રાખો.",
+        r_fNumber: "આંકડો",
+        r_loading: "ભાવ લોડ થાય છે",
+        r_importTitle: "Rate Book એપમાંથી ગ્રાહકો લાવો",
+        r_importHelp: "Rate Book એપમાં સેટિંગ્સ ખોલીને બેકઅપ સાચવો. પછી તે બેકઅપ ફાઇલ અહીં પસંદ કરો. ગ્રાહકો, તેમના ડિસ્કાઉન્ટ અને ખાસ ભાવ આવશે. લિસ્ટ ભાવ જેમ છે તેમ રહેશે.",
+        r_importBtn: "બેકઅપ ફાઇલ પસંદ કરો",
+        r_importDone: "{n} ગ્રાહકો ઉમેર્યા કે બદલ્યા, {s} ખાસ ભાવ.",
+        r_importSkip: "{k} ખાસ ભાવ છોડ્યા, કારણ કે તે સાઇઝ અહીં નથી.",
+        r_importDiff: "ફાઇલના {d} લિસ્ટ ભાવ અહીંના ભાવથી અલગ છે. તે બદલ્યા નથી.",
+        r_importBad: "આ ફાઇલ Rate Book નું બેકઅપ નથી.",
         toastTakenElsewhere: "બીજા ફોનથી આ સ્ટોક બદલાયો. નવો આંકડો જોઈને ફરી કરો.",
         tabVendors: "પાર્ટી",
         openFull: "લેપટોપ વર્ઝન ખોલો",
@@ -1559,6 +1705,73 @@ const I18N = {
         factoryLink: "Use the factory code",
         signOut: "Sign out",
         roleOwner: "Owner",
+        r_tabRates: "Rates",
+        r_tabCust: "Customers",
+        r_for: "Rates for",
+        r_noCust: "Show list prices (no customer)",
+        r_list: "List",
+        r_asOf: "{list} list prices as of {d}. Rates are ₹ per box.",
+        r_legend: "Gold dot: special rate for this customer.",
+        r_search: "Search by size",
+        r_noMatch: "No size matches “{q}”.",
+        r_discPct: "{p}% off",
+        r_discAmt: "₹{a} off per box",
+        r_noDisc: "No discount",
+        r_upPct: "{p}% more",
+        r_upAmt: "₹{a} more per box",
+        r_basisListNocust: "{list} list price.",
+        r_basisListNodisc: "{list} list price. No discount for this customer.",
+        r_basisPct: "{list} list {lp} − {p}% = {raw}",
+        r_basisPctRound: "{list} list {lp} − {p}% = {raw}, rounded to {r}",
+        r_basisAmt: "{list} list {lp} − {a} = {r}",
+        r_basisPctUp: "{list} list {lp} + {p}% = {raw}",
+        r_basisPctUpRound: "{list} list {lp} + {p}% = {raw}, rounded to {r}",
+        r_basisAmtUp: "{list} list {lp} + {a} = {r}",
+        r_fbNote: "There is no {list} price for this item, so the {base} price is used.",
+        r_basisSpecial: "Special rate. The {list} list price is {lp}.",
+        r_basisSpecialNolist: "Special rate.",
+        r_noPrice: "No price is set for this item in the {list} list yet.",
+        r_listPriceIn: "List price in the {list} list (₹ per box)",
+        r_spTitle: "Special rate for {c}",
+        r_spNoteDisc: "Replaces their {d} on this item only, in the {list} list.",
+        r_spNoteNodisc: "Fixes their price for this item only, in the {list} list.",
+        r_tSpSaved: "Special rate saved",
+        r_tSpRemoved: "Special rate removed",
+        r_tPriceSaved: "List price saved",
+        r_tBad: "Type a number, like 180.",
+        r_addCust: "Add customer",
+        r_custCount: "{n} customers",
+        r_custCountOne: "1 customer",
+        r_spCount: "{n} special rates",
+        r_spCountOne: "1 special rate",
+        r_seeRates: "See their rates",
+        r_noCusts: "No customers yet. Add your first customer with their discount, and their rate shows on every size.",
+        r_fList: "List",
+        r_fDisc: "Discount or margin",
+        r_dirDown: "Discount",
+        r_dirUp: "Margin",
+        r_fUnit: "Percent or rupees",
+        r_unitAmt: "₹ per box",
+        r_discHelpPct: "5 means 5% off. 5+2 means 5% off, then 2% off that. Leave empty for no discount.",
+        r_discHelpAmt: "This many rupees come off every box. Leave empty for no discount.",
+        r_upHelpPct: "10 means 10% is added to every price. Leave empty for no margin.",
+        r_upHelpAmt: "This many rupees are added to every box. Leave empty for no margin.",
+        r_discBad: "Type a number like 5 or 5+2, each under 100.",
+        r_discBadAmt: "Type the rupees off per box, like 10.",
+        r_upBad: "Type a number, like 10.",
+        r_upBadAmt: "Type the rupees to add per box, like 10.",
+        r_special: "Special rate",
+        r_fbShort: "{base} price",
+        r_spHelp: "Leave empty to use the normal rate.",
+        r_fNumber: "Number",
+        r_loading: "Loading rates",
+        r_importTitle: "Bring customers from the Rate Book app",
+        r_importHelp: "In the Rate Book app open Settings and tap Save backup. Then choose that backup file here. Customers, their discounts and special rates come over. List prices stay as they are.",
+        r_importBtn: "Choose backup file",
+        r_importDone: "{n} customers added or updated, {s} special rates.",
+        r_importSkip: "{k} special rates were left out because that size is not in this app.",
+        r_importDiff: "{d} list prices in the file differ from the prices here. They were not changed.",
+        r_importBad: "This isn't a Rate Book backup.",
         toastTakenElsewhere: "Another phone just changed this stock. Check the new number and try again.",
         tabVendors: "Vendors",
         openFull: "Open the laptop version",
@@ -1923,7 +2136,8 @@ const hot = self.claude?.hot;
 const root = document.documentElement;
 if (!root.dataset.view) root.dataset.view = innerWidth >= 900 ? 'full' : 'basic';
 const isFull = () => root.dataset.view === 'full';
-const BASIC_TABS = ['dashboard', 'calculator', 'bills'];
+const BASIC_TABS = ['dashboard', 'calculator', 'bills', 'rates', 'customers']; // the last two are owner only
+const OWNER_TABS = ['rates', 'customers'];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ico = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -2223,6 +2437,7 @@ function loadLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY));
 function startLocal(status, saved) {
   sb = null;
   loaded = true;
+  if (OWNER_TABS.includes(currentTab)) switchTab('dashboard'); // rates need the shared database and an owner login
   const kept = status === 'demo' ? saved ?? loadLocal() : null;
   sizes = kept?.sizes ?? (status === 'error' ? [] : SEED_SIZES.map(s => ({ ...s }))); sortSizes();
   historyLog = kept?.historyLog ?? [];
@@ -2307,6 +2522,7 @@ async function connect(saved) {
     if (wantOwner && data.session) await client.auth.signOut({ scope: 'local' });
     if (wantOwner || !data.session) { await askCode(client, wantOwner); ({ data } = await client.auth.getSession()); }
     root.dataset.role = roleOf(data.session);
+    if (OWNER_TABS.includes(currentTab) && root.dataset.role !== 'owner') switchTab('dashboard');
   } catch (err) {
     console.error('Supabase init error:', err);
     return startLocal('error', saved);
@@ -2315,6 +2531,7 @@ async function connect(saved) {
   sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') location.reload(); }); // signed out or sign-in no longer valid: ask again
   watch();
   await refresh().catch(err => { failed(err); sizes = []; loaded = true; renderAll(); });
+  if (ownerOnly()) loadRates().then(renderAll).catch(err => console.error('Rates:', err));
 }
 
 // ---------- Rendering ----------
@@ -2327,13 +2544,18 @@ function renderAll() {
   renderChartList();
   renderVendors();
   try { renderBills(); } catch (err) { console.error('Bills screen:', err); } // a problem here must never stop the stock screens
+  try { renderRates(); renderCustomers(); } catch (err) { console.error('Rates screens:', err); }
   if (currentTab === 'history') loadHistoryDesk();
   $('view-switch').textContent = t(isFull() ? 'openBasic' : 'openFull');
   persist();
 }
 
 window.switchTab = function (tabId) {
-  if (!isFull() && !BASIC_TABS.includes(tabId)) tabId = 'dashboard'; // the phone version has two tabs
+  if (!isFull() && !BASIC_TABS.includes(tabId)) tabId = 'dashboard'; // the phone version has few tabs
+  if (OWNER_TABS.includes(tabId)) {
+    if (root.dataset.role && root.dataset.role !== 'owner') tabId = 'dashboard'; // the role is set a moment after the first screen
+    else showRatesTab();
+  }
   currentTab = tabId;
   document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.id === `tab-${tabId}`));
   document.querySelectorAll('.nav button').forEach(b => b.id === `nav-${tabId}` ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
@@ -2845,6 +3067,7 @@ window.openVendorModal = function (id, fromCalc) {
   $('vendor-phone').value = v?.phone ?? '';
   $('vendor-city').value = v?.city ?? '';
   $('delete-vendor-btn').hidden = !v;
+  fillVendorRates(v);
   resetDeleteVendor();
   $('vendor-modal').showModal();
 };
@@ -2870,8 +3093,11 @@ window.saveVendorForm = async function (e) {
   const id = vendors.find(v => sameId(v.id, $('edit-vendor-id').value))?.id ?? null;
   const data = { name: $('vendor-name').value.trim(), phone: $('vendor-phone').value.trim(), city: $('vendor-city').value.trim() };
   if (!data.name) return;
+  const rates = ownerOnly() && RT.loaded ? readVendorRates() : null;
+  if (rates?.error) return showToast(rates.error, true);
   try {
     const savedId = await saveVendor(id, data);
+    if (rates) await saveCustomerRow(savedId, rates);
     if (vendorFromCalc && id == null) calcVendor = String(savedId); // the vendor just added is the one selected for this sale
     closeVendorModal();
     showToast(t('toastVendorSaved'));
@@ -2880,6 +3106,248 @@ window.saveVendorForm = async function (e) {
     showToast(t(err?.code === '23505' ? 'toastVendorExists' : 'toastError'), true);
   }
 };
+
+// ---------- Rates and customers (owner only) ----------
+// The database lets nobody but an owner read these tables (see Roles in setup.sql); the .owner-only classes only keep the screen tidy.
+// A customer is a vendor with a price list and a discount or margin. The rules are in rate-logic.js, loaded when the owner signs in.
+let rl = null;
+const ownerOnly = () => root.dataset.role === 'owner' && !!sb;
+const RT = { loaded: false, lists: [], items: [], prices: new Map(), cust: new Map(), specials: new Map() };
+let rateCust = '', rateList = '';
+
+async function loadRates() {
+  if (!ownerOnly()) return;
+  rl ??= await import('./rate-logic.js');
+  // shortcut: a read returns at most 1000 rows (the Supabase default); page the reads when prices or special rates get near that
+  const [l, i, p, c, s] = await Promise.all([
+    sb.from('ff_rate_lists').select('*').order('sort').retry(false),
+    sb.from('ff_rate_items').select('*').order('sort').retry(false),
+    sb.from('ff_rate_prices').select('*').retry(false),
+    sb.from('ff_customers').select('*').retry(false),
+    sb.from('ff_special_rates').select('*').retry(false)
+  ]);
+  for (const r of [l, i, p, c, s]) if (r.error) throw r.error;
+  const variants = {};
+  i.data.forEach(r => (variants[r.cat] ??= new Set()).add(r.variant));
+  RT.lists = l.data.map(r => ({ id: r.id, name: r.name, gst: Number(r.gst), date: r.price_date }));
+  RT.items = i.data.map(r => ({ id: r.id, cat: r.cat, variant: r.variant, size: r.size, multi: variants[r.cat].size > 1 }));
+  RT.prices = new Map(p.data.map(r => [`${r.item_id}|${r.list_id}`, rl.toPaise(r.price)]));
+  RT.cust = new Map(c.data.map(r => [String(r.vendor_id), { listId: r.list_id, disc: { type: r.disc_type, value: r.disc_value, up: r.disc_up } }]));
+  RT.specials = new Map(s.data.map(r => [`${r.vendor_id}|${r.list_id}|${r.item_id}`, rl.toPaise(r.price)]));
+  RT.loaded = true;
+}
+function showRatesTab() {
+  if (!ownerOnly()) return;
+  loadRates().then(renderAll).catch(err => { console.error('Rates:', err); showToast(t('toastError'), true); });
+}
+
+const rctx = () => ({ firstList: RT.lists[0]?.id, price: (i, l) => RT.prices.get(`${i}|${l}`) ?? null, special: (v, l, i) => RT.specials.get(`${v}|${l}|${i}`) ?? null });
+const itemName = it => `${it.cat} ${rl.fmtSize(it.size)}${it.multi ? ' ' + it.variant : ''}`;
+const custOf = id => id ? { id: String(id), disc: RT.cust.get(String(id))?.disc } : null;
+const discLabel = d => d.isAmount ? tf(d.up ? 'r_upAmt' : 'r_discAmt', { a: rl.fmtNum(d.amount) }) : tf(d.up ? 'r_upPct' : 'r_discPct', { p: d.parts.join('+') });
+const discText = disc => { const d = rl.parseDisc(disc); return d && !d.error ? discLabel(d) : t('r_noDisc'); };
+const rateNote = ri => ri.basis === 'special' ? t('r_special') : ri.disc ? `${rl.fmtRs(ri.list)} · ${discLabel(ri.disc)}` : ri.fallback ? tf('r_fbShort', { base: RT.lists[0].name }) : '';
+
+function renderRates() {
+  if (!rl || !RT.loaded) { if (ownerOnly()) setHtml($('rate-out'), `<p class="panel-empty">${t('r_loading')}</p>`); return; }
+  const vs = [...vendors].sort(byName);
+  if (!vs.some(v => sameId(v.id, rateCust))) rateCust = '';
+  if (!RT.lists.some(l => l.id === rateList)) rateList = RT.lists[0]?.id ?? '';
+  setHtml($('rate-cust'), `<option value="">${t('r_noCust')}</option>` + vs.map(v => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join(''));
+  setHtml($('rate-list'), RT.lists.map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join(''));
+  $('rate-cust').value = rateCust; $('rate-list').value = rateList;
+  const list = RT.lists.find(l => l.id === rateList), cust = custOf(rateCust), q = $('rate-q').value, ctx = rctx();
+  let html = '', cat = null;
+  for (const it of RT.items) {
+    if (!rl.matches(it, q)) continue;
+    if (it.cat !== cat) { cat = it.cat; html += `<div class="rcat">${esc(cat)}</div>`; }
+    const ri = rl.rateInfo(ctx, cust, it.id, rateList), note = rateNote(ri);
+    html += `<button type="button" class="rrow" data-id="${esc(it.id)}"><span class="rname"><b>${esc(rl.fmtSize(it.size))}</b>${it.multi ? `<span>${esc(it.variant)}</span>` : ''}</span>`
+      + `<span class="rval"><b>${ri.basis === 'special' ? '<i class="dot"></i>' : ''}${rl.fmtRs(ri.rate)}</b>${note ? `<small>${esc(note)}</small>` : ''}</span></button>`;
+  }
+  setHtml($('rate-out'), html || `<p class="panel-empty">${esc(tf('r_noMatch', { q }))}</p>`);
+  $('rate-sub').textContent = list ? tf('r_asOf', { list: list.name, d: list.date ? fmtDate(Date.parse(list.date + 'T12:00:00')) : '—' }) : '';
+  $('rate-legend').textContent = cust ? t('r_legend') : '';
+}
+
+// How the rate came about, in words
+function basisText(ri, cust, list) {
+  const L = list.name, lp = rl.fmtRs(ri.list);
+  let s;
+  if (ri.basis === 'special') s = ri.list == null ? t('r_basisSpecialNolist') : tf('r_basisSpecial', { list: L, lp });
+  else if (ri.basis === 'none') s = tf('r_noPrice', { list: L });
+  else if (ri.basis === 'list') s = tf(cust ? 'r_basisListNodisc' : 'r_basisListNocust', { list: L });
+  else {
+    const d = ri.disc, raw = rl.fmtRs(Math.round(ri.raw)), rounded = Math.round(ri.raw) !== ri.rate;
+    const key = d.isAmount ? (d.up ? 'r_basisAmtUp' : 'r_basisAmt') : `r_basisPct${d.up ? 'Up' : ''}${rounded ? 'Round' : ''}`;
+    s = tf(key, { list: L, lp, p: d.parts?.join('+'), a: rl.fmtRs(d.amount), raw, r: rl.fmtRs(ri.rate) });
+  }
+  return ri.fallback ? `${s} ${tf('r_fbNote', { list: L, base: RT.lists[0].name })}` : s;
+}
+
+function openRate(id) {
+  const it = RT.items.find(x => x.id === id), list = RT.lists.find(l => l.id === rateList), v = vendors.find(x => sameId(x.id, rateCust));
+  if (!it || !list) return;
+  const cust = custOf(v?.id), ri = rl.rateInfo(rctx(), cust, id, rateList);
+  $('rate-form').dataset.id = id;
+  $('rate-title').textContent = itemName(it);
+  $('rate-basis').textContent = `${rl.fmtRs(ri.rate)} · ${basisText(ri, cust, list)}`;
+  $('rate-prices').innerHTML = RT.lists.map(l => `<div class="field"><label for="rate-p-${esc(l.id)}">${esc(tf('r_listPriceIn', { list: l.name }))}</label>`
+    + `<input type="text" inputmode="decimal" id="rate-p-${esc(l.id)}" data-list="${esc(l.id)}" autocomplete="off" value="${esc(rl.paiseForInput(RT.prices.get(`${id}|${l.id}`)))}"></div>`).join('');
+  $('rate-sp-field').hidden = !v;
+  if (v) {
+    const d = rl.parseDisc(cust.disc);
+    $('rate-sp-label').textContent = tf('r_spTitle', { c: v.name });
+    $('rate-sp-note').textContent = `${tf(d && !d.error ? 'r_spNoteDisc' : 'r_spNoteNodisc', { d: d && !d.error ? discLabel(d) : '', list: list.name })} ${t('r_spHelp')}`;
+    $('rate-sp').value = rl.paiseForInput(RT.specials.get(`${v.id}|${rateList}|${id}`));
+  }
+  $('rate-modal').showModal();
+}
+
+async function saveRate(e) {
+  e.preventDefault();
+  const id = $('rate-form').dataset.id, btn = $('rate-save');
+  const read = el => { const n = rl.parseNum(el.value); return n === null ? null : Number.isFinite(n) && n >= 0 ? rl.toPaise(n) : NaN; };
+  const writes = []; let priceChanged = false, spChanged = null;
+  for (const inp of $('rate-prices').querySelectorAll('input[data-list]')) {
+    const now = read(inp), was = RT.prices.get(`${id}|${inp.dataset.list}`) ?? null;
+    if (Number.isNaN(now)) return showToast(t('r_tBad'), true);
+    if (now === was) continue;
+    priceChanged = true;
+    writes.push(now == null ? sb.from('ff_rate_prices').delete().eq('item_id', id).eq('list_id', inp.dataset.list)
+      : sb.from('ff_rate_prices').upsert({ item_id: id, list_id: inp.dataset.list, price: now / 100 }));
+  }
+  if (!$('rate-sp-field').hidden) {
+    const now = read($('rate-sp')), key = `${rateCust}|${rateList}|${id}`, was = RT.specials.get(key) ?? null;
+    if (Number.isNaN(now)) return showToast(t('r_tBad'), true);
+    if (now !== was) {
+      spChanged = now == null ? 'r_tSpRemoved' : 'r_tSpSaved';
+      writes.push(now == null ? sb.from('ff_special_rates').delete().eq('vendor_id', rateCust).eq('list_id', rateList).eq('item_id', id)
+        : sb.from('ff_special_rates').upsert({ vendor_id: rateCust, list_id: rateList, item_id: id, price: now / 100 }));
+    }
+  }
+  if (!writes.length) return $('rate-modal').close();
+  btn.disabled = true;
+  try {
+    for (const w of writes) { const { error } = await w; if (error) throw error; }
+    await loadRates();
+    renderRates();
+    $('rate-modal').close();
+    showToast(t(priceChanged ? 'r_tPriceSaved' : spChanged));
+  } catch (err) {
+    console.error(err);
+    showToast(t('toastError'), true);
+  }
+  btn.disabled = false;
+}
+
+function renderCustomers() {
+  if (!rl || !RT.loaded) { if (ownerOnly()) setHtml($('customer-list'), `<p class="panel-empty">${t('r_loading')}</p>`); return; }
+  const rows = [...vendors].sort(byName), special = {};
+  for (const k of RT.specials.keys()) { const v = k.split('|')[0]; special[v] = (special[v] ?? 0) + 1; }
+  $('cust-sub').textContent = rows.length === 1 ? t('r_custCountOne') : tf('r_custCount', { n: rows.length });
+  setHtml($('customer-list'), rows.length ? rows.map(v => {
+    const c = RT.cust.get(String(v.id)), n = special[v.id] ?? 0;
+    const bits = [RT.lists.find(l => l.id === c?.listId)?.name, discText(c?.disc), n ? tf(n === 1 ? 'r_spCountOne' : 'r_spCount', { n }) : null].filter(Boolean);
+    return `<div class="vrow"><div><div class="vrow-name">${esc(v.name)}</div><div class="vrow-sub">${esc([v.city, v.phone].filter(Boolean).join(' · '))}</div><div class="vrow-sub">${esc(bits.join(' · '))}</div></div>`
+      + `<div class="vrow-act"><button type="button" class="btn btn-quiet" data-id="${esc(v.id)}" data-act="rates">${t('r_seeRates')}</button>`
+      + `<button type="button" class="icon-btn" data-id="${esc(v.id)}" data-act="edit" aria-label="${t('edit')} ${esc(v.name)}">${ico('pencil')}</button></div></div>`;
+  }).join('') : `<p class="panel-empty">${t('r_noCusts')}</p>`);
+}
+
+// The owner's fields in the vendor dialog
+const updateDiscHelp = () => {
+  const amt = $('vendor-unit').value === 'amt', up = $('vendor-dir').value === 'up';
+  $('vendor-disc-help').textContent = t(up ? (amt ? 'r_upHelpAmt' : 'r_upHelpPct') : (amt ? 'r_discHelpAmt' : 'r_discHelpPct'));
+};
+function fillVendorRates(v) {
+  const on = ownerOnly() && RT.loaded;
+  $('vendor-rates').hidden = !on;
+  if (!on) return;
+  const c = v ? RT.cust.get(String(v.id)) : null;
+  $('vendor-rate-list').innerHTML = RT.lists.map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+  $('vendor-rate-list').value = c?.listId ?? RT.lists[0]?.id ?? '';
+  $('vendor-dir').value = c?.disc.up ? 'up' : 'down';
+  $('vendor-unit').value = c?.disc.type === 'amt' ? 'amt' : 'pct';
+  $('vendor-disc').value = c?.disc.value ?? '';
+  updateDiscHelp();
+}
+function readVendorRates() {
+  const type = $('vendor-unit').value, up = $('vendor-dir').value === 'up', value = $('vendor-disc').value.trim();
+  if (rl.parseDisc({ type, value, up })?.error) return { error: t(type === 'amt' ? (up ? 'r_upBadAmt' : 'r_discBadAmt') : (up ? 'r_upBad' : 'r_discBad')) };
+  return { list_id: $('vendor-rate-list').value || null, disc_type: type, disc_value: value, disc_up: up };
+}
+async function saveCustomerRow(vendorId, row) {
+  const { error } = await sb.from('ff_customers').upsert({ vendor_id: vendorId, ...row }, { onConflict: 'vendor_id' });
+  if (error) throw error;
+  await loadRates();
+  renderAll();
+}
+
+// Customers, discounts and special rates from a Rate Book backup (Settings > Save backup). List prices are never changed here.
+async function importBackup(file) {
+  const out = $('import-out');
+  out.textContent = '';
+  if (!rl || !RT.loaded) return;
+  let data = null;
+  try { data = rl.parseBackup(JSON.parse(await file.text())); } catch { /* not JSON */ }
+  if (!data) { out.textContent = t('r_importBad'); return; }
+  try {
+    const lists = new Set(RT.lists.map(l => l.id)), items = new Set(RT.items.map(i => i.id));
+    const have = new Map(vendors.map(v => [v.name.trim().toLowerCase(), String(v.id)]));
+    const people = [], seen = new Set();
+    for (const c of data.customers) {
+      const key = c.name.toLowerCase();
+      if (!c.example && !seen.has(key)) { seen.add(key); people.push(c); }
+    }
+    const fresh = people.filter(c => !have.has(c.name.toLowerCase()));
+    if (fresh.length) {
+      const { data: rows, error } = await sb.from('ff_vendors').insert(fresh.map(c => ({ name: c.name, phone: c.phone, city: c.note }))).select('id,name');
+      if (error) throw error;
+      rows.forEach(r => have.set(r.name.trim().toLowerCase(), String(r.id)));
+    }
+    const custRows = [], spRows = []; let skipped = 0;
+    for (const c of people) {
+      const vendor_id = have.get(c.name.toLowerCase());
+      custRows.push({ vendor_id, list_id: lists.has(c.list) ? c.list : RT.lists[0].id, disc_type: c.disc.type, disc_value: c.disc.value, disc_up: c.disc.up });
+      for (const sp of c.special) {
+        if (lists.has(sp.list) && items.has(sp.item)) spRows.push({ vendor_id, list_id: sp.list, item_id: sp.item, price: sp.paise / 100 });
+        else skipped++;
+      }
+    }
+    if (custRows.length) { const { error } = await sb.from('ff_customers').upsert(custRows, { onConflict: 'vendor_id' }); if (error) throw error; }
+    if (spRows.length) { const { error } = await sb.from('ff_special_rates').upsert(spRows, { onConflict: 'vendor_id,list_id,item_id' }); if (error) throw error; }
+    const differ = Object.entries(data.prices).filter(([k, p]) => RT.prices.get(k) !== p).length;
+    await refresh();
+    await loadRates();
+    renderAll();
+    out.textContent = [tf('r_importDone', { n: custRows.length, s: spRows.length }), skipped ? tf('r_importSkip', { k: skipped }) : '', differ ? tf('r_importDiff', { d: differ }) : ''].filter(Boolean).join(' ');
+  } catch (err) {
+    console.error('Import:', err);
+    out.textContent = t(err?.code === '23505' ? 'toastVendorExists' : 'toastError');
+  }
+}
+
+function wireRates() {
+  $('rate-cust').addEventListener('change', () => { rateCust = $('rate-cust').value; const c = RT.cust.get(rateCust); if (c?.listId) rateList = c.listId; renderRates(); });
+  $('rate-list').addEventListener('change', () => { rateList = $('rate-list').value; renderRates(); });
+  $('rate-q').addEventListener('input', renderRates);
+  $('rate-out').addEventListener('click', e => { const b = e.target.closest('.rrow'); if (b) openRate(b.dataset.id); });
+  $('rate-form').addEventListener('submit', saveRate);
+  $('rate-close').addEventListener('click', () => $('rate-modal').close());
+  $('rate-cancel').addEventListener('click', () => $('rate-modal').close());
+  $('customer-list').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    if (b.dataset.act === 'edit') return openVendorModal(b.dataset.id);
+    rateCust = b.dataset.id; rateList = RT.cust.get(rateCust)?.listId ?? RT.lists[0]?.id ?? ''; $('rate-q').value = '';
+    switchTab('rates'); renderRates();
+  });
+  $('vendor-dir').addEventListener('change', updateDiscHelp);
+  $('vendor-unit').addEventListener('change', updateDiscHelp);
+  $('import-btn').addEventListener('click', () => $('import-file').click());
+  $('import-file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) importBackup(f); });
+}
 
 // ---------- Branded sheets: vendor sales report and stock report ----------
 const ADDRESS = 'Kishan Industrial Estate, Street No. 1, Behind Muralidhar Weigh Bridge, Kothariya Ring Road, Rajkot, Gujarat 390002';
@@ -3590,6 +4058,7 @@ function start(saved) {
   ['hist-from', 'hist-to', 'hist-type', 'hist-vendor'].forEach(id => $(id).addEventListener('change', loadHistoryDesk));
   $('calc-weight-input').addEventListener('input', updateCalculator);
   wireBills();
+  wireRates();
   loadReader().then(renderBills).catch(err => console.warn('Bill reader not available:', err)); // small file, the PDF library itself loads only when a bill is opened
   applyLanguage();
   if (saved.tab) switchTab(saved.tab);

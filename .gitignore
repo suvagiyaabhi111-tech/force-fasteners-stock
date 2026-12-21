@@ -1,0 +1,2 @@
+# Real price data stays out of this public repo; load it straight into the database (see README, Rates and customers)
+supabase/rates-seed.sql
