@@ -1022,6 +1022,13 @@ input[type="checkbox"] { width: 22px; height: 22px; padding: 0; border-radius: 4
         <input type="number" inputmode="numeric" min="1" id="bs-cpb" required value="24">
       </div>
     </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="bs-stock" data-i18n="labelStock"></label>
+        <input type="number" inputmode="numeric" min="0" id="bs-stock" required value="0">
+      </div>
+      <div></div>
+    </div>
     <p class="bs-hint" id="bs-hint"></p>
     <div class="dlg-actions">
       <button type="button" class="btn btn-quiet" onclick="closeBillSize()" data-i18n="cancel"></button>
@@ -1390,9 +1397,9 @@ const I18N = {
         lnAdded: "નવી સાઇઝ યાદીમાં ઉમેરી છે.",
         bsTitle: "સ્ટોકની યાદીમાં ઉમેરો",
         bsFrom: "બિલમાં લખ્યું છે",
-        bsHint: "નવી સાઇઝનો સ્ટોક 0 થી શરૂ થાય છે.",
+        bsHint: "હાલનો સ્ટોક એટલે આ બિલ પહેલાં તમારી પાસે જેટલા બોક્સ છે તે.",
         bsWeightHint: "ખબર ન હોય તો ખાલી રાખો. પછી વજન ચાર્ટમાં નાખી શકો છો.",
-        bsPickCat: "કેટેગરી પસંદ કરો",
+        bsPickCat: "કેટેગરી પસંદ કરો કે લખો",
         bsAdd: "સાઇઝ ઉમેરો",
         toastSizeAdded: "સાઇઝ યાદીમાં ઉમેરાઈ ગઈ",
         toastSizeExists: "આ સાઇઝ યાદીમાં પહેલેથી છે. એ જ લીધી છે."
@@ -1685,9 +1692,9 @@ const I18N = {
         lnAdded: "New size, added to the stock list.",
         bsTitle: "Add to stock list",
         bsFrom: "On the bill",
-        bsHint: "The new size starts at 0 stock.",
+        bsHint: "Current stock is the boxes you have before this bill.",
         bsWeightHint: "Leave blank if you do not know. You can add it later in the Weight chart.",
-        bsPickCat: "Choose category",
+        bsPickCat: "Choose or type a category",
         bsAdd: "Add size",
         toastSizeAdded: "Size added to the stock list",
         toastSizeExists: "This size is already in the stock list. Using it."
@@ -3321,6 +3328,7 @@ window.openBillSize = function (uid, n) {
   $('bs-pieces').value = g.pieces ?? '';
   $('bs-weight').value = '';
   $('bs-cpb').value = 24;
+  $('bs-stock').value = 0;
   $('bs-hint').textContent = `${t('bsHint')} ${t('bsWeightHint')}`;
   $('bs-save').textContent = t('bsAdd');
   $('billsize-modal').showModal();
@@ -3341,8 +3349,9 @@ window.saveBillSize = async function (e) {
     let size = sizes.find(s => s.category === category && (s.finish || '') === finish && sameSizeName(s.name, name));
     const existed = !!size;
     if (!size) {
-      const id = `${category.toLowerCase().replace(/\W+/g, '_')}_${name.replace(/\W+/g, '_')}${finish ? '_' + finish.toLowerCase() : ''}_${Date.now().toString(36)}`;
-      const data = { category, name, finish, pieces: parseInt($('bs-pieces').value, 10), boxWeightKg: parseFloat($('bs-weight').value) || 0, boxesPerCartoon: parseInt($('bs-cpb').value, 10) || 24, stockBoxes: 0, lowStockThresholdCartoons: 5 };
+      const slug = v => v.toLowerCase().replace(/\W+/g, '_').replace(/^_+|_+$/g, '');
+      const id = [slug(category), slug(name), slug(finish), Date.now().toString(36)].filter(Boolean).join('_');
+      const data = { category, name, finish, pieces: parseInt($('bs-pieces').value, 10), boxWeightKg: parseFloat($('bs-weight').value) || 0, boxesPerCartoon: parseInt($('bs-cpb').value, 10) || 24, stockBoxes: Math.max(0, parseInt($('bs-stock').value, 10) || 0), lowStockThresholdCartoons: 5 };
       await writeSize(id, data);
       size = sizes.find(s => s.id === id);
       if (!size) { size = { id, ...data }; sizes.push(size); sortSizes(); } // the re-read did not come back yet
