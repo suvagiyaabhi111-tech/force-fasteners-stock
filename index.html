@@ -497,6 +497,10 @@ input[type="checkbox"] { width: 22px; height: 22px; padding: 0; border-radius: 4
 .bill-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; background: var(--note-bg); font-size: 11px; font-weight: 600; color: var(--gold-text); white-space: nowrap; }
 .bill-fig { display: grid; justify-items: end; gap: 4px; }
 .btn-xs { min-height: 32px; padding: 4px 10px; font-size: 12px; }
+.c-note .btn-xs { justify-self: start; margin-top: 4px; }
+.bs-from { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); font-size: 13px; line-height: 1.4; color: var(--text-2); word-break: break-word; }
+.bs-from b { display: block; margin-bottom: 2px; font-size: 12px; color: var(--text-3); }
+.bs-hint { margin: 0; font-size: 12px; line-height: 1.4; color: var(--text-3); }
 .bill-row .fig { font-size: 16px; }
 .bill-row .fig.deduct { color: var(--low); }
 .bill-row .fig.add { color: var(--ok); }
@@ -983,6 +987,62 @@ input[type="checkbox"] { width: 22px; height: 22px; padding: 0; border-radius: 4
   </form>
 </dialog>
 
+<!-- Add a size that is on a bill but not in the stock list -->
+<dialog id="billsize-modal" aria-labelledby="bs-title">
+  <form id="billsize-form" onsubmit="saveBillSize(event)">
+    <div class="dlg-head">
+      <h3 id="bs-title"></h3>
+      <button type="button" class="icon-btn" onclick="closeBillSize()" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="bs-from"><b id="bs-from-label"></b><span id="bs-from"></span></p>
+    <div class="field">
+      <label for="bs-category" data-i18n="category"></label>
+      <input type="text" id="bs-category" list="bs-cats" required maxlength="40" autocomplete="off" placeholder="Carriage bolt"><datalist id="bs-cats"></datalist>
+    </div>
+    <div class="field">
+      <label for="bs-finish" data-i18n="labelFinish"></label>
+      <select id="bs-finish">
+        <option value="" data-i18n="noFinish"></option>
+        <option value="Nickel" data-i18n="finishNickel"></option>
+        <option value="Black" data-i18n="finishBlack"></option>
+        <option value="Antique" data-i18n="finishAntique"></option>
+      </select>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="bs-name" data-i18n="labelSize"></label>
+        <input type="text" id="bs-name" required maxlength="20" autocomplete="off" placeholder="4*16">
+      </div>
+      <div class="field">
+        <label for="bs-pieces" data-i18n="labelPieces"></label>
+        <input type="number" inputmode="numeric" min="1" id="bs-pieces" required placeholder="1000">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="bs-weight" data-i18n="labelWeight"></label>
+        <input type="number" inputmode="decimal" step="0.001" min="0" id="bs-weight" placeholder="0.920">
+      </div>
+      <div class="field">
+        <label for="bs-cpb" data-i18n="labelCB"></label>
+        <input type="number" inputmode="numeric" min="1" id="bs-cpb" required value="24">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="bs-stock" data-i18n="labelStock"></label>
+        <input type="number" inputmode="numeric" min="0" id="bs-stock" required value="0">
+      </div>
+      <div></div>
+    </div>
+    <p class="bs-hint" id="bs-hint"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn btn-quiet" onclick="closeBillSize()" data-i18n="cancel"></button>
+      <button type="submit" class="btn btn-primary" id="bs-save"></button>
+    </div>
+  </form>
+</dialog>
+
 <!-- Add / edit vendor -->
 <dialog id="vendor-modal" aria-labelledby="vendor-title">
   <form id="vendor-form" onsubmit="saveVendorForm(event)">
@@ -1313,7 +1373,7 @@ const I18N = {
         lnChoose: "સાઇઝ પસંદ કરો",
         lnMaybe: "મળતી સાઇઝ",
         lnAll: "બધી સાઇઝ",
-        lnNotFound: "સ્ટોકની યાદીમાં નથી. સાઇઝ પસંદ કરો અથવા છોડો.",
+        lnNotFound: "સ્ટોકની યાદીમાં નથી. ઉમેરો, સાઇઝ પસંદ કરો અથવા છોડો.",
         lnCheck: "સાઇઝ સાચી છે કે નહીં તે જોઈ લો.",
         lnSeveral: "ઘણી સાઇઝ મળે છે. એક પસંદ કરો.",
         lnRawFinish: "બિલમાં RAW લખ્યું છે, ફિનિશ નથી. ફિનિશ પસંદ કરો.",
@@ -1362,7 +1422,18 @@ const I18N = {
         billLinesWord: "લાઇન",
         billTag: "બિલ {no}",
         thBill: "બિલ",
-        lnUnit: "એકમ"
+        lnUnit: "એકમ",
+        lnAddSize: "સ્ટોકની યાદીમાં નવી સાઇઝ ઉમેરો",
+        lnAddBtn: "યાદીમાં ઉમેરો",
+        lnAdded: "નવી સાઇઝ યાદીમાં ઉમેરી છે.",
+        bsTitle: "સ્ટોકની યાદીમાં ઉમેરો",
+        bsFrom: "બિલમાં લખ્યું છે",
+        bsHint: "હાલનો સ્ટોક એટલે આ બિલ પહેલાં તમારી પાસે જેટલા બોક્સ છે તે.",
+        bsWeightHint: "ખબર ન હોય તો ખાલી રાખો. પછી વજન ચાર્ટમાં નાખી શકો છો.",
+        bsPickCat: "કેટેગરી પસંદ કરો કે લખો",
+        bsAdd: "સાઇઝ ઉમેરો",
+        toastSizeAdded: "સાઇઝ યાદીમાં ઉમેરાઈ ગઈ",
+        toastSizeExists: "આ સાઇઝ યાદીમાં પહેલેથી છે. એ જ લીધી છે."
     },
     en: {
         connecting: "Connecting",
@@ -1605,7 +1676,7 @@ const I18N = {
         lnChoose: "Choose size",
         lnMaybe: "Sizes that fit",
         lnAll: "All sizes",
-        lnNotFound: "Not in the stock list. Choose a size or skip it.",
+        lnNotFound: "Not in the stock list. Add it, choose a size or skip it.",
         lnCheck: "Check that this is the right size.",
         lnSeveral: "Several sizes fit. Choose one.",
         lnRawFinish: "The bill says raw, with no finish. Choose the finish.",
@@ -1654,7 +1725,18 @@ const I18N = {
         billLinesWord: "lines",
         billTag: "Bill {no}",
         thBill: "Bill",
-        lnUnit: "Unit"
+        lnUnit: "Unit",
+        lnAddSize: "Add a new size to the stock list",
+        lnAddBtn: "Add to stock list",
+        lnAdded: "New size, added to the stock list.",
+        bsTitle: "Add to stock list",
+        bsFrom: "On the bill",
+        bsHint: "Current stock is the boxes you have before this bill.",
+        bsWeightHint: "Leave blank if you do not know. You can add it later in the Weight chart.",
+        bsPickCat: "Choose or type a category",
+        bsAdd: "Add size",
+        toastSizeAdded: "Size added to the stock list",
+        toastSizeExists: "This size is already in the stock list. Using it."
     }
 };
 
@@ -1667,7 +1749,25 @@ const CATEGORIES = [
   { key: 'SDS PAN PHILIPS', label: 'SDS pan Philips', chip: 'SDS pan' },
   { key: 'SDS HEX', label: 'SDS hex', chip: 'SDS hex' }
 ];
+const BUILT_IN_CATEGORIES = CATEGORIES.slice();
 const catLabel = k => CATEGORIES.find(c => c.key === k)?.label ?? k;
+// A category the owner added from a bill (carriage bolt and so on) is stored in capitals; show it as a sentence, keeping short letter-only words like MS or PVC
+const labelOfKey = k => String(k).toLowerCase().replace(/^\p{L}/u, ch => ch.toUpperCase()).split(' ').map((w, i) => i && /^[bcdfghjklmnpqrstvwxz]{2,3}$/.test(w) ? w.toUpperCase() : w).join(' ');
+const categoryFromInput = v => {
+  const text = String(v).replace(/[^\p{L}\p{N} \-\/.+()]/gu, '').trim().replace(/\s+/g, ' ');
+  const found = CATEGORIES.find(c => c.label.toLowerCase() === text.toLowerCase() || c.key.toLowerCase() === text.toLowerCase());
+  return found ? found.key : text.toUpperCase();
+};
+// Rebuilds the category list: the built-in ones, then the others on the stock list from A to Z. Returns true when it changed.
+function syncCategories() {
+  const known = new Set(BUILT_IN_CATEGORIES.map(c => c.key));
+  const extra = [...new Set(sizes.map(s => s.category).filter(k => k && !known.has(k)))].sort((a, b) => a.localeCompare(b));
+  const next = [...BUILT_IN_CATEGORIES, ...extra.map(k => { const label = labelOfKey(k); return { key: k, label, chip: label }; })];
+  if (next.length === CATEGORIES.length && next.every((c, i) => c.key === CATEGORIES[i].key)) return false;
+  CATEGORIES.splice(0, CATEGORIES.length, ...next);
+  if (selectedCategory !== 'ALL' && !CATEGORIES.some(c => c.key === selectedCategory)) selectedCategory = 'ALL';
+  return true;
+}
 
 // What the calculator input means: KG of loose screws, a count of boxes, or a count of cartons
 const MODES = {
@@ -1846,7 +1946,24 @@ const cartonsOf = item => item.stockBoxes / item.boxesPerCartoon;
 let fresh = false; // true while every size is at 0: nothing has been entered yet, so nothing is flagged as low
 const isLow = item => !fresh && cartonsOf(item) < alertLimit(item);
 const matches = (item, q) => !q || norm(item.name).includes(norm(q)) || catLabel(item.category).toLowerCase().includes(q.toLowerCase()) || (!!item.finish && (item.finish.toLowerCase().includes(q.toLowerCase()) || finishLabel(item.finish).includes(q)));
-const sortSizes = () => sizes.sort((a, b) => CATEGORIES.findIndex(c => c.key === a.category) - CATEGORIES.findIndex(c => c.key === b.category) || a.name.localeCompare(b.name, undefined, { numeric: true }) || FINISHES.indexOf(a.finish) - FINISHES.indexOf(b.finish));
+// Stock order: category, then size by its numbers (width first, then length: 6*19 before 6*100, 3.5*12 before 4*16, however the separator was typed), then finish, then box type.
+const sizeNums = n => (String(n).match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
+const catIndex = k => { const i = CATEGORIES.findIndex(c => c.key === k); return i < 0 ? CATEGORIES.length : i; };
+function cmpSize(a, b) {
+  const d = catIndex(a.category) - catIndex(b.category);
+  if (d) return d;
+  const x = sizeNums(a.name), y = sizeNums(b.name);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) { const e = (x[i] ?? -1) - (y[i] ?? -1); if (e) return e; }
+  return FINISHES.indexOf(a.finish) - FINISHES.indexOf(b.finish) || String(a.boxType ?? '').localeCompare(String(b.boxType ?? '')) || String(a.name).localeCompare(String(b.name), undefined, { numeric: true });
+}
+const sortSizes = () => { sizes.sort(cmpSize); if (syncCategories()) { sizes.sort(cmpSize); buildCategoryControls(); } };
+// Sizes are written the way the list already writes them: 6*19 for chip board and dry wall, 6x19 for the SDS screws
+const tidySizeName = (name, category) => {
+  const m = String(name).trim().match(/^(\d+(?:\.\d+)?)\s*[x*\u00d7X]\s*(\d+(?:\.\d+)?)$/);
+  if (!m) return String(name).trim();
+  const num = v => String(Number(v));
+  return `${num(m[1])}${String(category).startsWith('SDS') ? 'x' : '*'}${num(m[2])}`;
+};
 const stockText = (boxes, perCarton) => `${fmt(boxes)} ${t('boxShort')} (${fmt(Math.floor(boxes / perCarton))} ${t('cartoonWord')})`;
 const kgOf = s => s.stockBoxes * s.boxWeightKg;
 const looseOf = s => s.stockBoxes % s.boxesPerCartoon;
@@ -2230,10 +2347,11 @@ window.setView = function (v = isFull() ? 'basic' : 'full') {
 
 function buildCategoryControls() {
   $('category-tabs').innerHTML =
-    `<button type="button" class="chip" data-cat="ALL" onclick="setCategory('ALL')" data-i18n="all"></button>` +
-    CATEGORIES.map(c => `<button type="button" class="chip" data-cat="${c.key}" onclick="setCategory('${c.key}')">${c.chip}</button>`).join('');
-  const opts = CATEGORIES.map(c => `<option value="${c.key}">${c.label}</option>`).join('');
-  $('input-category').innerHTML = opts;
+    `<button type="button" class="chip" data-cat="ALL" onclick="setCategory('ALL')" data-i18n="all">${t('all')}</button>` +
+    CATEGORIES.map(c => `<button type="button" class="chip" data-cat="${esc(c.key)}" onclick="setCategory(this.dataset.cat)">${esc(c.chip)}</button>`).join('');
+  const keep = $('input-category').value;
+  $('input-category').innerHTML = CATEGORIES.map(c => `<option value="${esc(c.key)}">${esc(c.label)}</option>`).join('');
+  if (keep) $('input-category').value = keep;
 }
 
 window.setCategory = function (cat) {
@@ -2362,7 +2480,7 @@ const STOCK_COLS = [['name', 'thSize'], ['cat', 'thCategory'], ['finish', 'label
 let lastStockList = [];
 function sortVal(s, k) {
   switch (k) {
-    case 'name': return s.name;
+    case 'name': return sizeNums(s.name).reduce((n, v, i) => n + v / 1000 ** i, 0); // 6*19 = 6.019
     case 'cat': return CATEGORIES.findIndex(c => c.key === s.category);
     case 'finish': return FINISHES.indexOf(s.finish);
     case 'pieces': return s.pieces;
@@ -2380,7 +2498,7 @@ function applySort(list) {
   const { k, dir } = stockSort;
   return [...list].sort((a, b) => {
     const x = sortVal(a, k), y = sortVal(b, k);
-    return (typeof x === 'string' ? x.localeCompare(y, undefined, { numeric: true }) : x - y) * dir || a.name.localeCompare(b.name, undefined, { numeric: true });
+    return (typeof x === 'string' ? x.localeCompare(y, undefined, { numeric: true }) : x - y) * dir || cmpSize(a, b);
   });
 }
 // First tap sorts up, second down, third back to the category order
@@ -2657,7 +2775,7 @@ window.closeSizeModal = () => $('size-modal').close();
 
 window.saveSize = async function (e) {
   e.preventDefault();
-  const category = $('input-category').value, name = $('input-size-name').value.trim();
+  const category = $('input-category').value, name = tidySizeName($('input-size-name').value, $('input-category').value);
   const finish = $('input-finish').value;
   const id = $('edit-size-id').value || `${category.toLowerCase().replace(/\W+/g, '_')}_${name.replace(/\W+/g, '_')}${finish ? '_' + finish.toLowerCase() : ''}_${Date.now().toString(36)}`;
   const data = {
@@ -2835,8 +2953,7 @@ async function buildSales({ vendor, from, to }) {
     d.entries++; d.boxes += boxes; d.kg += kg;
     byDay.set(dk, d);
   }
-  const catIdx = e => CATEGORIES.findIndex(c => c.key === e.category);
-  const items = [...bySize.values()].sort((a, b) => catIdx(a) - catIdx(b) || a.name.localeCompare(b.name, undefined, { numeric: true }) || FINISHES.indexOf(a.finish) - FINISHES.indexOf(b.finish));
+  const items = [...bySize.values()].sort(cmpSize);
   const total = items.reduce((n, e) => ({ boxes: n.boxes + e.boxes, kg: n.kg + e.kg, cartons: n.cartons + e.cartons, pieces: n.pieces + e.pieces }), { boxes: 0, kg: 0, cartons: 0, pieces: 0 });
   return { vendor: { ...vendor }, from, to, items, total, days: [...byDay.values()].sort((a, b) => a.day - b.day), entries: rows.length };
 }
@@ -2847,7 +2964,9 @@ function periodText(r) {
 }
 function salesSheet(r) {
   const now = Date.now(), v = r.vendor;
-  const cats = CATEGORIES.map(c => ({ c, items: r.items.filter(e => e.category === c.key) })).filter(g => g.items.length);
+  // a size that was sold and later deleted may leave a category that is no longer on the list: keep it in the report
+  const known = new Set(CATEGORIES.map(c => c.key)), gone = [...new Set(r.items.map(e => e.category).filter(k => k && !known.has(k)))].map(k => ({ key: k, label: labelOfKey(k) }));
+  const cats = [...CATEGORIES, ...gone].map(c => ({ c, items: r.items.filter(e => e.category === c.key) })).filter(g => g.items.length);
   const sum = (items, f) => items.reduce((n, e) => n + f(e), 0);
   const bars = cats.map(({ c, items }) => ({ label: c.label, value: sum(items, e => e.boxes), text: `${signed(sum(items, e => e.boxes))} ${t('boxShort')} · ${fmt1(sum(items, e => e.kg))} KG` }));
   const cell = (n, f = signed) => `<td class="n${n < 0 ? ' neg' : ''}">${n === 0 && f === fmt1 ? '–' : f(n)}</td>`;
@@ -2973,7 +3092,7 @@ async function loadPdf() {
 
 function makeLine(it) {
   const m = readerMod.matchProduct(it.desc, sizes), kind = readerMod.unitKind(it.unit);
-  const line = { desc: it.desc, qty: it.qty ?? 0, unit: it.unit, kind: kind || 'box', unitAssumed: !kind, status: m.status, candidates: m.candidates, auto: m.pick ?? '', pickId: m.pick ?? '', notes: m.notes, askPieces: m.pieces, boxes: 0, touched: false, tick: false, conv: null };
+  const line = { desc: it.desc, qty: it.qty ?? 0, unit: it.unit, kind: kind || 'box', unitAssumed: !kind, status: m.status, candidates: m.candidates, auto: m.pick ?? '', pickId: m.pick ?? '', notes: m.notes, askPieces: m.pieces, boxes: 0, touched: false, tick: false, conv: null, added: false };
   lineBoxes(line);
   line.tick = m.status === 'exact' && line.boxes > 0;
   return line;
@@ -3050,7 +3169,7 @@ function sizeOption(s) { return `<option value="${esc(s.id)}">${esc(s.name)}${s.
 function sizeSelectHtml(line) {
   const cands = line.candidates.map(id => sizes.find(s => s.id === id)).filter(Boolean);
   const rest = sizes.filter(s => !line.candidates.includes(s.id));
-  return `<option value="">${t(line.status === 'pick' ? 'lnChoose' : 'lnSkip')}</option>${cands.length ? `<optgroup label="${t('lnMaybe')}">${cands.map(sizeOption).join('')}</optgroup>` : ''}<optgroup label="${t('lnAll')}">${rest.map(sizeOption).join('')}</optgroup>`;
+  return `<option value="">${t(line.status === 'pick' ? 'lnChoose' : 'lnSkip')}</option><option value="__new">+ ${t('lnAddSize')}</option>${cands.length ? `<optgroup label="${t('lnMaybe')}">${cands.map(sizeOption).join('')}</optgroup>` : ''}<optgroup label="${t('lnAll')}">${rest.map(sizeOption).join('')}</optgroup>`;
 }
 function unitSelectHtml(line) {
   return ['box', 'carton', 'kg', 'pcs'].map(k => `<option value="${k}">${unitLabel(k)}</option>`).join('') + (line.kind === 'other' ? `<option value="other">${esc(line.unit)}</option>` : '');
@@ -3100,6 +3219,7 @@ function lineNotes(card, l, lv) {
     if (l.notes.includes('piecesDiffer') && size) out.push([tf('lnPiecesDiffer', { n: l.askPieces, m: size.pieces }), 'warn']);
     if (l.notes.includes('noCategory')) out.push([t('lnNoCategory'), 'warn']);
   }
+  if (l.added) out.push([t('lnAdded'), 'info']);
   if (l.conv?.note === 'noWeight') out.push([t('lnNoWeight'), 'bad']);
   else if (l.conv?.note === 'unitOther') out.push([tf('lnUnitOther', { u: l.unit }), 'warn']);
   else if (!l.touched && size && l.conv) {
@@ -3127,7 +3247,7 @@ function footHtml(card, v) {
       <button type="button" class="btn btn-primary" data-act="apply" ${v.ready ? '' : 'disabled'}>${ico(sale ? 'package-minus' : 'package-plus')}<span>${t(card.state === 'applying' ? 'billApplying' : 'billApply')}</span></button></div>`;
 }
 
-const setIf = (el, prop, val) => { if (el && el[prop] !== val && document.activeElement !== el) el[prop] = val; };
+const setIf = (el, prop, val) => { if (el && el[prop] !== val && (document.activeElement !== el || el.tagName === 'SELECT')) el[prop] = val; };
 // Only touch the page when the text really changed. A button that is replaced between mouse down and mouse up swallows the click (typing a number, then pressing Update stock).
 const setHtml = (el, html) => { if (el._h !== html) { el.innerHTML = html; el._h = html; } };
 // Updates the numbers and notes of a bill on screen without replacing the fields the owner is typing in
@@ -3151,11 +3271,12 @@ function patchCard(card) {
     row.classList.toggle('off', !lv.on);
     row.classList.toggle('bad', lv.tooMany);
     setIf(row.querySelector('[data-k="tick"]'), 'checked', !!l.tick);
+    setHtml(row.querySelector('[data-k="size"]'), sizeSelectHtml(l)); // a size added here or on another phone shows up at once
     setIf(row.querySelector('[data-k="size"]'), 'value', l.pickId);
     setIf(row.querySelector('[data-k="unit"]'), 'value', l.kind);
     setIf(row.querySelector('[data-k="qty"]'), 'value', String(l.qty));
     setIf(row.querySelector('[data-k="boxes"]'), 'value', String(l.boxes));
-    setHtml(row.querySelector('.c-note'), lineNotes(card, l, lv).map(([text, lvl]) => `<p class="ln ${lvl}">${esc(text)}</p>`).join(''));
+    setHtml(row.querySelector('.c-note'), lineNotes(card, l, lv).map(([text, lvl]) => `<p class="ln ${lvl}">${esc(text)}</p>`).join('') + (!l.pickId && l.status === 'none' ? `<button type="button" class="btn btn-quiet btn-xs" data-act="newsize">+ ${t('lnAddBtn')}</button>` : ''));
     setHtml(row.querySelector('.c-stock-v'), lv.size && card.direction ? `${fmt(lv.now)} <span class="arrow">\u2192</span> <b class="${lv.tooMany ? 'bad' : ''}">${fmt(lv.after)}</b>` : '<span class="muted">–</span>');
   });
   setHtml(el.querySelector('.bill-foot'), footHtml(card, v));
@@ -3206,8 +3327,9 @@ function onCardEdit(e) {
   const row = el.closest('.bl'), k = el.dataset.k, f = el.dataset.f;
   if (row && k) {
     const l = card.lines[Number(row.dataset.n)];
+    if (k === 'size' && el.value === '__new') { el.value = l.pickId; openBillSize(card.uid, Number(row.dataset.n)); return; }
     if (k === 'tick') l.tick = el.checked;
-    else if (k === 'size') { l.pickId = el.value; l.touched = false; lineBoxes(l); l.tick = !!el.value && l.boxes > 0; }
+    else if (k === 'size') { l.pickId = el.value; l.added = false; l.touched = false; lineBoxes(l); l.tick = !!el.value && l.boxes > 0; }
     else if (k === 'qty') { l.qty = Math.max(0, parseFloat(el.value) || 0); l.touched = false; lineBoxes(l); }
     else if (k === 'unit') { l.kind = el.value; l.unitAssumed = false; l.touched = false; lineBoxes(l); }
     else if (k === 'boxes') { l.boxes = Math.max(0, Math.floor(Number(el.value) || 0)); l.touched = true; if (l.boxes > 0 && l.pickId) l.tick = true; }
@@ -3234,15 +3356,89 @@ function wireBills() {
     const cardEl = b.closest('.bill'), card = cardEl && cards.find(c => c.uid === Number(cardEl.dataset.uid));
     const act = b.dataset.act;
     if (act === 'dir' && card?.state === 'review') { card.direction = b.dataset.d; card.ack = false; patchCard(card); }
+    else if (act === 'newsize' && card?.state === 'review') openBillSize(card.uid, Number(b.closest('.bl').dataset.n));
     else if (act === 'apply' && card) applyCard(card);
     else if ((act === 'remove' || act === 'close') && card && card.state !== 'applying') { cards = cards.filter(c => c !== card); billsDirty = true; renderBills(); }
     else if (act === 'back') askUndoBill(b);
   });
+  $('bs-category').addEventListener('input', () => { $('bs-name').value = tidySizeName($('bs-name').value, categoryFromInput($('bs-category').value)); });
   const drop = $('bill-drop');
   ['dragenter', 'dragover'].forEach(n => addEventListener(n, e => { if (e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); drop.classList.add('over'); } }));
   ['dragleave', 'drop'].forEach(n => addEventListener(n, e => { if (n === 'dragleave' && e.relatedTarget) return; drop.classList.remove('over'); }));
   addEventListener('drop', e => { if (e.dataTransfer?.files?.length) { e.preventDefault(); switchTab('bills'); pickBillFiles(e.dataTransfer.files); } });
   $('bill-file').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; pickBillFiles(files); });
+}
+
+// A product on the bill that is not in the stock list: add it as a new size, then use it for the line
+let billSizeFor = null;
+window.openBillSize = function (uid, n) {
+  const card = cards.find(c => c.uid === uid), l = card?.lines[n];
+  if (!l || !readerMod) return;
+  billSizeFor = { uid, n };
+  const g = readerMod.guessNewSize(l.desc, sizes), cat = g.category;
+  $('billsize-form').reset();
+  $('bs-title').textContent = t('bsTitle');
+  $('bs-from-label').textContent = t('bsFrom');
+  $('bs-from').textContent = l.desc;
+  $('bs-cats').innerHTML = CATEGORIES.map(c => `<option value="${esc(c.label)}">`).join('');
+  $('bs-category').value = CATEGORIES.some(c => c.key === cat) ? catLabel(cat) : labelOfKey(cat);
+  $('bs-category').placeholder = t('bsPickCat');
+  $('bs-finish').value = FINISHES.includes(g.finish) ? g.finish : '';
+  $('bs-name').value = tidySizeName(g.name, categoryFromInput(cat));
+  $('bs-pieces').value = g.pieces ?? '';
+  $('bs-weight').value = '';
+  $('bs-cpb').value = 24;
+  $('bs-stock').value = 0;
+  $('bs-hint').textContent = `${t('bsHint')} ${t('bsWeightHint')}`;
+  $('bs-save').textContent = t('bsAdd');
+  $('billsize-modal').showModal();
+};
+window.closeBillSize = () => $('billsize-modal').close();
+const sameSizeName = (a, b) => { const x = sizeNums(a), y = sizeNums(b); return x.length ? x.join('x') === y.join('x') : String(a).toLowerCase() === String(b).toLowerCase(); };
+
+window.saveBillSize = async function (e) {
+  e.preventDefault();
+  const ctx = billSizeFor, card = ctx && cards.find(c => c.uid === ctx.uid), l = card?.lines[ctx.n];
+  if (!l || card.state !== 'review') { closeBillSize(); return; }
+  const category = categoryFromInput($('bs-category').value), finish = $('bs-finish').value, name = tidySizeName($('bs-name').value, category);
+  if (!category || !name) return;
+  const btn = $('bs-save');
+  btn.disabled = true;
+  try {
+    // The same size may already be there (another finish spelling, or added a minute ago on another phone): use it, never make a twin
+    let size = sizes.find(s => s.category === category && (s.finish || '') === finish && sameSizeName(s.name, name));
+    const existed = !!size;
+    if (!size) {
+      const slug = v => v.toLowerCase().replace(/\W+/g, '_').replace(/^_+|_+$/g, '');
+      const id = [slug(category), slug(name), slug(finish), Date.now().toString(36)].filter(Boolean).join('_');
+      const data = { category, name, finish, pieces: parseInt($('bs-pieces').value, 10), boxWeightKg: parseFloat($('bs-weight').value) || 0, boxesPerCartoon: parseInt($('bs-cpb').value, 10) || 24, stockBoxes: Math.max(0, parseInt($('bs-stock').value, 10) || 0), lowStockThresholdCartoons: 5 };
+      await writeSize(id, data);
+      size = sizes.find(s => s.id === id);
+      if (!size) { size = { id, ...data }; sizes.push(size); sortSizes(); } // the re-read did not come back yet
+    }
+    closeBillSize();
+    Object.assign(l, { pickId: size.id, auto: size.id, status: 'exact', candidates: [size.id], notes: [], added: !existed, touched: false });
+    lineBoxes(l);
+    l.tick = l.boxes > 0;
+    card.ack = false;
+    rematchOpenLines();
+    renderBills();
+    showToast(t(existed ? 'toastSizeExists' : 'toastSizeAdded'));
+  } catch (err) { console.error(err); showToast(t('toastError'), true); }
+  finally { btn.disabled = false; }
+};
+// Other open bill lines that had no size may fit the stock list now
+function rematchOpenLines() {
+  for (const card of cards) {
+    if (card.state !== 'review') continue;
+    for (const l of card.lines) {
+      if (l.pickId || l.touched || (l.status !== 'none' && l.status !== 'pick')) continue;
+      const m = readerMod.matchProduct(l.desc, sizes);
+      Object.assign(l, { status: m.status, candidates: m.candidates, auto: m.pick ?? '', pickId: m.pick ?? '', notes: m.notes, askPieces: m.pieces });
+      lineBoxes(l);
+      l.tick = m.status === 'exact' && l.boxes > 0;
+    }
+  }
 }
 
 // One database call for the whole bill. Without Supabase (this device only) the same rules run here.
