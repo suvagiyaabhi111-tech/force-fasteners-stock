@@ -414,6 +414,18 @@ input[type="checkbox"] { width: 22px; height: 22px; padding: 0; border-radius: 4
 .alert.warn { background: var(--note-bg); color: var(--gold-text); }
 .alert.bad { background: var(--low-bg); color: var(--low); }
 .alert.good { background: var(--ok-bg); color: var(--ok); }
+.bk-line { font-size: 14px; line-height: 1.5; color: var(--text-2); }
+#bk-status[data-s="late"] .bk-line, #bk-status[data-s="err"] .bk-line { color: var(--low); font-weight: 600; }
+#bk-status[data-s="ok"] .bk-line { color: var(--ok); font-weight: 600; }
+#bk-remind { margin-bottom: 4px; align-items: center; }
+#bk-remind span { flex: 1; }
+#bk-remind[hidden] { display: none; }
+.bk-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); }
+.bk-cmp { display: grid; grid-template-columns: 1fr auto auto; gap: 4px 16px; font-size: 13px; }
+.bk-cmp b { text-align: right; font-weight: 600; color: var(--navy); }
+.bk-cmp .head { font-size: 12px; color: var(--text-3); font-weight: 600; text-align: right; }
+.bk-ack { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; font-weight: 600; color: var(--navy); cursor: pointer; }
+.bk-ack input { margin-top: 3px; }
 .alert .ack { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-weight: 600; cursor: pointer; }
 .bill-foot { display: grid; gap: 12px; }
 .bill-sum { font-size: 14px; font-weight: 600; color: var(--navy); }
@@ -754,6 +766,7 @@ html[data-view="basic"] .picked .stock-main { display: none; }
   <section id="tab-dashboard" class="tab active">
     <div class="stock-grid">
       <div class="stock-main">
+        <div id="bk-remind" class="alert warn owner-only" hidden role="status"><svg class="i" aria-hidden="true"><use href="#i-triangle-alert"/></svg><span id="bk-remind-text"></span><button type="button" class="link-btn" onclick="switchTab('backup')" data-i18n="bk_open"></button></div>
         <div class="page-head">
           <h2 data-i18n="tabStock"></h2>
           <dl class="facts">
@@ -942,11 +955,34 @@ html[data-view="basic"] .picked .stock-main { display: none; }
       <button type="button" class="mrow with-ico" onclick="exportStockCsv()"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span><span class="mrow-name" data-i18n="m_csv"></span><span class="mrow-sub" data-i18n="m_csvSub"></span></span></button>
       <button type="button" class="mrow with-ico owner-only" id="import-btn"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg><span><span class="mrow-name" data-i18n="r_importTitle"></span><span class="mrow-sub" data-i18n="r_importHelp"></span><span id="import-out" class="mrow-sub strong" role="status"></span></span></button>
       <input type="file" id="import-file" accept=".json,application/json" hidden>
+      <button type="button" class="mrow with-ico owner-only" id="more-backup" onclick="switchTab('backup')"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span><span class="mrow-name" data-i18n="bk_title"></span><span class="mrow-sub" data-i18n="bk_menuSub"></span></span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
     </div>
     <div class="card panel menu">
       <button type="button" class="mrow with-ico" id="view-switch" onclick="setView()"><svg class="i" aria-hidden="true"><use href="#i-layout-grid"/></svg><span><span class="mrow-name" id="view-label"></span><span class="mrow-sub" data-i18n="m_view"></span></span></button>
       <button type="button" class="mrow with-ico owner-only" id="sign-out" onclick="signOut()"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span><span class="mrow-name"><span data-i18n="signOut"></span><span class="undo-tag" data-i18n="roleOwner"></span></span><span class="mrow-sub" data-i18n="m_owner"></span></span></button>
       <button type="button" class="mrow with-ico low full-only" onclick="openResetModal()"><svg class="i" aria-hidden="true"><use href="#i-rotate-ccw"/></svg><span><span class="mrow-name" data-i18n="resetBannerTitle"></span><span class="mrow-sub" data-i18n="resetBannerSub"></span></span></button>
+    </div>
+  </section>
+
+  <!-- Backup (owner only), opened from More -->
+  <section id="tab-backup" class="tab owner-only">
+    <button type="button" class="link-btn crumb" onclick="switchTab('more')"><svg class="i back" aria-hidden="true"><use href="#i-chevron-right"/></svg><span data-i18n="tabMore"></span></button>
+    <div class="page-head"><h2 data-i18n="bk_title"></h2></div>
+    <div class="card stack" id="bk-status" data-s="none">
+      <p id="bk-status-text" class="bk-line" role="status"></p>
+      <div><button type="button" id="bk-now" class="btn btn-quiet btn-sm"><svg class="i" aria-hidden="true"><use href="#i-rotate-ccw"/></svg><span data-i18n="bk_now"></span></button></div>
+    </div>
+    <div class="card stack">
+      <h3 class="h3" data-i18n="bk_fileTitle"></h3>
+      <p class="sub" data-i18n="bk_fileHelp"></p>
+      <p id="bk-file-last" class="bk-line" role="status"></p>
+      <div><button type="button" id="bk-save" class="btn btn-primary btn-sm"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="bk_saveFile"></span></button></div>
+    </div>
+    <div class="card panel">
+      <div class="panel-head"><h3 class="h3" data-i18n="bk_copies"></h3></div>
+      <div id="bk-list"></div>
+      <button type="button" class="mrow with-ico" id="bk-file-btn"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg><span><span class="mrow-name" data-i18n="bk_restoreFile"></span><span class="mrow-sub" data-i18n="bk_restoreFileHelp"></span></span></button>
+      <input type="file" id="bk-file-in" accept=".json,application/json" hidden>
     </div>
   </section>
 
@@ -1157,6 +1193,25 @@ html[data-view="basic"] .picked .stock-main { display: none; }
       <button type="submit" class="btn btn-primary" id="rate-save" data-i18n="save"></button>
     </div>
   </form>
+</dialog>
+
+<!-- Restore a copy or a file (owner only) -->
+<dialog id="restore-modal" aria-labelledby="rs-title">
+  <div class="dlg-body">
+    <div class="dlg-head">
+      <h3 id="rs-title" class="low"><svg class="i" aria-hidden="true"><use href="#i-triangle-alert"/></svg><span data-i18n="bk_restoreTitle"></span></h3>
+      <button type="button" class="icon-btn" id="rs-close" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <p id="rs-from" class="h3"></p>
+    <div id="rs-cmp" class="bk-cmp"></div>
+    <p data-i18n="bk_restoreWarn" style="line-height:1.6"></p>
+    <label class="bk-ack"><input type="checkbox" id="rs-ack"><span data-i18n="bk_ack"></span></label>
+    <p id="rs-err" class="ln bad" role="alert" hidden></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn btn-quiet" id="rs-cancel" autofocus data-i18n="cancel"></button>
+      <button type="button" class="btn btn-danger solid" id="rs-go" disabled data-i18n="bk_restoreGo"></button>
+    </div>
+  </div>
 </dialog>
 
 <!-- Confirm reset -->
@@ -1378,6 +1433,57 @@ const I18N = {
         r_importDone: "{n} પાર્ટી ઉમેરી કે બદલી, {s} ખાસ ભાવ.",
         r_importSkip: "{k} ખાસ ભાવ છોડ્યા, કારણ કે તે સાઇઝ અહીં નથી.",
         r_importBad: "આ ફાઇલ Rate Book નું બેકઅપ નથી.",
+        bk_title: "બેકઅપ",
+        bk_menuSub: "બધા ડેટાની નકલ દર રાત્રે સચવાય છે. કંઈ બગડે તો પાછી લાવી શકો.",
+        bk_statusOk: "દર રાત્રે નકલ સચવાય છે. છેલ્લી નકલ: {when}.",
+        bk_statusNone: "હજી કોઈ નકલ નથી. પહેલી નકલ આજે રાત્રે બનશે. હમણાં જોઈતી હોય તો \"હમણાં બેકઅપ લો\" દબાવો.",
+        bk_statusLate: "{when} પછી રાતની નકલ બની નથી. \"હમણાં બેકઅપ લો\" દબાવો.",
+        bk_statusErr: "છેલ્લી રાતની નકલ બની નહીં. \"હમણાં બેકઅપ લો\" દબાવીને ફરી કરો.",
+        bk_now: "હમણાં બેકઅપ લો",
+        bk_nowDone: "બેકઅપ લેવાઈ ગયો.",
+        bk_nowSame: "{when} પછી કંઈ બદલાયું નથી, એટલે નવી નકલની જરૂર નથી.",
+        bk_same: "{when} સુધી કંઈ બદલાયું નથી",
+        bk_fileTitle: "બેકઅપ ફાઇલ",
+        bk_fileHelp: "આ નકલો Supabase માં છે. ફાઇલ પણ તમારા ફોન, Drive કે WhatsApp માં સાચવી રાખો, જેથી Supabase જાય તો પણ બધું તમારી પાસે રહે.",
+        bk_saveFile: "બેકઅપ ફાઇલ સાચવો",
+        bk_shareFile: "ફાઇલ મોકલો",
+        bk_fileLast: "છેલ્લી ફાઇલ: {when}.",
+        bk_fileNever: "હજી એક પણ ફાઇલ સાચવી નથી.",
+        bk_remind: "તમારી બેકઅપ ફાઇલ {d} દિવસ જૂની છે. નવી સાચવો.",
+        bk_remindNever: "તમે હજી બેકઅપ ફાઇલ સાચવી નથી.",
+        bk_remindLate: "રાતની નકલ બની નથી. બેકઅપ ખોલીને જુઓ.",
+        bk_open: "ખોલો",
+        bk_copies: "સચવાયેલી નકલો",
+        bk_kindAuto: "રાતની નકલ",
+        bk_kindManual: "તમે લીધેલી નકલ",
+        bk_kindBefore: "પાછું લાવતા પહેલાંની નકલ",
+        bk_summary: "સાઇઝ {s}, ફેરફાર {h}, પાર્ટી {c}",
+        bk_restore: "પાછું લાવો",
+        bk_restoreFile: "ફાઇલમાંથી પાછું લાવો",
+        bk_restoreFileHelp: "પહેલાં સાચવેલી બેકઅપ ફાઇલ પસંદ કરો.",
+        bk_restoreTitle: "આ નકલ પાછી લાવવી છે?",
+        bk_restoreFrom: "{when} ની નકલ",
+        bk_restoreWarn: "આ નકલ પછી જે બદલાયું છે તે બધું જશે. પહેલાં આજના ડેટાની નકલ સચવાશે, એટલે પાછા જઈ શકાશે.",
+        bk_cmpNow: "અત્યારે",
+        bk_cmpThen: "નકલમાં",
+        bk_t_sizes: "સાઇઝ",
+        bk_t_vendors: "પાર્ટી",
+        bk_t_bills: "બિલ",
+        bk_t_history: "સ્ટોકના ફેરફાર",
+        bk_t_lists: "ભાવ લિસ્ટ",
+        bk_t_items: "પ્રોડક્ટ",
+        bk_t_prices: "ભાવ",
+        bk_t_customers: "પાર્ટીના ભાવ સેટિંગ",
+        bk_t_special: "ખાસ ભાવ",
+        bk_ack: "હું સમજું છું કે પછીના ફેરફાર જશે",
+        bk_restoreGo: "પાછું લાવો",
+        bk_restoring: "પાછું લાવવાનું ચાલુ છે",
+        bk_restored: "પાછું આવી ગયું. પહેલાંના ડેટાની નકલ પણ સચવાઈ છે.",
+        bk_restoreErr: "પાછું લાવી શકાયું નહીં. કંઈ બદલાયું નથી.",
+        bk_fileBad: "આ Force Fasteners ની બેકઅપ ફાઇલ નથી.",
+        bk_saved: "બેકઅપ ફાઇલ સચવાઈ.",
+        bk_tapAgain: "ફાઇલ તૈયાર છે. ફરી \"ફાઇલ મોકલો\" દબાવો.",
+        bk_loadErr: "બેકઅપ લોડ થયા નહીં.",
         toastTakenElsewhere: "બીજા ફોનથી આ સ્ટોક બદલાયો. નવો આંકડો જોઈને ફરી કરો.",
         tabVendors: "પાર્ટી",
         openFull: "લેપટોપ વર્ઝન ખોલો",
@@ -1755,6 +1861,57 @@ const I18N = {
         r_importDone: "{n} customers added or updated, {s} special rates.",
         r_importSkip: "{k} special rates were left out because that size is not in this app.",
         r_importBad: "This isn't a Rate Book backup.",
+        bk_title: "Backup",
+        bk_menuSub: "A copy of everything is saved every night. Bring it back if something goes wrong.",
+        bk_statusOk: "A copy is saved every night. Last copy: {when}.",
+        bk_statusNone: "No copy yet. The first one is made tonight. For one now, tap Back up now.",
+        bk_statusLate: "No nightly copy since {when}. Tap Back up now.",
+        bk_statusErr: "The last nightly copy failed. Tap Back up now to try again.",
+        bk_now: "Back up now",
+        bk_nowDone: "Backed up.",
+        bk_nowSame: "Nothing has changed since {when}, so no new copy was needed.",
+        bk_same: "Nothing changed until {when}",
+        bk_fileTitle: "Backup file",
+        bk_fileHelp: "These copies are inside Supabase. Save a file to your phone, Drive or WhatsApp as well, so you keep everything even if Supabase is lost.",
+        bk_saveFile: "Save backup file",
+        bk_shareFile: "Share the file",
+        bk_fileLast: "Last file saved: {when}.",
+        bk_fileNever: "No file saved yet.",
+        bk_remind: "Your backup file is {d} days old. Save a new one.",
+        bk_remindNever: "You have not saved a backup file yet.",
+        bk_remindLate: "The nightly copy has not run. Open Backup to check.",
+        bk_open: "Open",
+        bk_copies: "Saved copies",
+        bk_kindAuto: "Night copy",
+        bk_kindManual: "Taken by you",
+        bk_kindBefore: "Before a restore",
+        bk_summary: "Sizes {s}, changes {h}, customers {c}",
+        bk_restore: "Restore",
+        bk_restoreFile: "Restore from a file",
+        bk_restoreFileHelp: "Pick a backup file you saved earlier.",
+        bk_restoreTitle: "Restore this copy?",
+        bk_restoreFrom: "Copy of {when}",
+        bk_restoreWarn: "Everything changed after this copy will be removed. A copy of today's data is saved first, so you can go back.",
+        bk_cmpNow: "Now",
+        bk_cmpThen: "In the copy",
+        bk_t_sizes: "Sizes",
+        bk_t_vendors: "Customers",
+        bk_t_bills: "Bills",
+        bk_t_history: "Stock changes",
+        bk_t_lists: "Price lists",
+        bk_t_items: "Products",
+        bk_t_prices: "Prices",
+        bk_t_customers: "Customer rate settings",
+        bk_t_special: "Special rates",
+        bk_ack: "I understand that later changes will be removed",
+        bk_restoreGo: "Restore",
+        bk_restoring: "Restoring",
+        bk_restored: "Restored. A copy of the data from before is saved too.",
+        bk_restoreErr: "The restore did not work. Nothing was changed.",
+        bk_fileBad: "This is not a Force Fasteners backup file.",
+        bk_saved: "Backup file saved.",
+        bk_tapAgain: "The file is ready. Tap \"Share the file\".",
+        bk_loadErr: "Could not load the backups.",
         toastTakenElsewhere: "Another phone just changed this stock. Check the new number and try again.",
         tabVendors: "Customers",
         openFull: "Open the laptop version",
@@ -2161,7 +2318,7 @@ const hot = self.claude?.hot;
 const root = document.documentElement;
 if (!root.dataset.view) root.dataset.view = innerWidth >= 900 ? 'full' : 'basic';
 const isFull = () => root.dataset.view === 'full';
-const PARENT_TAB = { history: 'more' }; // opened from another tab, which stays lit in the menu
+const PARENT_TAB = { history: 'more', backup: 'more' }; // opened from another tab, which stays lit in the menu
 let picked = ''; // the size that is open for counting, adding and deducting
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -2556,7 +2713,10 @@ async function connect(saved) {
   sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') location.reload(); }); // signed out or sign-in no longer valid: ask again
   watch();
   await refresh().catch(err => { failed(err); sizes = []; loaded = true; renderAll(); });
-  if (ownerOnly()) loadRates().then(renderAll).catch(err => console.error('Rates:', err));
+  if (ownerOnly()) {
+    loadRates().then(renderAll).catch(err => console.error('Rates:', err));
+    loadBackups().catch(err => console.error('Backups:', err)); // the Stock screen reminds the owner when a backup file is due
+  }
 }
 
 // ---------- Rendering ----------
@@ -2568,6 +2728,7 @@ function renderAll() {
   renderCustomers();
   try { renderBills(); } catch (err) { console.error('Bills screen:', err); } // a problem here must never stop the stock screens
   try { renderRates(); } catch (err) { console.error('Rates screens:', err); }
+  try { if (BK.loaded) renderBackup(); } catch (err) { console.error('Backup screen:', err); }
   if (currentTab === 'history') loadHistoryDesk();
   $('view-label').textContent = t(isFull() ? 'openBasic' : 'openFull');
   persist();
@@ -2575,12 +2736,13 @@ function renderAll() {
 
 window.switchTab = function (tabId) {
   const role = root.dataset.role; // set a moment after the first screen
-  if ((tabId === 'rates' && role && role !== 'owner') || (tabId === 'customers' && role !== 'owner' && !isFull())) tabId = 'dashboard';
+  if (((tabId === 'rates' || tabId === 'backup') && role && role !== 'owner') || (tabId === 'customers' && role !== 'owner' && !isFull())) tabId = 'dashboard';
   if (tabId === 'rates' || tabId === 'customers') showRatesTab();
   currentTab = tabId;
   document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.id === `tab-${tabId}`));
   document.querySelectorAll('.nav button').forEach(b => b.id === `nav-${PARENT_TAB[tabId] ?? tabId}` ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (tabId === 'history') loadHistoryDesk();
+  if (tabId === 'backup' && ownerOnly()) loadBackups().catch(err => { console.error('Backups:', err); showToast(t('bk_loadErr'), true); });
   window.scrollTo({ top: 0 });
   persist();
 };
@@ -3419,6 +3581,163 @@ async function importBackup(file) {
   }
 }
 
+// ---------- Backup (owner only) ----------
+// Every night the database saves a copy of all its tables (ff_take_backup, supabase/setup.sql). The owner sees the copies here, saves a file
+// (the copy that lives outside Supabase) and can put a copy or a file back. The database refuses anybody but an owner; hiding is only for looks.
+const BK = { info: null, list: [], loaded: false, busy: false, ready: null, ask: null };
+const BK_APP = 'force-fasteners-backup';
+const BK_TABLES = [['ff_sizes', 'bk_t_sizes'], ['ff_vendors', 'bk_t_vendors'], ['ff_bills', 'bk_t_bills'], ['ff_history', 'bk_t_history'], ['ff_rate_lists', 'bk_t_lists'], ['ff_rate_items', 'bk_t_items'], ['ff_rate_prices', 'bk_t_prices'], ['ff_customers', 'bk_t_customers'], ['ff_special_rates', 'bk_t_special']];
+const BK_FILE_DAYS = 7, BK_LATE_HOURS = 36; // remind after a week without a saved file; warn when the nightly copy is 36 hours behind
+
+const bkWhen = v => { const ts = new Date(v).getTime(); return Number.isNaN(ts) ? '' : whenText(ts); }; // the history's own day and time text
+const bkMid = v => currentLang === 'en' ? bkWhen(v).replace(/^./, c => c.toLowerCase()) : bkWhen(v); // inside a sentence: "since today, 2:00 am"
+// ok, late (no nightly copy for 36 hours), err (the last nightly try failed) or none (nothing saved yet)
+function backupState() {
+  const i = BK.info, ok = i?.last_ok_at ? Date.parse(i.last_ok_at) : 0;
+  if (i?.last_error_at && Date.parse(i.last_error_at) > ok) return 'err';
+  if (!ok) return 'none';
+  return Date.now() - ok > BK_LATE_HOURS * 36e5 ? 'late' : 'ok';
+}
+
+async function loadBackups() {
+  if (!ownerOnly()) return;
+  const [i, l] = await Promise.all([
+    sb.from('ff_backup_info').select('*').retry(false),
+    sb.from('ff_backups').select('id,taken_at,checked_at,kind,counts').order('taken_at', { ascending: false }).order('id', { ascending: false }).limit(80).retry(false)
+  ]);
+  for (const r of [i, l]) if (r.error) throw r.error;
+  BK.info = i.data[0] ?? null; BK.list = l.data; BK.loaded = true;
+  renderBackup();
+}
+
+function renderBackup() {
+  const st = backupState(), i = BK.info;
+  $('bk-status').dataset.s = st;
+  $('bk-status-text').textContent = st === 'ok' || st === 'late' ? tf(st === 'ok' ? 'bk_statusOk' : 'bk_statusLate', { when: st === 'ok' ? bkWhen(i.last_ok_at) : bkMid(i.last_ok_at) }) : t(st === 'err' ? 'bk_statusErr' : 'bk_statusNone');
+  $('bk-file-last').textContent = i?.last_file_at ? tf('bk_fileLast', { when: bkWhen(i.last_file_at) }) : t('bk_fileNever');
+  $('bk-save').querySelector('span').textContent = t(BK.ready ? 'bk_shareFile' : 'bk_saveFile');
+  $('bk-save').disabled = $('bk-now').disabled = BK.busy;
+  const kind = { auto: 'bk_kindAuto', manual: 'bk_kindManual', 'before-restore': 'bk_kindBefore' };
+  setHtml($('bk-list'), BK.list.map(r => {
+    const c = r.counts || {}, same = Date.parse(r.checked_at) - Date.parse(r.taken_at) > 12e4;
+    return `<div class="bk-row"><span><span class="mrow-name">${esc(bkWhen(r.taken_at))}<span class="undo-tag">${esc(t(kind[r.kind] ?? 'bk_kindAuto'))}</span></span>`
+      + `<span class="mrow-sub">${esc(tf('bk_summary', { s: fmt(c.ff_sizes ?? 0), h: fmt(c.ff_history ?? 0), c: fmt(c.ff_vendors ?? 0) }))}${same ? ` · ${esc(tf('bk_same', { when: bkMid(r.checked_at) }))}` : ''}</span></span>`
+      + `<button type="button" class="btn btn-quiet btn-sm" data-restore="${r.id}">${esc(t('bk_restore'))}</button></div>`;
+  }).join(''));
+  // The reminder on the Stock screen: a failing nightly copy first, then a missing or old file
+  const lf = i?.last_file_at ? Date.parse(i.last_file_at) : 0, age = Math.floor((Date.now() - lf) / 864e5);
+  const key = !BK.loaded ? '' : st === 'err' || st === 'late' ? 'bk_remindLate' : !lf ? 'bk_remindNever' : age >= BK_FILE_DAYS ? 'bk_remind' : '';
+  $('bk-remind').hidden = !key;
+  if (key) $('bk-remind-text').textContent = tf(key, { d: age });
+}
+
+// Take a copy now (or find that nothing changed since the last one)
+async function backupNow() {
+  if (BK.busy) return;
+  BK.busy = true; renderBackup();
+  try {
+    const { data: id, error } = await sb.rpc('ff_backup_now');
+    if (error) throw error;
+    const before = BK.list[0]?.id;
+    await loadBackups();
+    const row = BK.list.find(r => r.id === id);
+    showToast(row && id === before ? tf('bk_nowSame', { when: bkMid(row.taken_at) }) : t('bk_nowDone'));
+  } catch (err) { console.error('Backup:', err); showToast(t('toastError'), true); }
+  finally { BK.busy = false; renderBackup(); }
+}
+
+// The file is a fresh copy of everything. On a phone it goes through the share sheet (WhatsApp, Drive, email); on a laptop it is downloaded.
+// A phone allows the share sheet only soon after a tap, so a slow first try keeps the file and asks for a second tap.
+async function saveBackupFile() {
+  if (BK.busy) return;
+  BK.busy = true; renderBackup();
+  try {
+    if (!BK.ready) {
+      const { data: id, error } = await sb.rpc('ff_backup_now');
+      if (error) throw error;
+      const { data: rows, error: e2 } = await sb.from('ff_backups').select('id,taken_at,counts,data').eq('id', id).retry(false);
+      if (e2) throw e2;
+      const body = JSON.stringify({ app: BK_APP, version: 1, taken_at: rows[0].taken_at, counts: rows[0].counts, tables: rows[0].data });
+      BK.ready = new File([body], `force-fasteners-backup-${new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })}.json`, { type: 'application/json' });
+    }
+    const f = BK.ready;
+    if (!isFull() && navigator.canShare?.({ files: [f] })) {
+      try { await navigator.share({ files: [f], title: 'Force Fasteners backup' }); }
+      catch (err) {
+        if (err?.name === 'NotAllowedError') { showToast(t('bk_tapAgain')); return; } // the tap was too long ago: the next tap shares it
+        BK.ready = null;
+        if (err?.name === 'AbortError') return; // the owner closed the share sheet
+        throw err;
+      }
+    } else saveBlob(f.name, f);
+    BK.ready = null;
+    const { error } = await sb.rpc('ff_backup_file_saved');
+    if (error) console.error('Backup file note:', error);
+    showToast(t('bk_saved'));
+    await loadBackups();
+  } catch (err) { BK.ready = null; console.error('Backup file:', err); showToast(t('toastError'), true); }
+  finally { BK.busy = false; renderBackup(); }
+}
+
+// source: { kind: 'copy', id, when, counts } or { kind: 'file', tables, when, counts }. Shows what would change before anything does.
+async function askRestore(source) {
+  let now;
+  try {
+    const { data, error } = await sb.rpc('ff_backup_counts');
+    if (error) throw error;
+    now = data;
+  } catch (err) { console.error('Restore counts:', err); showToast(t('toastError'), true); return; }
+  BK.ask = source;
+  $('rs-from').textContent = tf('bk_restoreFrom', { when: bkMid(source.when) });
+  $('rs-cmp').innerHTML = `<span></span><span class="head">${esc(t('bk_cmpNow'))}</span><span class="head">${esc(t('bk_cmpThen'))}</span>`
+    + BK_TABLES.map(([k, key]) => `<span>${esc(t(key))}</span><b>${fmt(now?.[k] ?? 0)}</b><b>${fmt(source.counts?.[k] ?? 0)}</b>`).join('');
+  $('rs-ack').checked = false;
+  $('rs-go').disabled = true;
+  $('rs-go').textContent = t('bk_restoreGo');
+  $('rs-err').hidden = true;
+  $('restore-modal').showModal();
+}
+
+async function confirmRestore() {
+  const a = BK.ask;
+  if (!a || !$('rs-ack').checked || BK.busy) return;
+  BK.busy = true; $('rs-go').disabled = true; $('rs-go').textContent = t('bk_restoring'); $('rs-err').hidden = true;
+  try {
+    const { error } = a.kind === 'copy' ? await sb.rpc('ff_restore_backup', { p_id: a.id }) : await sb.rpc('ff_restore_file', { p_tables: a.tables });
+    if (error) throw error;
+    $('restore-modal').close();
+    showToast(t('bk_restored'));
+    setTimeout(() => location.reload(), 1500); // every screen starts again from what was put back
+  } catch (err) {
+    console.error('Restore:', err);
+    BK.busy = false;
+    $('rs-err').textContent = t('bk_restoreErr'); $('rs-err').hidden = false;
+    $('rs-go').textContent = t('bk_restoreGo'); $('rs-go').disabled = !$('rs-ack').checked;
+  }
+}
+
+async function pickBackupFile(file) {
+  let o = null;
+  try { o = JSON.parse(await file.text()); } catch { /* not JSON */ }
+  if (o?.app !== BK_APP || !o.tables || !BK_TABLES.every(([k]) => Array.isArray(o.tables[k]))) { showToast(t('bk_fileBad'), true); return; }
+  askRestore({ kind: 'file', tables: o.tables, when: o.taken_at ?? file.lastModified, counts: Object.fromEntries(BK_TABLES.map(([k]) => [k, o.tables[k].length])) });
+}
+
+function wireBackup() {
+  $('bk-now').addEventListener('click', backupNow);
+  $('bk-save').addEventListener('click', saveBackupFile);
+  $('bk-list').addEventListener('click', e => {
+    const b = e.target.closest('[data-restore]'), r = b && BK.list.find(x => String(x.id) === b.dataset.restore);
+    if (r) askRestore({ kind: 'copy', id: r.id, when: r.taken_at, counts: r.counts });
+  });
+  $('bk-file-btn').addEventListener('click', () => $('bk-file-in').click());
+  $('bk-file-in').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) pickBackupFile(f); });
+  $('rs-ack').addEventListener('change', () => { $('rs-go').disabled = !$('rs-ack').checked || BK.busy; });
+  $('rs-go').addEventListener('click', confirmRestore);
+  $('rs-cancel').addEventListener('click', () => $('restore-modal').close());
+  $('rs-close').addEventListener('click', () => $('restore-modal').close());
+}
+
 function wireRates() {
   $('rate-cust').addEventListener('change', () => { rateCust = $('rate-cust').value; const c = RT.cust.get(rateCust); if (c?.listId) useList(c.listId); renderRates(); });
   $('rate-list').addEventListener('click', e => { const b = e.target.closest('[data-list]'); if (b) { useList(b.dataset.list); renderRates(); } });
@@ -4152,6 +4471,7 @@ function start(saved) {
   $('calc-weight-input').addEventListener('input', updateCalculator);
   wireBills();
   wireRates();
+  wireBackup();
   setRatePane('rates');
   loadReader().then(renderBills).catch(err => console.warn('Bill reader not available:', err)); // small file, the PDF library itself loads only when a bill is opened
   applyLanguage();

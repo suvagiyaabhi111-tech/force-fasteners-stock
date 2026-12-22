@@ -320,6 +320,275 @@ begin
   end loop;
 end $$;
 
+-- Backups (owner only). A copy holds every ff_ table as json, so the whole app can be put back as it was.
+-- The nightly job and the "Back up now" button both call ff_take_backup. Logins (Supabase Auth) are not part of a copy.
+create table if not exists public.ff_backups (
+  id bigint generated always as identity primary key,
+  taken_at timestamptz not null default now(),
+  checked_at timestamptz not null default now(), -- the last time nothing had changed since this copy
+  kind text not null check (kind in ('auto', 'manual', 'before-restore')),
+  counts jsonb not null,
+  size_bytes integer not null,
+  hash text not null,
+  data jsonb not null
+);
+create index if not exists ff_backups_taken_idx on public.ff_backups (taken_at desc);
+
+-- One row: when the nightly copy last worked, its last error, and when the owner last saved a file.
+create table if not exists public.ff_backup_info (
+  id integer primary key default 1 check (id = 1),
+  last_ok_at timestamptz,
+  last_error text,
+  last_error_at timestamptz,
+  last_file_at timestamptz
+);
+insert into public.ff_backup_info (id) values (1) on conflict do nothing;
+
+alter table public.ff_backups enable row level security;
+alter table public.ff_backup_info enable row level security;
+revoke all on public.ff_backups, public.ff_backup_info from anon, authenticated;
+grant select on public.ff_backups to authenticated;
+grant select on public.ff_backup_info to authenticated;
+drop policy if exists ff_backups_owner on public.ff_backups;
+create policy ff_backups_owner on public.ff_backups for select to authenticated
+  using ((select public.ff_role()) = 'owner');
+drop policy if exists ff_backup_info_owner on public.ff_backup_info;
+create policy ff_backup_info_owner on public.ff_backup_info for select to authenticated
+  using ((select public.ff_role()) = 'owner');
+
+create or replace function public.ff_backup_data()
+returns jsonb
+language sql
+stable
+set search_path = ''
+as $$
+  select jsonb_build_object(
+    'ff_sizes', coalesce((select jsonb_agg(to_jsonb(t) order by t.id) from public.ff_sizes t), '[]'),
+    'ff_vendors', coalesce((select jsonb_agg(to_jsonb(t) order by t.id) from public.ff_vendors t), '[]'),
+    'ff_bills', coalesce((select jsonb_agg(to_jsonb(t) order by t.id) from public.ff_bills t), '[]'),
+    'ff_history', coalesce((select jsonb_agg(to_jsonb(t) order by t.id) from public.ff_history t), '[]'),
+    'ff_rate_lists', coalesce((select jsonb_agg(to_jsonb(t) order by t.id) from public.ff_rate_lists t), '[]'),
+    'ff_rate_items', coalesce((select jsonb_agg(to_jsonb(t) order by t.id) from public.ff_rate_items t), '[]'),
+    'ff_rate_prices', coalesce((select jsonb_agg(to_jsonb(t) order by t.item_id, t.list_id) from public.ff_rate_prices t), '[]'),
+    'ff_customers', coalesce((select jsonb_agg(to_jsonb(t) order by t.vendor_id) from public.ff_customers t), '[]'),
+    'ff_special_rates', coalesce((select jsonb_agg(to_jsonb(t) order by t.vendor_id, t.list_id, t.item_id) from public.ff_special_rates t), '[]')
+  );
+$$;
+
+-- Drops copies that are too old: automatic and manual ones after 30 days (the first copy of each month stays for 13 months),
+-- copies made just before a restore after 90 days, and the oldest of all once the copies hold more than p_cap bytes of json.
+-- The newest copy always stays.
+create or replace function public.ff_prune_backups(p_cap bigint default 300000000)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare newest bigint;
+begin
+  select id into newest from public.ff_backups order by taken_at desc, id desc limit 1;
+  delete from public.ff_backups b
+  where b.id <> newest
+    and ((b.kind in ('auto', 'manual') and b.taken_at < now() - interval '30 days'
+          and (b.taken_at < now() - interval '13 months'
+               or b.id <> (select min(m.id) from public.ff_backups m
+                           where m.kind in ('auto', 'manual')
+                             and date_trunc('month', m.taken_at at time zone 'Asia/Kolkata') = date_trunc('month', b.taken_at at time zone 'Asia/Kolkata'))))
+         or (b.kind = 'before-restore' and b.taken_at < now() - interval '90 days'));
+  delete from public.ff_backups b
+  using (select id, sum(size_bytes) over (order by taken_at desc, id desc) as running from public.ff_backups) x
+  where x.id = b.id and x.running > p_cap and b.id <> newest;
+end;
+$$;
+
+-- Make a copy and return its id. When nothing changed since the newest copy, that copy is returned (and marked as still current).
+-- A copy made before a restore is always kept.
+create or replace function public.ff_take_backup(p_kind text)
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare d jsonb; h text; last_id bigint; last_hash text; new_id bigint;
+begin
+  d := public.ff_backup_data();
+  h := md5(d::text);
+  if p_kind <> 'before-restore' then
+    select id, hash into last_id, last_hash from public.ff_backups order by taken_at desc, id desc limit 1;
+    if last_hash = h then
+      update public.ff_backups set checked_at = now() where id = last_id;
+      update public.ff_backup_info set last_ok_at = now(), last_error = null where id = 1;
+      return last_id;
+    end if;
+  end if;
+  insert into public.ff_backups (kind, counts, size_bytes, hash, data)
+  values (p_kind, (select jsonb_object_agg(e.key, jsonb_array_length(e.value)) from jsonb_each(d) e), length(d::text), h, d)
+  returning id into new_id;
+  perform public.ff_prune_backups();
+  update public.ff_backup_info set last_ok_at = now(), last_error = null where id = 1;
+  return new_id;
+end;
+$$;
+
+-- The nightly job. A failure is written down for the app to show, never raised.
+create or replace function public.ff_auto_backup()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.ff_take_backup('auto');
+exception when others then
+  update public.ff_backup_info set last_error = sqlerrm, last_error_at = now() where id = 1;
+end;
+$$;
+
+-- What the owner's app calls. Every one of them refuses anybody who is not an owner.
+create or replace function public.ff_backup_now()
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if (select public.ff_role()) is distinct from 'owner' then raise exception 'Owner only' using errcode = '42501'; end if;
+  return public.ff_take_backup('manual');
+end;
+$$;
+
+create or replace function public.ff_backup_file_saved()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if (select public.ff_role()) is distinct from 'owner' then raise exception 'Owner only' using errcode = '42501'; end if;
+  update public.ff_backup_info set last_file_at = now() where id = 1;
+end;
+$$;
+
+-- How many rows each table holds right now (the restore screen compares this with a copy).
+create or replace function public.ff_backup_counts()
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if (select public.ff_role()) is distinct from 'owner' then raise exception 'Owner only' using errcode = '42501'; end if;
+  return jsonb_build_object(
+    'ff_sizes', (select count(*) from public.ff_sizes),
+    'ff_vendors', (select count(*) from public.ff_vendors),
+    'ff_bills', (select count(*) from public.ff_bills),
+    'ff_history', (select count(*) from public.ff_history),
+    'ff_rate_lists', (select count(*) from public.ff_rate_lists),
+    'ff_rate_items', (select count(*) from public.ff_rate_items),
+    'ff_rate_prices', (select count(*) from public.ff_rate_prices),
+    'ff_customers', (select count(*) from public.ff_customers),
+    'ff_special_rates', (select count(*) from public.ff_special_rates));
+end;
+$$;
+
+-- Put every table back as it is in p_tables (the data of a copy). All or nothing: a bad file leaves everything as it was.
+-- A copy of the current state is made first, so a restore can itself be undone. Returns the id of that copy.
+create or replace function public.ff_restore_tables(p_tables jsonb)
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare saved bigint; k text; s text;
+begin
+  if p_tables is null or jsonb_typeof(p_tables) <> 'object' then raise exception 'This is not a backup' using errcode = '22023'; end if;
+  foreach k in array array['ff_sizes', 'ff_vendors', 'ff_bills', 'ff_history', 'ff_rate_lists', 'ff_rate_items', 'ff_rate_prices', 'ff_customers', 'ff_special_rates'] loop
+    if jsonb_typeof(p_tables -> k) is distinct from 'array' then raise exception 'The backup has no %', k using errcode = '22023'; end if;
+  end loop;
+  saved := public.ff_take_backup('before-restore');
+  -- "where true": the API refuses a delete without a where
+  delete from public.ff_special_rates where true;
+  delete from public.ff_customers where true;
+  delete from public.ff_rate_prices where true;
+  delete from public.ff_rate_items where true;
+  delete from public.ff_rate_lists where true;
+  delete from public.ff_history where true;
+  delete from public.ff_bills where true;
+  delete from public.ff_vendors where true;
+  delete from public.ff_sizes where true;
+  insert into public.ff_sizes select * from jsonb_populate_recordset(null::public.ff_sizes, p_tables -> 'ff_sizes');
+  insert into public.ff_vendors overriding system value select * from jsonb_populate_recordset(null::public.ff_vendors, p_tables -> 'ff_vendors');
+  insert into public.ff_bills overriding system value select * from jsonb_populate_recordset(null::public.ff_bills, p_tables -> 'ff_bills');
+  insert into public.ff_history overriding system value select * from jsonb_populate_recordset(null::public.ff_history, p_tables -> 'ff_history');
+  insert into public.ff_rate_lists select * from jsonb_populate_recordset(null::public.ff_rate_lists, p_tables -> 'ff_rate_lists');
+  insert into public.ff_rate_items select * from jsonb_populate_recordset(null::public.ff_rate_items, p_tables -> 'ff_rate_items');
+  insert into public.ff_rate_prices select * from jsonb_populate_recordset(null::public.ff_rate_prices, p_tables -> 'ff_rate_prices');
+  insert into public.ff_customers select * from jsonb_populate_recordset(null::public.ff_customers, p_tables -> 'ff_customers');
+  insert into public.ff_special_rates select * from jsonb_populate_recordset(null::public.ff_special_rates, p_tables -> 'ff_special_rates');
+  -- the numbering of new vendors, bills and changes carries on after the highest id, and never goes back
+  foreach s in array array['ff_vendors', 'ff_bills', 'ff_history'] loop
+    execute format(
+      'select setval(pg_get_serial_sequence(%L, ''id''), greatest((select coalesce(max(id), 0) + 1 from public.%I), (select case when is_called then last_value + 1 else last_value end from public.%I)), false)',
+      'public.' || s, s, s || '_id_seq');
+  end loop;
+  return saved;
+end;
+$$;
+
+create or replace function public.ff_restore_backup(p_id bigint)
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare d jsonb;
+begin
+  if (select public.ff_role()) is distinct from 'owner' then raise exception 'Owner only' using errcode = '42501'; end if;
+  select data into d from public.ff_backups where id = p_id;
+  if d is null then raise exception 'No such backup' using errcode = 'P0002'; end if;
+  return public.ff_restore_tables(d);
+end;
+$$;
+
+create or replace function public.ff_restore_file(p_tables jsonb)
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if (select public.ff_role()) is distinct from 'owner' then raise exception 'Owner only' using errcode = '42501'; end if;
+  return public.ff_restore_tables(p_tables);
+end;
+$$;
+
+revoke execute on function public.ff_backup_data() from public, anon, authenticated;
+revoke execute on function public.ff_prune_backups(bigint) from public, anon, authenticated;
+revoke execute on function public.ff_take_backup(text) from public, anon, authenticated;
+revoke execute on function public.ff_auto_backup() from public, anon, authenticated;
+revoke execute on function public.ff_restore_tables(jsonb) from public, anon, authenticated;
+revoke execute on function public.ff_backup_now() from public, anon;
+revoke execute on function public.ff_backup_file_saved() from public, anon;
+revoke execute on function public.ff_backup_counts() from public, anon;
+revoke execute on function public.ff_restore_backup(bigint) from public, anon;
+revoke execute on function public.ff_restore_file(jsonb) from public, anon;
+grant execute on function public.ff_backup_now() to authenticated;
+grant execute on function public.ff_backup_file_saved() to authenticated;
+grant execute on function public.ff_backup_counts() to authenticated;
+grant execute on function public.ff_restore_backup(bigint) to authenticated;
+grant execute on function public.ff_restore_file(jsonb) to authenticated;
+
+-- The nightly copy at 02:00 in India (20:30 UTC). pg_cron comes with Supabase; a plain Postgres without it skips this step.
+do $$
+begin
+  if exists (select 1 from pg_available_extensions where name = 'pg_cron') then
+    create extension if not exists pg_cron with schema pg_catalog;
+    perform cron.schedule('ff-nightly-backup', '30 20 * * *', 'select public.ff_auto_backup()');
+  else
+    raise notice 'pg_cron is not available here: the nightly backup is not scheduled';
+  end if;
+end $$;
+
 -- Live updates to every phone
 do $$
 begin

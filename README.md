@@ -86,7 +86,7 @@ user, `factory@forcefasteners.app`, and only that user can read or change the st
 To set up a new project, for example if the first one is ever deleted:
 
 1. Create a project at [supabase.com/dashboard](https://supabase.com/dashboard). Pick a region near Rajkot (Mumbai).
-2. SQL Editor > New query. Paste all of `supabase/setup.sql` and run it. This creates the four tables (sizes, history, vendors, bills), the safe add and deduct function, the apply and take-back functions for bills, the access rules, live updates, and all 120 sizes at 0 stock. It is safe to run again on an existing project: it adds any missing tables (vendors, bills) and leaves your stock alone.
+2. SQL Editor > New query. Paste all of `supabase/setup.sql` and run it. This creates the tables (sizes, history, vendors, bills, rates, customers, backups), the safe add and deduct function, the apply and take-back functions for bills, the access rules, live updates, and all 120 sizes at 0 stock. It is safe to run again on an existing project: it adds any missing tables (vendors, bills) and leaves your stock alone.
 3. Authentication > Users > Add user > Create new user. Use the email `factory@forcefasteners.app`, choose a code as the password, and tick Auto Confirm User.
 4. Authentication > Sign In / Providers: turn off "Allow new users to sign up", so nobody can add other users.
 5. Project Settings > API Keys: copy the Project URL and the publishable key into `config.js`, then publish the change.
@@ -156,6 +156,18 @@ in a private place and paste it straight into the SQL Editor. To make it again,
 `python3 supabase/make-rates-seed.py <prices.json>` rebuilds `supabase/rates-seed.sql` from the Rate Book app's
 `tool/seed/prices.json`; `.gitignore` keeps that file from being committed.
 
+## Backup (owner only)
+
+The database keeps its own copies of everything, and the owner keeps one more outside Supabase. The free Supabase plan makes no backups of its own, so this is the only protection against a bad import, a wrong restore of stock, or a lost project.
+
+- Every night at 02:00 (India) the database saves a copy of all its tables: sizes, customers, bills, the whole stock history, price lists, prices, customer rate settings and special rates. When nothing changed since the last copy, no new copy is made. Copies are kept for 30 days, the first copy of each month for a year, and the copies are thinned out earlier if they ever pass 300 MB of text (the newest always stays). The job is `ff-nightly-backup` in pg_cron; it calls `public.ff_auto_backup()`, and a failure is written to `ff_backup_info` and shown on the Backup screen.
+- More > Backup (owners only) shows the last copy and the list of copies. Back up now makes a copy at once. Restore puts a copy back: the screen first shows how many rows each table has now and in the copy, and asks for a tick. A copy of the current data is made first (kept 90 days, marked "Before a restore"), so a restore can be undone by restoring that copy. The restore is all or nothing, and it also refuses a file that breaks a rule.
+- Save backup file is the copy outside Supabase: one json file with everything. On a phone it opens the share sheet (WhatsApp, Drive, email); on a laptop it downloads. Keep it somewhere that is not Supabase. The Stock screen shows a reminder to the owner when no file was saved in the last 7 days, or when the nightly copy has not worked for 36 hours. Restore from a file takes the same file back.
+- The copies do not include the logins (Supabase Authentication: the factory code and the owner accounts) or the app files.
+- If the Supabase project is ever lost: make a new project, run `supabase/setup.sql`, add the factory user and an owner user with the role (steps in sections 3 and Owner logins), put the new address and key in `config.js`, sign in as the owner and use Backup > Restore from a file.
+- To see the nightly runs: `select * from cron.job_run_details order by start_time desc limit 5;` in the SQL Editor. To restore a copy from the SQL Editor (for example when the history has grown so large that the app's 8 second limit stops it): `select public.ff_restore_tables(data) from public.ff_backups where id = <the copy's id>;`
+- `supabase/backup-check.sql` tests all of this (only an owner can use it, restore, thinning of old copies, the nightly job). It changes nothing: everything is rolled back, and it works on a database that already has data.
+
 ## Sizes
 
 Every size on the price list is in the app: 84 sizes with the same pieces per box as the list. Dry wall
@@ -196,5 +208,6 @@ flagged, so the screen stays calm until you enter the first stock.
 - `supabase/setup.sql` creates the tables, rules and sizes in a new Supabase project, and adds the vendor tables to an older one.
 - `supabase/make-rates-seed.py` builds `rates-seed.sql` (the price lists) from the Rate Book app's price file. That output is never committed.
 - `supabase/roles-check.sql` tests the factory, owner and stranger rules. It changes nothing.
+- `supabase/backup-check.sql` tests the backup and restore rules. It changes nothing.
 - `manifest.webmanifest`, `sw.js` and `icons/` make it installable and let it open without a signal.
 - `.github/workflows/pages.yml` is an optional GitHub Pages publish, for when Source is set to GitHub Actions. The branch method above needs no workflow.
