@@ -142,10 +142,12 @@ nothing (everything is rolled back) and an error message means a rule is broken.
 The Prices tab and the rate fields of a customer show only after an owner signs in. The factory login does not see them, and
 the database does not give factory logins a single row of these tables, so a hidden tab is not the only lock.
 
-- Prices, Look up: pick a list and a customer, and search by size. Each size shows the rate for that customer: the list price, then their discount (like 5 or 5+2, or rupees per box) or their margin, and their special rate where they have one. The rate is rounded to the whole rupee. Tap a size to see the working, change the list prices, or set a special rate for that customer.
-- Prices, Print price list: the five page A4 price list in the chosen design (cover, dry wall, SDS, chip board, contact page), filled with the prices of the list you pick, or with one customer's own rates. Choose the ivory or white page, check the pages on the screen, then Print or save as PDF. In the print window choose A4 and switch on background graphics if the colours are missing. A size with no price in the list prints as a dash, and the screen says how many there are.
+- Prices, Look up: pick a list (Bill or Without bill) and a customer, and search by size. Each size shows the rate for that customer: the list price, then their discount (like 5 or 5+2, or rupees per box) or their margin, and their special rate where they have one. The rate is rounded to the whole rupee. Tap a size to see the working, change the list prices, or set a special rate for that customer.
+- Two lists: Bill and Without bill, with the rates of the two chosen price list PDFs. S.S. and self tapping screws have one price, the same in both. The older Regular and Bill lists of the Rate Book app stay in the database but are not shown.
+- Prices, Send price list: a price list for a client, like the Price list tab of the Rate Book app. Pick the list and the customer (their own discount and special rates are used). Full list is the five page design with its 84 sizes. Choose lets you tick only the products that client needs, then take out finishes or sizes you do not want; S.S. and self tapping can be ticked there too. Only the pages with something on them are made, with the client's name on the cover if you like.
+- Send it as a PDF, as pictures (one for each page) or as a WhatsApp message, in English or Gujarati. Share opens the phone's share sheet, Save keeps the file, and Print gives the sharpest paper copy (choose A4 in the print window). WhatsApp opens a chat with the customer's own number. A size with no price shows as a dash, and the screen says how many there are.
 - Customers: add or edit one, with the owner's fields (price list, discount or margin) at the bottom of the dialog. Rates opens the Prices tab for them.
-- Import: More > Bring customers from the Rate Book app takes the backup file from the Rate Book app (Settings > Save backup). It adds the customers, their discounts and their special rates. It never changes a list price: if the file has a different price from this app, it only says how many differ.
+- Import: More > Bring customers from the Rate Book app takes the backup file from the Rate Book app (Settings > Save backup). It adds the customers, their discounts and their special rates, and puts customers of the old Regular list on Without bill and those of the old Bill list on Bill. It never changes a list price.
 
 To set this up on an existing project, run `supabase/setup.sql` again (safe to repeat), then load the prices once
 with `rates-seed.sql` (231 sizes and 296 prices from the Rate Book app; it skips anything already there), then check
@@ -187,7 +189,8 @@ flagged, so the screen stays calm until you enter the first stock.
 
 - `index.html` is the whole app, one file with no build step.
 - `rate-logic.js` holds the rate rules (list price, discount or margin, special rate, rounding) and the backup reader; `rate-logic.test.mjs` checks them (`node rate-logic.test.mjs`).
-- `pricelist.js` draws the five page price list. It holds the layout only, never a price; the prices come from the database. `pricelist.test.mjs` checks it (`node pricelist.test.mjs`). `img/` holds the screw photos and the logo for it and for the category tiles.
+- `pl-export.js` turns the price list pages into pictures or a PDF file.
+- `pricelist.js` draws the price list pages. It holds the layout only, never a price; the prices come from the database. `pricelist.test.mjs` checks it (`node pricelist.test.mjs`). `img/` holds the screw photos and the logo for it and for the category tiles.
 - `bill-reader.js` reads a bill PDF and matches its lines to sizes. `vendor/pdfjs/` is the PDF library (pdf.js 6.5.438, Apache 2.0, legacy build).
 - `config.js` holds the Supabase address and publishable key.
 - `supabase/setup.sql` creates the tables, rules and sizes in a new Supabase project, and adds the vendor tables to an older one.

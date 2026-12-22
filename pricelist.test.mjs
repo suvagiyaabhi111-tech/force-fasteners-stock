@@ -7,7 +7,7 @@ const { pages } = await import('./pricelist.js');
 const one = [['6×13', '1,000', '11'], ['8×13', '500', '—']], rows = { dw: [['6×13', '1,000', '21', '22', '23'], ['8×19', '500', '24', '25', '26']], csk: one, truss: one, pan: one, hex: one, c35: one, c40: one, c50: one };
 const out = await pages(rows, 'white');
 assert.equal(out.length, 5);
-for (const v of ['21', '22', '23', '26', 'Sizes 6×13 to 8×19']) assert.ok(out[1].includes(`>${v}</text>`), v);
+for (const v of ['21', '22', '23', '26', 'Sizes 6×13, 8×19', 'RATE BY FINISH', '2 / 5']) assert.ok(out[1].includes(`>${v}</text>`), v);
 assert.ok(out[2].includes('>—</text>'), 'a missing rate prints as a dash');
 for (const p of [0, 1, 4]) assert.ok(out[p].toLowerCase().indexOf('pravin') < out[p].toLowerCase().indexOf('ashish'), 'Pravin comes first');
 assert.ok(out[4].includes('390002'));
@@ -20,6 +20,16 @@ for (const p of (await pages({ dw: longDw, csk: long, truss: long, pan: long, he
 }
 // every photo is in the repo, and no page is broken by an empty list
 for (const src of new Set(out.join('').match(/img\/[\w-]+\.webp/g))) assert.ok(existsSync(new URL(src, import.meta.url)), src);
+// only what was picked: one finish, one kind of SDS, a kind without a page in the design, the customer's name, Gujarati labels
+const empty = { dw: [], csk: [], truss: [], pan: [], hex: [], c35: [], c40: [], c50: [] };
+const few = await pages({ ...empty, fin: ['Black'], dw: [['6×13', '1,000', '31']], hex: one, more: [{ name: 'S.S.', vars: ['CSK', 'PAN'], rows: Array.from({ length: 43 }, (_, i) => [`${4 + Math.floor(i / 8)}×${i}`, '1', '2', '3']) }], name: 'Made & Up Traders' });
+assert.deepEqual(few.map(p => p.match(/aria-label="([^"]+)"/)[1]), ['Cover', 'Drywall screw', 'SDS screw', 'S.S. screw', 'Contact']);
+assert.ok(few[0].includes('>Made &amp; Up Traders</text>') && few[0].includes('>DRYWALL   •   SDS   •   S.S. SCREWS</text>') && !few[0].includes('CHIPBOARD'));
+assert.ok(few[1].includes('>FINISH</text>') && few[1].includes('>Size 6×13</text>') && !few[1].includes('NICKEL') && few[1].includes('>2 / 5</text>'));
+assert.ok(few[2].includes('>SDS HEX</text>') && !few[2].includes('>SDS CSK</text>'));
+assert.equal(few[3].match(/>\d+×\d+<\/text>/g).length, 43);
+for (const p of few) assert.ok(!/NaN|undefined|Infinity/.test(p));
+assert.ok((await pages({ ...empty, hex: one, lang: 'gu' }))[0].includes('>ભાવ લિસ્ટ</text>'));
 const none = await pages({ dw: [], csk: [], truss: [], pan: [], hex: [], c35: [], c40: [], c50: [] });
 assert.ok(!none.join('').includes('NaN') && !none.join('').includes('Infinity'));
 console.log('pricelist: all checks passed');

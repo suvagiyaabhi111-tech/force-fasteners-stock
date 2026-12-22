@@ -575,6 +575,26 @@ html[data-pane="rates"] .pane-print, html[data-pane="print"] .pane-rates { displ
 .rrow .unset { font-size: 12px; }
 .pl-view { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .pl-page { display: block; width: 100%; height: auto; }
+.pl-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.pl-opts, #pl-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+#pl-pick { gap: 8px; }
+#pl-pick:empty { display: none; }
+.lbl { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.seg-2, .seg-3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.seg-2 button, .seg-3 button { height: 40px; font-size: 13px; }
+html[data-view="basic"] #tab-rates .filters > :first-child, html[data-view="basic"][data-pane="print"] #tab-rates .filters > :nth-child(2) { grid-column: 1 / -1; }
+.tick { display: flex; align-items: center; gap: 12px; min-height: 40px; font-size: 14px; font-weight: 500; color: var(--text-2); cursor: pointer; }
+.pl-kind { padding: 4px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.pl-kind .tick { font-weight: 600; color: var(--navy); }
+.pl-kind .tick small { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--text-3); }
+.pl-kind[data-on] { padding-bottom: 12px; border-color: var(--gold); }
+.pl-kind .lbl { display: flex; align-items: center; min-height: 36px; margin: 0; }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.picks .chip { min-width: 56px; padding: 0 8px; }
+.pl-act { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; }
+.pl-act [hidden], .pl-opts [hidden], #pl-text[hidden], #pl-view[hidden] { display: none; }
+#pl-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14px; }
 .pl-view .pl-page { border: 1px solid var(--line); box-shadow: 0 4px 16px rgba(14, 42, 87, .08); }
 
 /* More */
@@ -618,7 +638,8 @@ html[data-view="basic"] .picked .stock-main { display: none; }
   html[data-view="full"] .actions { margin: 0; }
   html[data-view="full"] .menu { max-width: 720px; }
   html[data-view="full"] #toast { top: 16px; }
-  html[data-view="full"] #tab-rates .filters { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+  html[data-view="full"] #tab-rates .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html[data-view="full"] .pl-cols { grid-template-columns: 360px minmax(0, 1fr); }
 }
 @media (min-width: 1360px) {
   html[data-view="full"] { --rail: 380px; }
@@ -685,7 +706,8 @@ html[data-view="basic"] .picked .stock-main { display: none; }
   <path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z" />
   <path d="M12 8 7.26 5.15" />
   <path d="m12 8 4.74-2.85" />
-  <path d="M12 13.5V8" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M12 13.5V8" /></symbol><symbol id="i-share-2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
   <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
   <path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
   <circle cx="9" cy="7" r="4" />
@@ -877,20 +899,36 @@ html[data-view="basic"] .picked .stock-main { display: none; }
       </div>
     </div>
     <div class="card filters">
-      <div class="field"><label for="rate-list" data-i18n="r_list"></label><select id="rate-list"></select></div>
+      <div class="field"><span class="lbl" id="rate-list-l" data-i18n="r_list"></span><div class="seg seg-2" id="rate-list" role="group" aria-labelledby="rate-list-l"></div></div>
       <div class="field"><label for="rate-cust" data-i18n="r_for"></label><select id="rate-cust"></select></div>
       <div class="field pane-rates"><label for="rate-q" data-i18n="r_search"></label><input type="search" id="rate-q" placeholder="6x25" autocomplete="off"></div>
-      <div class="field pane-print"><label for="pl-look" data-i18n="pl_look"></label><select id="pl-look"><option value="ivory" data-i18n="pl_ivory"></option><option value="white" data-i18n="pl_white"></option></select></div>
-      <button type="button" id="pl-print" class="btn btn-primary btn-sm pane-print"><svg class="i" aria-hidden="true"><use href="#i-printer"/></svg><span data-i18n="printReport"></span></button>
     </div>
     <div class="pane-rates stack">
       <div class="chips" id="rate-cats"></div>
       <div id="rate-out" class="rate-grid"></div>
       <p class="sub" id="rate-legend"></p>
     </div>
-    <div class="pane-print stack">
-      <p class="sub" id="pl-note" role="status"></p>
-      <div id="pl-view" class="pl-view"></div>
+    <div class="pane-print pl-cols">
+      <div class="card pl-opts">
+        <div class="field"><span class="lbl" id="pl-mode-l" data-i18n="pl_what"></span><div class="seg seg-2" data-opt="mode" role="group" aria-labelledby="pl-mode-l"><button type="button" data-v="all" data-i18n="pl_all"></button><button type="button" data-v="pick" data-i18n="pl_choose"></button></div></div>
+        <div id="pl-pick"></div>
+        <div class="field"><span class="lbl" id="pl-fmt-l" data-i18n="pl_as"></span><div class="seg seg-3" data-opt="fmt" role="group" aria-labelledby="pl-fmt-l"><button type="button" data-v="pdf">PDF</button><button type="button" data-v="image" data-i18n="pl_image"></button><button type="button" data-v="text" data-i18n="pl_text"></button></div></div>
+        <div class="field"><span class="lbl" id="pl-lang-l" data-i18n="pl_lang"></span><div class="seg seg-2" data-opt="lang" role="group" aria-labelledby="pl-lang-l"><button type="button" data-v="en">English</button><button type="button" data-v="gu">ગુજરાતી</button></div></div>
+        <div class="field" id="pl-look-f"><span class="lbl" id="pl-look-l" data-i18n="pl_look"></span><div class="seg seg-2" data-opt="look" role="group" aria-labelledby="pl-look-l"><button type="button" data-v="ivory" data-i18n="pl_ivory"></button><button type="button" data-v="white" data-i18n="pl_white"></button></div></div>
+        <label class="tick" id="pl-name-f"><input type="checkbox" id="pl-name" checked><span data-i18n="pl_name"></span></label>
+        <div class="pl-act">
+          <button type="button" id="pl-share" class="btn btn-primary btn-sm"><svg class="i" aria-hidden="true"><use href="#i-share-2"/></svg><span data-i18n="pl_share"></span></button>
+          <button type="button" id="pl-save" class="btn btn-primary btn-sm"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="pl_save"></span></button>
+          <button type="button" id="pl-print" class="btn btn-quiet btn-sm"><svg class="i" aria-hidden="true"><use href="#i-printer"/></svg><span data-i18n="pl_print"></span></button>
+          <button type="button" id="pl-wa" class="btn btn-primary btn-sm"><svg class="i" aria-hidden="true"><use href="#i-share-2"/></svg><span>WhatsApp</span></button>
+          <button type="button" id="pl-copy" class="btn btn-quiet btn-sm"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="pl_copy"></span></button>
+        </div>
+      </div>
+      <div class="stack">
+        <p class="sub" id="pl-note" role="status"></p>
+        <div id="pl-view" class="pl-view"></div>
+        <pre id="pl-text" class="card"></pre>
+      </div>
     </div>
   </section>
 
@@ -1339,7 +1377,6 @@ const I18N = {
         r_importHelp: "Rate Book એપમાં સેટિંગ્સ ખોલીને બેકઅપ સાચવો. પછી તે બેકઅપ ફાઇલ અહીં પસંદ કરો. પાર્ટી, તેમના ડિસ્કાઉન્ટ અને ખાસ ભાવ આવશે. લિસ્ટ ભાવ જેમ છે તેમ રહેશે.",
         r_importDone: "{n} પાર્ટી ઉમેરી કે બદલી, {s} ખાસ ભાવ.",
         r_importSkip: "{k} ખાસ ભાવ છોડ્યા, કારણ કે તે સાઇઝ અહીં નથી.",
-        r_importDiff: "ફાઇલના {d} લિસ્ટ ભાવ અહીંના ભાવથી અલગ છે. તે બદલ્યા નથી.",
         r_importBad: "આ ફાઇલ Rate Book નું બેકઅપ નથી.",
         toastTakenElsewhere: "બીજા ફોનથી આ સ્ટોક બદલાયો. નવો આંકડો જોઈને ફરી કરો.",
         tabVendors: "પાર્ટી",
@@ -1530,13 +1567,37 @@ const I18N = {
         m_owner: "ફક્ત આ ફોન કે લેપટોપમાંથી",
         r_look: "ભાવ જુઓ",
         r_rate: "ભાવ",
-        pl_tab: "ભાવ લિસ્ટ પ્રિન્ટ",
+        pl_tab: "ભાવ લિસ્ટ મોકલો",
+        pl_what: "શું મૂકવું છે",
+        pl_all: "આખું લિસ્ટ",
+        pl_choose: "પસંદ કરો",
+        pl_types: "પ્રકાર",
+        pl_every: "બધી",
+        pl_none: "એક પણ નહીં",
+        pl_as: "કેવી રીતે મોકલવું",
+        pl_image: "ફોટો",
+        pl_text: "મેસેજ",
+        pl_lang: "ભાવ લિસ્ટની ભાષા",
         pl_look: "પેજનો રંગ",
         pl_ivory: "ક્રીમ",
         pl_white: "સફેદ",
-        pl_ready: "5 પેજનું ભાવ લિસ્ટ. {list} લિસ્ટના ભાવ છપાશે.",
-        pl_for: "5 પેજનું ભાવ લિસ્ટ. {c} ના પોતાના ભાવ છપાશે.",
-        pl_missing: "{n} ભાવ {list} લિસ્ટમાં નથી, ત્યાં — છપાશે."
+        pl_name: "પાર્ટીનું નામ બતાવો",
+        pl_share: "મોકલો",
+        pl_save: "સેવ કરો",
+        pl_print: "પ્રિન્ટ કરો",
+        pl_copy: "મેસેજ કૉપી કરો",
+        pl_making: "બની રહ્યું છે",
+        pl_again: "ફાઇલ તૈયાર છે. ફરી “મોકલો” દબાવો.",
+        pl_empty: "પહેલા પ્રોડક્ટ પસંદ કરો. પછી જોઈતી સાઇઝ રાખો.",
+        pl_pages: "પેજ: {n}",
+        pl_sizes: "સાઇઝ: {n}",
+        pl_ofList: "{list} લિસ્ટના ભાવ",
+        pl_ofCust: "{c} ના ભાવ",
+        pl_missing: "{n} ભાવ નાખેલા નથી, ત્યાં — છપાશે.",
+        pm_title: "ભાવ લિસ્ટ",
+        pm_for: "{c} માટે",
+        pm_unit: "ભાવ બોક્સ દીઠ ₹ માં",
+        pm_pcs: "{n} પીસ"
     },
     en: {
         connecting: "Connecting",
@@ -1693,7 +1754,6 @@ const I18N = {
         r_importHelp: "In the Rate Book app open Settings and tap Save backup. Then choose that backup file here. Customers, their discounts and special rates come over. List prices stay as they are.",
         r_importDone: "{n} customers added or updated, {s} special rates.",
         r_importSkip: "{k} special rates were left out because that size is not in this app.",
-        r_importDiff: "{d} list prices in the file differ from the prices here. They were not changed.",
         r_importBad: "This isn't a Rate Book backup.",
         toastTakenElsewhere: "Another phone just changed this stock. Check the new number and try again.",
         tabVendors: "Customers",
@@ -1884,13 +1944,37 @@ const I18N = {
         m_owner: "On this device only",
         r_look: "Look up",
         r_rate: "Rate",
-        pl_tab: "Print price list",
+        pl_tab: "Send price list",
+        pl_what: "What to include",
+        pl_all: "Full list",
+        pl_choose: "Choose",
+        pl_types: "Types",
+        pl_every: "All",
+        pl_none: "None",
+        pl_as: "Send as",
+        pl_image: "Picture",
+        pl_text: "Message",
+        pl_lang: "Language of the list",
         pl_look: "Page colour",
         pl_ivory: "Ivory",
         pl_white: "White",
-        pl_ready: "Five pages with the rates of the {list} list.",
-        pl_for: "Five pages with the own rates of {c}.",
-        pl_missing: "{n} rates are not in the {list} list and print as —."
+        pl_name: "Show the customer's name",
+        pl_share: "Share",
+        pl_save: "Save",
+        pl_print: "Print",
+        pl_copy: "Copy message",
+        pl_making: "Making the file",
+        pl_again: "The file is ready. Press Share again.",
+        pl_empty: "Tick a product first, then keep the sizes you want.",
+        pl_pages: "Pages: {n}",
+        pl_sizes: "Sizes: {n}",
+        pl_ofList: "{list} rates",
+        pl_ofCust: "Rates for {c}",
+        pl_missing: "{n} rates are not set and show as —.",
+        pm_title: "Price list",
+        pm_for: "For {c}",
+        pm_unit: "Rates in ₹ per box",
+        pm_pcs: "{n} pcs"
     }
 };
 
@@ -2163,8 +2247,9 @@ function renderPresets() {
 // CSV that Excel opens with Gujarati text intact (BOM), and cannot run as a formula
 const csvCell = c => { let s = c == null ? '' : String(c); if (typeof c === 'string' && /^[=+@-]/.test(s)) s = "'" + s; return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const toCsv = rows => '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
-function downloadFile(name, text) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+const downloadFile = (name, text) => saveBlob(name, new Blob([text], { type: 'text/csv;charset=utf-8' }));
+function saveBlob(name, blob) {
+  const url = URL.createObjectURL(blob);
   const a = Object.assign(document.createElement('a'), { href: url, download: name });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
@@ -2989,6 +3074,9 @@ let rl = null;
 const ownerOnly = () => root.dataset.role === 'owner' && !!sb;
 const RT = { loaded: false, lists: [], items: [], prices: new Map(), cust: new Map(), specials: new Map() };
 let rateCust = '', rateList = '', rateCat = '', ratePane = 'rates';
+// The owner's two lists are Bill (pdf1) and Without bill (pdf2), from the two chosen price list PDFs. The Rate Book app's own lists stay in the database but are not used any more.
+const OLD_LISTS = { bill: 'pdf1', regular: 'pdf2' };
+const useList = id => { rateList = id; plo.look = id === 'pdf2' ? 'white' : 'ivory'; }; // each list opens in the page colour of its own PDF
 
 async function loadRates() {
   if (!ownerOnly()) return;
@@ -2997,14 +3085,14 @@ async function loadRates() {
   const [l, i, p, c, s] = await Promise.all([
     sb.from('ff_rate_lists').select('*').order('sort').retry(false),
     sb.from('ff_rate_items').select('*').order('sort').retry(false),
-    sb.from('ff_rate_prices').select('*').retry(false),
+    sb.from('ff_rate_prices').select('*').not('list_id', 'in', `(${Object.keys(OLD_LISTS)})`).retry(false),
     sb.from('ff_customers').select('*').retry(false),
     sb.from('ff_special_rates').select('*').retry(false)
   ]);
   for (const r of [l, i, p, c, s]) if (r.error) throw r.error;
   const variants = {};
   i.data.forEach(r => (variants[r.cat] ??= new Set()).add(r.variant));
-  RT.lists = l.data.map(r => ({ id: r.id, name: r.name, gst: Number(r.gst), date: r.price_date }));
+  RT.lists = l.data.filter(r => !OLD_LISTS[r.id]).map(r => ({ id: r.id, name: r.name, gst: Number(r.gst), date: r.price_date }));
   RT.items = i.data.map(r => ({ id: r.id, cat: r.cat, variant: r.variant, size: r.size, pieces: r.pieces, multi: variants[r.cat].size > 1 }));
   RT.prices = new Map(p.data.map(r => [`${r.item_id}|${r.list_id}`, rl.toPaise(r.price)]));
   RT.cust = new Map(c.data.map(r => [String(r.vendor_id), { listId: r.list_id, disc: { type: r.disc_type, value: r.disc_value, up: r.disc_up } }]));
@@ -3025,10 +3113,10 @@ function renderRates() {
   if (!rl || !RT.loaded) { if (ownerOnly()) setHtml($('rate-out'), `<p class="panel-empty">${t('r_loading')}</p>`); return; }
   const vs = [...vendors].sort(byName);
   if (!vs.some(v => sameId(v.id, rateCust))) rateCust = '';
-  if (!RT.lists.some(l => l.id === rateList)) rateList = RT.lists[0]?.id ?? '';
+  if (!RT.lists.some(l => l.id === rateList)) useList(RT.lists[0]?.id ?? '');
   setHtml($('rate-cust'), `<option value="">${t('r_noCust')}</option>` + vs.map(v => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join(''));
-  setHtml($('rate-list'), RT.lists.map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join(''));
-  $('rate-cust').value = rateCust; $('rate-list').value = rateList;
+  setHtml($('rate-list'), RT.lists.map(l => `<button type="button" data-list="${esc(l.id)}" aria-pressed="${l.id === rateList}">${esc(l.name)}</button>`).join(''));
+  $('rate-cust').value = rateCust;
   const list = RT.lists.find(l => l.id === rateList), cust = custOf(rateCust), q = $('rate-q').value, ctx = rctx();
   const cats = [...new Set(RT.items.map(i => i.cat))];
   if (!cats.includes(rateCat)) rateCat = '';
@@ -3056,34 +3144,121 @@ function renderRates() {
   renderPriceList().catch(err => { console.error('Price list:', err); showToast(t('toastError'), true); });
 }
 
-// The printed price list: the owner's chosen five-page design (pricelist.js), filled with the rates on this screen
-let plSeq = 0;
-function priceRows() {
-  const ctx = rctx(), cust = custOf(rateCust); let missing = 0;
-  const of = (cat, variants) => {
-    const bySize = new Map();
-    for (const it of RT.items) if (it.cat === cat) bySize.set(it.size, { ...bySize.get(it.size), pieces: it.pieces, [it.multi ? it.variant : 'rate']: it.id });
-    return [...bySize].map(([size, r]) => [rl.fmtSize(size), r.pieces ? fmt(r.pieces) : '', ...variants.map(v => {
-      const rate = r[v] ? rl.rateInfo(ctx, cust, r[v], rateList).rate : null;
-      if (rate == null) missing++;
-      return rate == null ? '—' : rl.fmtNum(rate);
-    })]);
-  };
-  const chip = of('Chipboard Screw', ['rate']), width = w => chip.filter(r => sizeNums(r[0])[0] === w);
-  return { dw: of('Drywall Screw', FINISHES), csk: of('SDS CSK', ['rate']), truss: of('SDS Truss', ['rate']), pan: of('SDS Pan Phillips', ['rate']), hex: of('SDS Hex', ['rate']), c35: width(3.5), c40: width(4), c50: width(5), missing: () => missing };
+// The price list to send: for whom, which products, as a PDF, pictures or a message (the Price list tab of the Rate Book app).
+// The pages are the owner's chosen design (pricelist.js). Full list = the kinds of that design; Choose offers every kind with a price list, S.S. and self tapping too.
+const PL_DESIGN = ['Drywall Screw', 'Chipboard Screw', 'SDS CSK', 'SDS Truss', 'SDS Pan Phillips', 'SDS Hex'];
+const plo = { mode: 'all', fmt: 'pdf', lang: 'en', look: 'ivory', name: true, on: new Set(), off: new Set() }; // on = kinds ticked in Choose, off = types and sizes taken out
+let plSeq = 0, plHtml = '', plFiles = null;
+const plOff = (cat, kind, v) => plo.off.has(`${cat}|${kind}|${v}`);
+function rateKinds() {
+  const kinds = new Map();
+  for (const it of RT.items) {
+    if (!kinds.has(it.cat)) kinds.set(it.cat, { cat: it.cat, multi: it.multi, vars: [], sizes: new Map() });
+    const k = kinds.get(it.cat);
+    if (!k.vars.includes(it.variant)) k.vars.push(it.variant);
+    if (!k.sizes.has(it.size)) k.sizes.set(it.size, { size: it.size, pieces: it.pieces, ids: {} });
+    k.sizes.get(it.size).ids[it.variant] = it.id;
+  }
+  return [...kinds.values()].map(k => ({ ...k, sizes: [...k.sizes.values()] }));
 }
+function plSelection() {
+  const ctx = rctx(), cust = custOf(rateCust), pick = plo.mode === 'pick'; let missing = 0;
+  const kinds = rateKinds().filter(k => pick ? plo.on.has(k.cat) : PL_DESIGN.includes(k.cat)).map(k => {
+    const vars = k.vars.filter(v => !pick || !plOff(k.cat, 'v', v));
+    const rows = k.sizes.filter(s => vars.some(v => s.ids[v]) && !(pick && plOff(k.cat, 's', s.size))).map(s => ({
+      size: rl.fmtSize(s.size), pieces: s.pieces ? fmt(s.pieces) : '',
+      rates: vars.map(v => { const rate = s.ids[v] ? rl.rateInfo(ctx, cust, s.ids[v], rateList).rate : null; if (rate == null) missing++; return rate == null ? '—' : rl.fmtNum(rate); })
+    }));
+    return { cat: k.cat, multi: k.multi, vars, rows };
+  }).filter(k => k.rows.length);
+  return { kinds, missing, sizes: kinds.reduce((n, k) => n + k.rows.length, 0) };
+}
+const plCust = () => plo.name ? vendors.find(x => sameId(x.id, rateCust))?.name ?? '' : '';
+function plPages({ kinds }, prefix) {
+  const cells = k => k.rows.map(r => [r.size, r.pieces, ...r.rates]), rows = cat => { const k = kinds.find(x => x.cat === cat); return k ? cells(k) : []; };
+  const chip = rows('Chipboard Screw'), width = w => chip.filter(r => sizeNums(r[0])[0] === w);
+  return import('./pricelist.js').then(m => m.pages({
+    lang: plo.lang, name: plCust(), fin: kinds.find(k => k.cat === 'Drywall Screw')?.vars ?? [], dw: rows('Drywall Screw'),
+    csk: rows('SDS CSK'), truss: rows('SDS Truss'), pan: rows('SDS Pan Phillips'), hex: rows('SDS Hex'), c35: width(3.5), c40: width(4), c50: width(5),
+    more: kinds.filter(k => !PL_DESIGN.includes(k.cat)).map(k => ({ name: k.cat.replace(/ screw$/i, '').toUpperCase(), vars: k.vars, rows: cells(k) }))
+  }, plo.look, prefix));
+}
+// The same list as a WhatsApp message, in the language picked for the list
+function plMessage({ kinds }) {
+  const say = (key, vars) => I18N[plo.lang][key].replace(/\{(\w+)\}/g, (_, k) => vars[k]), who = plCust();
+  return [`*FORCE FASTENERS* · ${say('pm_title')}`, who && say('pm_for', { c: who }), say('pm_unit'),
+    ...kinds.map(k => `\n*${k.cat}*${k.multi ? ` (${k.vars.join(' / ')})` : ''}\n${k.rows.map(r => `${r.size}${r.pieces ? ` · ${say('pm_pcs', { n: r.pieces })}` : ''}: ${r.rates.map(x => x === '—' ? x : `₹${x}`).join(' / ')}`).join('\n')}`),
+    `\n${CONTACTS.map(c => c.join(' ')).join('\n')}`].filter(Boolean).join('\n');
+}
+function renderPicker() {
+  const at = document.activeElement?.closest('#pl-pick') && document.activeElement.dataset.k;
+  const chip = (cat, kind, v, label) => `<button type="button" class="chip sm" data-k="${esc(`${cat}|${kind}|${v}`)}" aria-pressed="${!plOff(cat, kind, v)}">${esc(label)}</button>`;
+  setHtml($('pl-pick'), plo.mode !== 'pick' ? '' : rateKinds().map(({ cat, multi, vars, sizes }) => {
+    const on = plo.on.has(cat), left = sizes.filter(s => !plOff(cat, 's', s.size)).length;
+    return `<section class="pl-kind" ${on ? 'data-on' : ''}><label class="tick"><input type="checkbox" data-k="${esc(cat)}" ${on ? 'checked' : ''}><span>${esc(cat)}</span><small>${on && left < sizes.length ? `${left} / ` : ''}${sizes.length}</small></label>`
+      + (!on ? '' : (multi ? `<span class="lbl">${t('pl_types')}</span><div class="picks">${vars.map(v => chip(cat, 'v', v, v)).join('')}</div>` : '')
+        + `<span class="lbl">${t('thSize')}<button type="button" class="link-btn" data-k="${esc(cat)}|all">${t('pl_every')}</button><button type="button" class="link-btn" data-k="${esc(cat)}|none">${t('pl_none')}</button></span><div class="picks">${sizes.map(s => chip(cat, 's', s.size, rl.fmtSize(s.size))).join('')}</div>`) + '</section>';
+  }).join(''));
+  if (at) [...$('pl-pick').querySelectorAll('[data-k]')].find(el => el.dataset.k === at)?.focus({ preventScroll: true });
+}
+function pickPl(key) {
+  const [cat, kind, v] = key.split('|');
+  const flip = (set, k) => set.has(k) ? set.delete(k) : set.add(k);
+  if (!kind) flip(plo.on, cat);
+  else if (v != null) flip(plo.off, key);
+  else for (const s of rateKinds().find(k => k.cat === cat).sizes) plo.off[kind === 'all' ? 'delete' : 'add'](`${cat}|s|${s.size}`);
+  renderRates();
+}
+const canShareFiles = !!navigator.canShare?.({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] });
 async function renderPriceList() {
   if (ratePane !== 'print' || currentTab !== 'rates') return;
-  const seq = ++plSeq, rows = priceRows(), list = RT.lists.find(l => l.id === rateList), v = vendors.find(x => sameId(x.id, rateCust));
-  const html = (await (await import('./pricelist.js')).pages(rows, $('pl-look').value)).join('');
-  if (seq !== plSeq) return; // another list was picked meanwhile
-  setHtml($('pl-view'), html);
-  $('pl-note').textContent = `${v ? tf('pl_for', { c: v.name }) : tf('pl_ready', { list: list.name })}${rows.missing() ? ` ${tf('pl_missing', { n: rows.missing(), list: list.name })}` : ''}`;
+  document.querySelectorAll('#tab-rates [data-opt] button').forEach(b => b.setAttribute('aria-pressed', plo[b.parentElement.dataset.opt] === b.dataset.v));
+  const seq = ++plSeq, sel = plSelection(), text = plo.fmt === 'text', v = vendors.find(x => sameId(x.id, rateCust)), none = !sel.sizes;
+  renderPicker();
+  $('pl-look-f').hidden = text; $('pl-name-f').hidden = !v;
+  $('pl-share').hidden = text || !canShareFiles; $('pl-save').hidden = text; $('pl-print').hidden = plo.fmt !== 'pdf'; $('pl-wa').hidden = $('pl-copy').hidden = !text;
+  $('pl-save').className = `btn btn-sm ${canShareFiles ? 'btn-quiet' : 'btn-primary'}`;
+  document.querySelectorAll('.pl-act button').forEach(b => { b.disabled = none; });
+  $('pl-view').hidden = text || none; $('pl-text').hidden = !text || none;
+  const pages = none || text ? [] : await plPages(sel);
+  if (seq !== plSeq) return; // something else was picked meanwhile
+  plHtml = pages.join('');
+  setHtml($('pl-view'), plHtml);
+  $('pl-text').textContent = none || !text ? '' : plMessage(sel);
+  $('pl-note').textContent = none ? t('pl_empty') : [pages.length && tf('pl_pages', { n: pages.length }), tf('pl_sizes', { n: sel.sizes }), v ? tf('pl_ofCust', { c: v.name }) : tf('pl_ofList', { list: RT.lists.find(l => l.id === rateList).name })].filter(Boolean).join(' · ') + (sel.missing ? `. ${tf('pl_missing', { n: sel.missing })}` : '');
 }
+const plName = () => `Force Fasteners price list ${plCust()} ${fileDate()}`.replace(/[^\w\u0A80-\u0AFF]+/g, '-');
 async function printPriceList() {
-  const html = (await (await import('./pricelist.js')).pages(priceRows(), $('pl-look').value, 'pr')).join('');
+  const html = (await plPages(plSelection(), 'pr')).join('');
   await Promise.all([...new Set(html.match(/img\/[\w-]+\.webp/g))].map(src => { const im = new Image(); im.src = src; return im.decode(); })); // photos first, or a slow phone prints empty frames
-  printSheet(`<style>@page { margin: 0; }</style>${html}`, `Force Fasteners price list ${RT.lists.find(l => l.id === rateList).name} ${fileDate()}`);
+  printSheet(`<style>@page { margin: 0; }</style>${html}`, plName());
+}
+async function sendPriceList(share) {
+  const key = plo.fmt + plName() + plHtml;
+  if (plFiles?.key !== key) {
+    showToast(t('pl_making'));
+    plFiles = { key, files: await (await import('./pl-export.js')).filesOf([...$('pl-view').querySelectorAll('svg')], plo.fmt, plName()) };
+  }
+  if (!share) return plFiles.files.forEach(f => saveBlob(f.name, f));
+  try { await navigator.share({ files: plFiles.files }); }
+  catch (err) {
+    if (err.name === 'NotAllowedError') showToast(t('pl_again')); // making the pages took longer than the phone waits after a tap; the files are kept, so the next tap is instant
+    else if (err.name !== 'AbortError') throw err;
+  }
+}
+function wirePriceList() {
+  const failed = err => { console.error('Price list:', err); showToast(t('toastError'), true); };
+  const busyWhile = (id, job) => $(id).addEventListener('click', async () => { $(id).disabled = true; try { await job(); } catch (err) { failed(err); } $(id).disabled = false; });
+  $('tab-rates').addEventListener('click', e => { const b = e.target.closest('[data-opt] button'); if (b) { plo[b.parentElement.dataset.opt] = b.dataset.v; renderRates(); } });
+  $('pl-pick').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) pickPl(b.dataset.k); });
+  $('pl-pick').addEventListener('change', e => pickPl(e.target.dataset.k));
+  $('pl-name').addEventListener('change', () => { plo.name = $('pl-name').checked; renderRates(); });
+  busyWhile('pl-print', printPriceList); busyWhile('pl-share', () => sendPriceList(true)); busyWhile('pl-save', () => sendPriceList(false));
+  busyWhile('pl-copy', async () => { await navigator.clipboard.writeText($('pl-text').textContent); showToast(t('toastCopied')); });
+  $('pl-wa').addEventListener('click', () => {
+    const d = (vendors.find(x => sameId(x.id, rateCust))?.phone ?? '').replace(/\D/g, ''), to = d.length === 10 ? `91${d}` : d.length === 11 && d[0] === '0' ? `91${d.slice(1)}` : d;
+    open(`https://wa.me/${to}?text=${encodeURIComponent($('pl-text').textContent)}`, '_blank', 'noopener');
+  });
 }
 window.setRatePane = pane => { ratePane = pane; root.dataset.pane = pane; document.querySelectorAll('#rate-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === pane)); renderRates(); };
 
@@ -3210,7 +3385,7 @@ async function importBackup(file) {
   try { data = rl.parseBackup(JSON.parse(await file.text())); } catch { /* not JSON */ }
   if (!data) { out.textContent = t('r_importBad'); return; }
   try {
-    const lists = new Set(RT.lists.map(l => l.id)), items = new Set(RT.items.map(i => i.id));
+    const listNow = id => OLD_LISTS[id] ?? RT.lists[0].id, items = new Set(RT.items.map(i => i.id));
     const have = new Map(vendors.map(v => [v.name.trim().toLowerCase(), String(v.id)]));
     const people = [], seen = new Set();
     for (const c of data.customers) {
@@ -3226,19 +3401,18 @@ async function importBackup(file) {
     const custRows = [], spRows = []; let skipped = 0;
     for (const c of people) {
       const vendor_id = have.get(c.name.toLowerCase());
-      custRows.push({ vendor_id, list_id: lists.has(c.list) ? c.list : RT.lists[0].id, disc_type: c.disc.type, disc_value: c.disc.value, disc_up: c.disc.up });
+      custRows.push({ vendor_id, list_id: listNow(c.list), disc_type: c.disc.type, disc_value: c.disc.value, disc_up: c.disc.up });
       for (const sp of c.special) {
-        if (lists.has(sp.list) && items.has(sp.item)) spRows.push({ vendor_id, list_id: sp.list, item_id: sp.item, price: sp.paise / 100 });
+        if (OLD_LISTS[sp.list] && items.has(sp.item)) spRows.push({ vendor_id, list_id: listNow(sp.list), item_id: sp.item, price: sp.paise / 100 });
         else skipped++;
       }
     }
     if (custRows.length) { const { error } = await sb.from('ff_customers').upsert(custRows, { onConflict: 'vendor_id' }); if (error) throw error; }
     if (spRows.length) { const { error } = await sb.from('ff_special_rates').upsert(spRows, { onConflict: 'vendor_id,list_id,item_id' }); if (error) throw error; }
-    const differ = Object.entries(data.prices).filter(([k, p]) => RT.prices.get(k) !== p).length;
     await refresh();
     await loadRates();
     renderAll();
-    out.textContent = [tf('r_importDone', { n: custRows.length, s: spRows.length }), skipped ? tf('r_importSkip', { k: skipped }) : '', differ ? tf('r_importDiff', { d: differ }) : ''].filter(Boolean).join(' ');
+    out.textContent = [tf('r_importDone', { n: custRows.length, s: spRows.length }), skipped ? tf('r_importSkip', { k: skipped }) : ''].filter(Boolean).join(' ');
   } catch (err) {
     console.error('Import:', err);
     out.textContent = t(err?.code === '23505' ? 'toastVendorExists' : 'toastError');
@@ -3246,13 +3420,12 @@ async function importBackup(file) {
 }
 
 function wireRates() {
-  $('rate-cust').addEventListener('change', () => { rateCust = $('rate-cust').value; const c = RT.cust.get(rateCust); if (c?.listId) rateList = c.listId; renderRates(); });
-  $('rate-list').addEventListener('change', () => { rateList = $('rate-list').value; $('pl-look').value = rateList === 'pdf2' ? 'white' : 'ivory'; renderRates(); }); // each PDF list opens in its own page colour
+  $('rate-cust').addEventListener('change', () => { rateCust = $('rate-cust').value; const c = RT.cust.get(rateCust); if (c?.listId) useList(c.listId); renderRates(); });
+  $('rate-list').addEventListener('click', e => { const b = e.target.closest('[data-list]'); if (b) { useList(b.dataset.list); renderRates(); } });
   $('rate-q').addEventListener('input', renderRates);
   $('rate-cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { rateCat = b.dataset.cat; renderRates(); } });
   $('rate-mode').addEventListener('click', e => { const b = e.target.closest('[data-pane]'); if (b) setRatePane(b.dataset.pane); });
-  $('pl-look').addEventListener('change', renderRates);
-  $('pl-print').addEventListener('click', () => printPriceList().catch(err => { console.error(err); showToast(t('toastError'), true); }));
+  wirePriceList();
   $('rate-out').addEventListener('click', e => { const b = e.target.closest('.rrow'); if (b) openRate(b.dataset.id); });
   $('rate-form').addEventListener('submit', saveRate);
   $('rate-close').addEventListener('click', () => $('rate-modal').close());
@@ -3262,7 +3435,7 @@ function wireRates() {
     if (!b) return;
     if (b.dataset.act === 'edit') return openVendorModal(b.dataset.id);
     if (b.dataset.act === 'report') return reportFor(b.dataset.id);
-    rateCust = b.dataset.id; rateList = RT.cust.get(rateCust)?.listId ?? RT.lists[0]?.id ?? ''; $('rate-q').value = '';
+    rateCust = b.dataset.id; useList(RT.cust.get(rateCust)?.listId ?? RT.lists[0]?.id ?? ''); $('rate-q').value = '';
     switchTab('rates'); setRatePane('rates');
   });
   $('vendor-dir').addEventListener('change', updateDiscHelp);

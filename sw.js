@@ -1,6 +1,6 @@
 // Lets the app open without a signal. Stock numbers still need the internet (Supabase).
 const CACHE = 'ff-stock-v1';
-const SHELL = ['./', 'index.html', 'bill-reader.js', 'rate-logic.js', 'pricelist.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-48.png', ...['chip', 'drywall', 'csk', 'truss', 'pan', 'hex'].map(n => `img/cat-${n}.webp`)];
+const SHELL = ['./', 'index.html', 'bill-reader.js', 'rate-logic.js', 'pricelist.js', 'pl-export.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-48.png', ...['chip', 'drywall', 'csk', 'truss', 'pan', 'hex'].map(n => `img/cat-${n}.webp`)];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)));

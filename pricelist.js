@@ -1,6 +1,9 @@
 // The printed price list: the owner's chosen five-page A4 design, drawn as SVG so it prints sharp.
 // Every position, size and colour comes from the chosen PDF's own layout (A4 in points, y counted from the bottom).
-// This file holds no prices. pages() gets the rows ready to print: { dw: [[size, pieces, nickel, black, antique]], csk: [[size, pieces, rate]], ... }
+// This file holds no prices. pages() gets the rows ready to print: { fin: ['Nickel', 'Black', 'Antique'], dw: [[size, pieces, one rate for each of fin]], csk: [[size, pieces, rate]], ... }
+// A kind with no rows is left out, with its page and its tile on the cover, so a list for one customer can hold only what they buy.
+// Kinds without a page in the chosen design (S.S. and self tapping) come as more: [{ name, vars: ['CSK', 'PAN'], rows: [[size, pieces, rate, rate]] }] and use the same table style.
+// name = the customer on the cover, lang = 'en' or 'gu' for the labels (product and brand names stay in English).
 
 const W = 595.276, H = 841.89, M = 34, CW = W - 2 * M;
 const NAVY = '#0E2A57', NAVY_DK = '#0B2150', GOLD = '#BE9640', GOLD_LT = '#E6D4A3', GOLD_DK = '#8F6A2B', INK = '#1B2A41', MUTE = '#55647C', CREAM = '#FCF8EC';
@@ -10,6 +13,12 @@ export const LOOKS = {
   white: { bg: '#FFFFFF', head: '#EDF0F6', stage: '#E9EDF4', zebra: '#F4F6FA', hair: '#D8DFEA', rateA: CREAM, rateB: '#F7F0DA' },
 };
 const PRAVIN = ['Pravin Patel', '+91 97120 90645'], ASHISH = ['Ashish Patel', '+91 90990 24756']; // Pravin first, always
+const FONTS = `Montserrat, 'Noto Sans Gujarati', sans-serif`;
+const WORDS = {
+  en: { title: 'PRICE LIST', size: 'SIZE', pcs: 'PIECES', rate: 'RATE', byFinish: 'RATE BY FINISH', to: 'PREPARED FOR', page: 'PAGE' },
+  gu: { title: 'ભાવ લિસ્ટ', size: 'સાઇઝ', pcs: 'પીસ', rate: 'ભાવ', byFinish: 'ફિનિશ પ્રમાણે ભાવ', to: 'આ પાર્ટી માટે', page: 'પેજ' },
+};
+const isGu = s => /[\u0A80-\u0AFF]/.test(s);
 const REG = 400, MED = 500, SEMI = 600, BOLD = 700, XBOLD = 800;
 
 // Photos cut from the chosen price list, with their soft shadow baked in. ar = width / height of the product itself, px and py = the shadow's margin.
@@ -23,11 +32,14 @@ const CHIP_LOWER = [.1041, .5506, .0018]; // the lower left screw inside chip-he
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const n = v => Math.round(v * 100) / 100;
 const pen = document.createElement('canvas').getContext('2d');
-const wide = (s, weight, size, sp = 0) => { pen.font = `${weight} 100px Montserrat`; return pen.measureText(s).width * size / 100 + sp * Math.max(0, s.length - 1); };
+// Gujarati letters join, so they get no letter spacing, and the font has no weight above 600
+const wide = (s, weight, size, sp = 0) => { const gu = isGu(s); pen.font = `${gu ? Math.min(weight, SEMI) : weight} 100px ${FONTS}`; return pen.measureText(s).width * size / 100 + (gu ? 0 : sp * Math.max(0, s.length - 1)); };
+const fit = (s, weight, size, max, sp = 0, least = 5) => { while (size > least && wide(s, weight, size, sp) > max) size -= .25; return size; };
 
-let out, T, id; // the page being drawn, its look, and a prefix that keeps gradient names unique
+let out, T, L, id, page, parts; // the page being drawn, its look and labels, a prefix that keeps gradient names unique, its number, and the product pages in this list
 const put = s => { out += s; };
 const text = (s, x, y, weight, size, fill = NAVY, align = 'l', sp = 0) => {
+  if (isGu(s)) { sp = 0; weight = Math.min(weight, SEMI); if (size < 12) size *= 1.35; } // the small labels are capitals in English; Gujarati needs more height to read as well
   const w = wide(s, weight, size, sp);
   if (align !== 'l') x -= align === 'c' ? w / 2 : w;
   put(`<text x="${n(x)}" y="${n(H - y)}" font-weight="${weight}" font-size="${n(size)}" fill="${fill}"${sp ? ` letter-spacing="${sp}"` : ''} xml:space="preserve">${esc(s)}</text>`);
@@ -69,11 +81,11 @@ function header(title, sub) {
   text(QUALITY, W / 2, b - 20, SEMI, 7, GOLD_DK, 'c', 1.7);
   return b;
 }
-function footer(page) {
+function footer() {
   rect(0, 0, W, 26, NAVY_DK); rect(0, 26, W, 2.2, GOLD);
   text('FORCE FASTENERS', M, 9.5, BOLD, 6.8, '#fff', 'l', .9);
   twoPhones(9.5, MED, 7, 20);
-  text(`${page} / 5`, W - M, 9.5, SEMI, 7, GOLD_LT, 'r');
+  text(`${page} / ${parts.length + 2}`, W - M, 9.5, SEMI, 7, GOLD_LT, 'r');
 }
 function tab(label, x, y, size = 10.2) {
   const h = 21, w = wide(label, XBOLD, size, .6) + 28;
@@ -161,25 +173,31 @@ function fiveScrews(y, h, reach) {
   image('five', (W - w) / 2, y, h);
 }
 
-function cover() {
+const listed = a => a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0];
+function cover(D) {
   frame(H - 62 - 89, 150);
   image('logo', (W - 178 * .7) / 2, H - 240, 178);
   let y = lockup(H - 280, 35) - 78;
-  text('PRICE LIST', W / 2, y, XBOLD, 56, NAVY, 'c', 1);
+  text(L.title, W / 2, y, XBOLD, 56, NAVY, 'c', 1);
   y -= 20; rect(W / 2 - 36, y, 72, 3.2, GOLD);
-  y -= 24; text('DRYWALL   •   SDS   •   CHIPBOARD SCREWS', W / 2, y, SEMI, 10.5, GOLD_DK, 'c', 2.2);
-  y -= 178; fiveScrews(y, 150, 24);
-  const w = (CW - 60) / 3, h = 98, cy = y - 132;
-  [['02', 'DRYWALL', 'Nickel, black and antique finish'], ['03', 'SDS', 'Self-drilling: CSK, truss, pan and hex'], ['04', 'CHIPBOARD', 'Silver zinc finish, countersunk head']].forEach(([pg, name, about], i) => {
-    const x = M + 18 + i * (w + 12);
+  const kinds = `${parts.map(p => p.name).join('   •   ')} SCREWS`;
+  y -= 24; text(kinds, W / 2, y, SEMI, fit(kinds, SEMI, 10.5, CW - 30, 2.2), GOLD_DK, 'c', 2.2);
+  if (D.name) {
+    text(L.to, W / 2, y - 27, SEMI, 7.4, GOLD_DK, 'c', 2);
+    text(D.name, W / 2, y - 48, XBOLD, fit(D.name, XBOLD, 19, CW - 60), NAVY, 'c');
+  }
+  y -= 178; fiveScrews(y, D.name ? 112 : 150, 24);
+  const k = parts.length, w = k > 3 ? (CW - 36 - 12 * (k - 1)) / k : (CW - 60) / 3, h = 98, cy = y - 132, big = Math.min(...parts.map(p => fit(p.name, XBOLD, 13.5, w - 24)));
+  parts.forEach(({ name, about }, i) => {
+    const x = (W - parts.length * (w + 12) + 12) / 2 + i * (w + 12);
     shadow(x, cy, w, h, 4, 1, .045);
     rect(x, cy, w, h, '#fff'); rect(x, cy + h - 3.4, w, 3.4, GOLD);
     put(`<circle cx="${n(x + w - 20)}" cy="${n(H - cy - h + 24)}" r="11.5" fill="${NAVY_DK}"/>`);
-    text(pg, x + w - 20, cy + h - 27.2, BOLD, 8.4, '#fff', 'c');
-    text('PAGE', x + 12, cy + h - 20, SEMI, 6.1, GOLD_DK, 'l', 1.8);
-    text(name, x + 12, cy + h - 42, XBOLD, 13.5); text('SCREW', x + 12, cy + h - 57, XBOLD, 13.5);
+    text(`0${i + 2}`, x + w - 20, cy + h - 27.2, BOLD, 8.4, '#fff', 'c');
+    text(L.page, x + 12, cy + h - 20, SEMI, 6.1, GOLD_DK, 'l', 1.8);
+    text(name, x + 12, cy + h - 42, XBOLD, big); text('SCREW', x + 12, cy + h - 57, XBOLD, big);
     const lines = [''];
-    for (const word of about.split(' ')) { const s = `${lines.at(-1)} ${word}`.trim(); if (wide(s, REG, 7.2) > w - 24) lines.push(word); else lines[lines.length - 1] = s; }
+    for (const word of about(D).split(' ')) { const s = `${lines.at(-1)} ${word}`.trim(); if (wide(s, REG, 7.2) > w - 24) lines.push(word); else lines[lines.length - 1] = s; }
     lines.forEach((s, k) => text(s, x + 12, cy + 24 - k * 9.5, REG, 7.2, MUTE));
   });
   rect(24, 32, W - 48, 40, NAVY_DK); rect(24, 72, W - 48, 2, GOLD);
@@ -187,25 +205,32 @@ function cover() {
   text('Kothariya Ring Road, Rajkot, Gujarat, India', W / 2, 42, REG, 7.2, GOLD_LT, 'c');
 }
 function drywall(D) {
-  const b = header('DRYWALL SCREW', 'PRICE LIST'), widths = [96, 96, (CW - 192) / 3, (CW - 192) / 3, (CW - 192) / 3], h = 142, y = b - 32 - h;
+  const b = header('DRYWALL SCREW', L.title), k = D.fin.length, widths = [96, 96, ...D.fin.map(() => (CW - 192) / k)], h = 142, y = b - 32 - h;
   stage(M, y, CW, h);
-  ['nickel', 'black', 'antique'].forEach((f, i) => image(f, M + 192 + (i + .5) * widths[2] - 114 * IMG[f][1] / 2, y + 14, 114));
-  text('THREE', M + 20, y + h - 34, XBOLD, 17, NAVY, 'l', .4); text('FINISHES', M + 20, y + h - 53, XBOLD, 17, GOLD_DK, 'l', .4);
+  D.fin.map(f => f.toLowerCase()).forEach((f, i) => image(f, M + 192 + (i + .5) * widths[2] - 114 * IMG[f][1] / 2, y + 14, 114));
+  text(k === 1 ? D.fin[0].toUpperCase() : k === 2 ? 'TWO' : 'THREE', M + 20, y + h - 34, XBOLD, 17, NAVY, 'l', .4); text(k === 1 ? 'FINISH' : 'FINISHES', M + 20, y + h - 53, XBOLD, 17, GOLD_DK, 'l', .4);
   rect(M + 20, y + h - 65, 40, 2.4, GOLD);
-  if (D.dw.length) text(`Sizes ${D.dw[0][0]} to ${D.dw.at(-1)[0]}`, M + 20, y + h - 81, SEMI, 8.2, MUTE);
-  table(M, y - 14, widths, ['SIZE', 'PIECES', 'NICKEL', 'BLACK', 'ANTIQUE'], D.dw, { rowH: 27, headH: 26, fs: 10, headFs: 8, over: 'RATE BY FINISH', room: y - 14 - 42 - 42 });
-  footer(2);
+  text(D.dw.length > 3 ? `Sizes ${D.dw[0][0]} to ${D.dw.at(-1)[0]}` : `Size${D.dw.length > 1 ? 's' : ''} ${D.dw.map(r => r[0]).join(', ')}`, M + 20, y + h - 81, SEMI, 8.2, MUTE);
+  table(M, y - 14, widths, [L.size, L.pcs, ...D.fin.map(f => f.toUpperCase())], D.dw, { rowH: 27, headH: 26, fs: 10, headFs: 8, over: k > 1 ? L.byFinish : L.rate, room: y - 14 - 42 - 42 });
+  footer();
 }
+const SDS = [['SDS CSK', 'csk', 'CSK'], ['SDS TRUSS', 'truss', 'truss'], ['SDS PAN PHILLIPS', 'pan', 'pan'], ['SDS HEX', 'hex', 'hex']];
 function sds(D) {
-  const b = header('SDS SCREW', 'SELF-DRILLING SCREW SERIES'), w = (CW - 18) / 2, widths = [w * .3, w * .37, w * .33], top = b - 38;
-  const opt = { rowH: 22.4, headH: 21, fs: 9.2, headFs: 7.6 }, cols = ['SIZE', 'PIECES', 'RATE'];
-  const block = (label, key, x, y, room) => { tab(label, x, y - 21); image(key, x + w - 25 * IMG[key][1], y - 22, 25); return table(x, y - 24, widths, cols, D[key], { ...opt, room }); };
-  block('SDS CSK', 'csk', M, top, top - 45 - 40);
-  const right = [['SDS TRUSS', 'truss'], ['SDS PAN PHILLIPS', 'pan'], ['SDS HEX', 'hex']], rows = right.reduce((k, [, key]) => k + D[key].length, 0);
-  const each = Math.min(22.4, (top - 40 - 3 * 45 - 36) / Math.max(rows, 1));
-  let y = top;
-  for (const [label, key] of right) y = block(label, key, M + w + 18, y, each * D[key].length) - 18;
-  footer(3);
+  const top = header('SDS SCREW', 'SELF-DRILLING SCREW SERIES') - 38, kinds = SDS.filter(([, key]) => D[key].length);
+  const column = (list, x, w, opt) => {
+    const each = (top - 40 - list.length * 45 - (list.length - 1) * 18) / list.reduce((k, [, key]) => k + D[key].length, 0);
+    let y = top;
+    for (const [label, key] of list) {
+      tab(label, x, y - 21); image(key, x + w - 25 * IMG[key][1], y - 22, 25);
+      y = table(x, y - 24, [w * .3, w * .37, w * .33], [L.size, L.pcs, L.rate], D[key], { headH: 21, headFs: 7.6, ...opt, room: each * D[key].length }) - 18;
+    }
+  };
+  // CSK beside the others, like the chosen design; without that pair the tables take the full width
+  if (kinds.length > 1 && D.csk.length) {
+    const w = (CW - 18) / 2;
+    column(kinds.slice(0, 1), M, w, { rowH: 22.4, fs: 9.2 }); column(kinds.slice(1), M + w + 18, w, { rowH: 22.4, fs: 9.2 });
+  } else column(kinds, M, CW, { rowH: 27, fs: 10 });
+  footer();
 }
 function chipboard(D) {
   const b = header('CHIPBOARD SCREW', 'PREMIUM CHIPBOARD FASTENERS'), h = 196, sy = b - 32 - h;
@@ -217,11 +242,11 @@ function chipboard(D) {
   for (const [xa, d] of [[x0, 1], [x1, -1]]) { line(xa, ly - 3.5, xa, ly + 3.5, GOLD_DK, .7); poly([[xa, ly], [xa + d * 4, ly + 1.7], [xa + d * 4, ly - 1.7]], GOLD_DK); }
   text('LENGTH', mid, ly - 2.1, SEMI, 6, GOLD_DK, 'c', 1.6);
   text('SILVER ZINC FINISH   •   COUNTERSUNK HEAD   •   DEEP THREAD', W / 2, sy + 12, BOLD, 8.2, NAVY, 'c', 1.2);
-  const w = (CW - 24) / 3, top = sy - 16;
-  const low = Math.min(...[['3.5 SERIES', D.c35], ['4.0 SERIES', D.c40], ['5.0 SERIES', D.c50]].map(([label, rows], i) => {
+  const series = [['3.5 SERIES', D.c35], ['4.0 SERIES', D.c40], ['5.0 SERIES', D.c50]].filter(([, rows]) => rows.length), w = (CW - 12 * (series.length - 1)) / series.length, top = sy - 16;
+  const low = Math.min(...series.map(([label, rows], i) => {
     const tx = M + i * (w + 12);
     tab(label, tx, top - 21);
-    return table(tx, top - 21, [w * .34, w * .33, w * .33], ['SIZE', 'PIECES', 'RATE'], rows, { rowH: 32, headH: 23, fs: 10.4, headFs: 7.8, room: top - 44 - 26 - 58 - 40 });
+    return table(tx, top - 21, [w * .34, w * .33, w * .33], [L.size, L.pcs, L.rate], rows, { rowH: 32, headH: 23, fs: 10.4, headFs: 7.8, room: top - 44 - 26 - 58 - 40 });
   }));
   const by = low - 26 - 58;
   shadow(M, by, CW, 58, 3, .9, .03);
@@ -229,7 +254,19 @@ function chipboard(D) {
   text('KEY FEATURES', M + 18, by + 36, XBOLD, 7.6, GOLD_DK, 'l', 1.6);
   text('High tensile strength, double countersunk head, deep and sharp threading, and silver zinc plating for rust resistance.', M + 18, by + 22, REG, 8.2, INK);
   text('A good fit for wood and particle boards.', M + 18, by + 10, REG, 8.2, INK);
-  footer(4);
+  footer();
+}
+// A kind the chosen design has no page for: the same header, table and footer, in two columns when it is long
+function plain({ name, vars, rows }) {
+  const top = header(`${name} SCREW`, L.title) - 42, room = top - 26 - 42 - 26;
+  let cut = rows.length;
+  if (rows.length > 24) { // split where the screw width changes, as near to the middle as possible
+    const turns = rows.map((_, i) => i).filter(i => i && rows[i][0].split('×')[0] !== rows[i - 1][0].split('×')[0]);
+    cut = [...turns, Math.ceil(rows.length / 2)].sort((a, b) => Math.max(a, rows.length - a) - Math.max(b, rows.length - b) || 0).find(i => turns.includes(i) && Math.max(i, rows.length - i) <= rows.length * .65) ?? Math.ceil(rows.length / 2);
+  }
+  const cols = [rows.slice(0, cut), rows.slice(cut)].filter(c => c.length), w = (CW - 18 * (cols.length - 1)) / cols.length;
+  cols.forEach((c, i) => table(M + i * (w + 18), top, [w * .25, w * .23, ...vars.map(() => w * .52 / vars.length)], [L.size, L.pcs, ...(vars.length > 1 ? vars : [L.rate])], c, { rowH: 27, headH: 26, fs: 10, headFs: 7.8, room }));
+  footer();
 }
 function back() {
   frame(H - 76 - 95, 155);
@@ -254,14 +291,22 @@ function back() {
   text(QUALITY, W / 2, 56, SEMI, 7, GOLD_DK, 'c', 1.7);
 }
 
-const NAMES = ['Cover', 'Drywall screw', 'SDS screw', 'Chipboard screw', 'Contact'];
-// Five <svg> pages. The text is measured to be placed, so the font has to be there first.
+const PARTS = [
+  { name: 'DRYWALL', label: 'Drywall screw', draw: drywall, has: D => D.dw.length && D.fin.length, about: D => { const s = listed(D.fin).toLowerCase(); return `${s[0].toUpperCase()}${s.slice(1)} finish`; } },
+  { name: 'SDS', label: 'SDS screw', draw: sds, has: D => SDS.some(([, key]) => D[key].length), about: D => `Self-drilling: ${listed(SDS.filter(([, key]) => D[key].length).map(k => k[2]))}` },
+  { name: 'CHIPBOARD', label: 'Chipboard screw', draw: chipboard, has: D => D.c35.length + D.c40.length + D.c50.length, about: () => 'Silver zinc finish, countersunk head' },
+];
+// One <svg> for each page: cover, the product pages that have rows, contact. The text is measured to be placed, so the font has to be there first.
 export async function pages(rows, look = 'ivory', prefix = 'pl') {
   await Promise.all([REG, MED, SEMI, BOLD, XBOLD].map(w => document.fonts.load(`${w} 20px Montserrat`))).catch(() => {});
   T = LOOKS[look] ?? LOOKS.ivory;
-  return [cover, drywall, sds, chipboard, back].map((draw, i) => {
-    out = ''; id = `${prefix}${i + 1}`;
-    draw(rows);
-    return `<svg class="pl-page" viewBox="0 0 ${W} ${H}" role="img" aria-label="${NAMES[i]}" font-family="Montserrat, sans-serif" style="font-variant-numeric: normal"><rect width="${W}" height="${H}" fill="${T.bg}"/>${out}</svg>`;
+  const D = { fin: ['Nickel', 'Black', 'Antique'], more: [], ...rows };
+  L = WORDS[D.lang] ?? WORDS.en;
+  if (isGu(L.title + (D.name ?? ''))) await document.fonts.load(`${SEMI} 20px "Noto Sans Gujarati"`, 'ભાવ').catch(() => {});
+  parts = [...PARTS.filter(p => p.has(D)), ...D.more.filter(m => m.rows.length && m.vars.length).map(m => ({ name: m.name, label: `${m.name} screw`, draw: () => plain(m), about: () => m.vars.length > 1 ? `${listed(m.vars)} heads` : `${m.vars[0]} head` }))];
+  return [{ label: 'Cover', draw: cover }, ...parts, { label: 'Contact', draw: back }].map(({ label, draw }, i) => {
+    out = ''; page = i + 1; id = `${prefix}${page}`;
+    draw(D);
+    return `<svg class="pl-page" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}" font-family="${FONTS}" style="font-variant-numeric: normal"><rect width="${W}" height="${H}" fill="${T.bg}"/>${out}</svg>`;
   });
 }
