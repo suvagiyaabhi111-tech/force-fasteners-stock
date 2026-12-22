@@ -13,23 +13,19 @@ Every size on the price list is in it, all starting at 0 stock (see Sizes below)
 
 One address, two versions. The app picks one from the screen width, and you can switch at any time.
 
-The phone version has two tabs. Stock shows the totals (cartons, boxes, KG), a card for each of the six
-categories, the sizes that are running low, the latest changes and the list of every size. Calculator
-adds or deducts stock by KG, boxes or cartons, with your recent sizes one tap away and the last changes
-for the size you picked.
+Both versions have the same tabs: Stock, Bills, Customers, Prices and More. On the laptop they are in a menu on
+the left, on the phone at the bottom. Prices shows only for an owner. Customers shows for everyone on the laptop, and only
+for an owner on the phone.
 
-The laptop version (screens 900 pixels wide or more) has a menu on the left with Stock, Calculator,
-Vendors, Weight chart and History.
+- Stock shows the totals (cartons, boxes, KG), a photo tile for each category and every size. Tap a tile to see one category, tap it again to see all. Search by size, or press Low stock for the sizes that are running low. On the laptop the sizes are a table (click a column heading to sort), with low stock and the latest changes beside it.
+- Tap a size to open it. Enter KG, boxes or cartons, then press Deduct or Add. Each button says what the stock will be afterwards. Edit in the corner changes the box weight, boxes per carton, alert limit and starting stock. On the laptop a deduct can carry the customer it was sold to (Sold to).
+- Customers lists the people you sell to (name, phone, city), each with a Report button. An owner also sees their price list, discount and rates there.
+- The sales report shows what one customer bought in a period: this month, last month, last 3 months, this financial year (from 1 April), all time, or any two dates. It has totals, a bar for each category, a size by size table and a day by day table, on an A4 page with the logo and contact details. Use Print or save as PDF, or download a CSV for Excel. Sales that were undone are taken off. The report shows quantities only, no amounts.
+- More holds the things you need less often: History, a new size, the printed stock report, the stock as a CSV for Excel, the switch between phone and laptop version, and for an owner the Rate Book import and Sign out. On the laptop it also has Reset all stock.
+- History lists every add and deduct, with filters for dates, type, customer and text, and a CSV download. It shows the latest 500 entries for the chosen dates.
 
-- Stock is a table of every size with its stock in cartons, boxes and KG. Click a column heading to sort. Download it as CSV, or print a branded stock report.
-- Calculator has one extra field when you deduct: Sold to. Pick a vendor, or add a new one from the same list. The vendor is saved with that sale.
-- Vendors lists the people you sell to (name, phone, city). Each one has a Report button.
-- The sales report shows what one vendor bought in a period: this month, last month, last 3 months, this financial year (from 1 April), all time, or any two dates. It has totals, a bar for each category, a size by size table and a day by day table, on an A4 page with the logo and contact details. Use Print or save as PDF, or download a CSV for Excel. Sales that were undone are taken off. The report shows quantities only, because the app does not hold prices.
-- Weight chart is a table of the box weights, boxes per carton and alert limits. Click a row to edit it.
-- History lists every add and deduct, with filters for dates, type, vendor and text, and a CSV download. It shows the latest 500 entries for the chosen dates.
-
-To switch version, use the button at the bottom of the page ("Open the laptop version" or "Open the
-phone version"). Adding `?v=basic` or `?v=full` to the address does the same, and the device remembers the choice.
+To switch version, open More and press "Open the laptop version" or "Open the
+phone version". Adding `?v=basic` or `?v=full` to the address does the same, and the device remembers the choice.
 
 ## Bills: upload a PDF to update the stock
 
@@ -38,10 +34,10 @@ The Bills tab reads a bill and changes the stock for you. The app only reads bil
 1. Open Bills and press Upload bill (PDF), or drop the PDF anywhere on the page. You can pick several files at once.
 2. The app reads the bill in your browser. It decides whether it is a sale or a purchase: a bill issued by Force Fasteners (or Force Estimate) is a sale and takes stock out, a bill made out to Force Fasteners is a purchase and puts stock in. You can switch it with the Sale and Purchase buttons.
 3. Each bill line is matched to a stock size from its text, for example `6X19 CSK PHILIPS DRYWALL NICKLE (1000)` is the 6*19 Nickel dry wall size, and `5 X 75 CHIPBOARD` is the 5*75 chip board size. Sure matches are ticked. A line that is not in the stock list (for example carriage bolts), or that fits several sizes (dry wall marked RAW with no finish), is left unticked, and you pick a size or skip it.
-4. Quantities become boxes. BOX counts as it is, CARTON uses the boxes per carton, KG uses the box weight in the Weight chart and keeps only whole boxes (the same rule as the Calculator), and PCS uses pieces per box. A bill with no unit is counted as boxes. You can change the quantity, the unit or the boxes on any line.
+4. Quantities become boxes. BOX counts as it is, CARTON uses the boxes per carton, KG uses the box weight of the size and keeps only whole boxes (the same rule as in Stock), and PCS uses pieces per box. A bill with no unit is counted as boxes. You can change the quantity, the unit or the boxes on any line.
 5. Check the summary, then press Update stock. One database call applies the whole bill or nothing. A sale is refused if any size would go below 0, and the card shows which line is short.
-6. A product that is not in the stock list (for example carriage bolts) shows an Add to stock list button, and the size list on every line has "Add a new size to the stock list". The dialog is filled in from the bill text: category, finish, size and pieces per box. You can type a category of your own (Carriage bolt), and it appears next to the others in Stock, Chart and the reports. Give the stock you have now (before this bill), the box weight if you know it, and boxes per carton. The size is added for everyone, the line uses it, and the next bill with the same product finds it by itself, even with a spelling slip such as "CARRIGE BOLT". If the same size is already there, it is used and no twin is made.
-7. A sale is saved with its party (vendor), so it shows in the vendor sales report. If the party is not in the Vendors list, the app offers to add it (name and city from the bill). A purchase carries no vendor.
+6. A product that is not in the stock list (for example carriage bolts) shows an Add to stock list button, and the size list on every line has "Add a new size to the stock list". The dialog is filled in from the bill text: category, finish, size and pieces per box. You can type a category of your own (Carriage bolt), and it appears next to the others in Stock and the reports. Give the stock you have now (before this bill), the box weight if you know it, and boxes per carton. The size is added for everyone, the line uses it, and the next bill with the same product finds it by itself, even with a spelling slip such as "CARRIGE BOLT". If the same size is already there, it is used and no twin is made.
+7. A sale is saved with its customer, so it shows in the sales report. If the party on the bill is not in the Customers list, the app offers to add it (name and city from the bill). A purchase carries no customer.
 
 Safety:
 
@@ -49,7 +45,7 @@ Safety:
 - A bill with another number but the same party, date and boxes (for example an estimate and its tax invoice) is flagged as probably the same sale. You must agree before it is counted.
 - Take this bill back (two taps) reverses every line against the stock as it is now and keeps the party on the reversed sale, so the report takes it off. It is refused if a purchase's boxes were already sold. After a bill is taken back, the same bill number can be added again.
 - The stock changes at the time you press Update stock, not at the bill date. Reports use that time.
-- Not read yet: photos and scanned bills (they have no text). Enter those in the Calculator.
+- Not read yet: photos and scanned bills (they have no text). Enter those by hand in Stock.
 - History shows a Bill tag on every change that came from a bill, and its search finds a bill number.
 
 The PDF reader is pdf.js (Apache 2.0, in `vendor/pdfjs/`, loaded only when a bill is opened). The bill rules are in `bill-reader.js`. Both are plain files, no build step.
@@ -111,8 +107,8 @@ If `config.js` has no url and key, the app keeps its stock on that one device an
 ### Owner logins
 
 Two kinds of login exist. The factory login (the shared code above) works the stock. An owner login is a
-personal email and password, for the screens that only the owner may see (Rates and Customers, below). Owners see and do everything the factory does, plus a small "Owner" mark and a Sign out button at
-the bottom of the page. On the sign-in screen the owner taps "Owner sign-in".
+personal email and password, for the screens that only the owner may see (Prices and customer rates, below). Owners see and do everything the factory does, plus a small "Owner" mark and a Sign out button in
+More. On the sign-in screen the owner taps "Owner sign-in".
 
 The role is kept where a user cannot change it. To add an owner:
 
@@ -141,14 +137,15 @@ up" must stay off (step 4 above), otherwise a stranger could add an account of t
 `supabase/roles-check.sql` checks the rules. Paste it in the SQL Editor after `setup.sql`: it changes
 nothing (everything is rolled back) and an error message means a rule is broken.
 
-## Rates and customers (owner only)
+## Prices and customer rates (owner only)
 
-Two more tabs, Rates and Customers, show only after an owner signs in. The factory login does not see them, and
+The Prices tab and the rate fields of a customer show only after an owner signs in. The factory login does not see them, and
 the database does not give factory logins a single row of these tables, so a hidden tab is not the only lock.
 
-- Rates: pick a customer and a list (Regular or Bill) and search by size. Each size shows the rate for that customer: the list price, then their discount (like 5 or 5+2, or rupees per box) or their margin, and their special rate where they have one. The rate is rounded to the whole rupee. Tap a size to see the working, change the list prices, or set a special rate for that customer.
-- Customers: every vendor is a customer. Add or edit one with the same dialog as in Vendors, with the owner's fields (price list, discount or margin) at the bottom. "See their rates" opens the Rates tab for them.
-- Import: Customers > Import from the Rate Book app takes the backup file from the Rate Book app (Settings > Save backup). It adds the customers, their discounts and their special rates. It never changes a list price: if the file has a different price from this app, it only says how many differ.
+- Prices, Look up: pick a list and a customer, and search by size. Each size shows the rate for that customer: the list price, then their discount (like 5 or 5+2, or rupees per box) or their margin, and their special rate where they have one. The rate is rounded to the whole rupee. Tap a size to see the working, change the list prices, or set a special rate for that customer.
+- Prices, Print price list: the five page A4 price list in the chosen design (cover, dry wall, SDS, chip board, contact page), filled with the prices of the list you pick, or with one customer's own rates. Choose the ivory or white page, check the pages on the screen, then Print or save as PDF. In the print window choose A4 and switch on background graphics if the colours are missing. A size with no price in the list prints as a dash, and the screen says how many there are.
+- Customers: add or edit one, with the owner's fields (price list, discount or margin) at the bottom of the dialog. Rates opens the Prices tab for them.
+- Import: More > Bring customers from the Rate Book app takes the backup file from the Rate Book app (Settings > Save backup). It adds the customers, their discounts and their special rates. It never changes a list price: if the file has a different price from this app, it only says how many differ.
 
 To set this up on an existing project, run `supabase/setup.sql` again (safe to repeat), then load the prices once
 with `rates-seed.sql` (231 sizes and 296 prices from the Rate Book app; it skips anything already there), then check
@@ -166,12 +163,12 @@ and 5*40, dry wall 8*13 and 8*16), so they stay as they were, without a finish. 
 
 The seven chip board 3.5 sizes have no box weight yet and use 24 boxes per carton as a stand-in. The
 three finishes of each dry wall size start with the same weight and boxes per carton as the old single
-entry. Open the Weight chart tab, tap a size, and fix the box weight (KG), boxes per carton and stock.
+entry. In Stock tap a size, press Edit, and fix the box weight (KG), boxes per carton and stock.
 While a size has no weight, entering KG for it asks you to set the weight first. Boxes and cartons work
 straight away.
 
-A size is flagged low when its stock is under its alert limit (5 cartons to start). Set the limit to 0 in
-the Weight chart for a size you do not make, and it is never flagged. While every size is at 0 nothing is
+A size is flagged low when its stock is under its alert limit (5 cartons to start). Set the limit to 0
+(tap the size, then Edit) for a size you do not make, and it is never flagged. While every size is at 0 nothing is
 flagged, so the screen stays calm until you enter the first stock.
 
 ## Good to know
@@ -180,16 +177,17 @@ flagged, so the screen stays calm until you enter the first stock.
 - Shared stock needs an internet connection. With no signal the app still opens and says there is no connection. It does not show old numbers.
 - Add and deduct change the stock in the database by an amount, so two phones working on the same size at the same time do not overwrite each other, and the stock can never go below 0.
 - Other devices see a change within a second or two. The app also checks every 30 seconds and whenever you come back to it.
-- Saving a size from the Weight chart writes the stock number shown in the form. Use it to set a starting stock, and use Add and Deduct for day to day changes.
+- Saving a size with Edit writes the stock number shown in the form. Use it to set a starting stock, and use Add and Deduct for day to day changes.
 - Each device remembers its language (ગુ or EN).
-- A vendor that has sales in the history cannot be deleted, so old reports stay correct. Rename it instead. A vendor with no sales can be deleted.
-- Vendor names are checked without regard to capital letters, so "Shree Hardware" and "shree hardware" count as the same vendor.
-- Only a sale (a deduct) carries a vendor. Adds never do.
+- A customer that has sales in the history cannot be deleted, so old reports stay correct. Rename it instead. A customer with no sales can be deleted.
+- Customer names are checked without regard to capital letters, so "Shree Hardware" and "shree hardware" count as the same customer.
+- Only a sale (a deduct) carries a customer. Adds never do.
 
 ## Files
 
 - `index.html` is the whole app, one file with no build step.
 - `rate-logic.js` holds the rate rules (list price, discount or margin, special rate, rounding) and the backup reader; `rate-logic.test.mjs` checks them (`node rate-logic.test.mjs`).
+- `pricelist.js` draws the five page price list. It holds the layout only, never a price; the prices come from the database. `pricelist.test.mjs` checks it (`node pricelist.test.mjs`). `img/` holds the screw photos and the logo for it and for the category tiles.
 - `bill-reader.js` reads a bill PDF and matches its lines to sizes. `vendor/pdfjs/` is the PDF library (pdf.js 6.5.438, Apache 2.0, legacy build).
 - `config.js` holds the Supabase address and publishable key.
 - `supabase/setup.sql` creates the tables, rules and sizes in a new Supabase project, and adds the vendor tables to an older one.

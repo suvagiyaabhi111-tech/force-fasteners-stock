@@ -28,7 +28,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
   /* Layout: one phone-width column, sticky header with a brass rule, fixed bottom nav. Navy is the ink and the primary action, gold marks selection, paper is warm. */
@@ -37,9 +37,9 @@
   --gold: #BE9640;
   --gold-text: #7A5B22;
   --gold-soft: #E6D3A0;
-  --bg: #F6F4EE;
+  --bg: #FBF8F0;
   --surface: #FFFFFF;
-  --surface-2: #F1EEE6;
+  --surface-2: #F4F0E5;
   --line: rgba(14, 42, 87, 0.12);
   --line-strong: rgba(14, 42, 87, 0.28);
   --text: #0E2A57;
@@ -52,6 +52,9 @@
   --ok: #2B7048;
   --ok-bg: #EAF3ED;
   --note-bg: #F8F0DA;
+  --stage: #F5EDD8;
+  --rate-a: #FCF8EC;
+  --rate-b: #F7F0DA;
   --header-h: 66px;
   --font: 'Montserrat', 'Noto Sans Gujarati', system-ui, sans-serif;
   --ease: cubic-bezier(0.2, 0, 0, 1);
@@ -109,26 +112,6 @@ h2 { font-size: 18px; line-height: 1.3; font-weight: 600; color: var(--navy); }
 .sub { font-size: 12px; line-height: 1.5; color: var(--text-3); }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
 .stack { display: grid; gap: 16px; }
-
-/* Stock summary: the one rich moment on the Stock tab */
-.hero { padding: 16px; border-radius: 14px; background: var(--navy); color: #fff; box-shadow: inset 0 2px 0 var(--gold); }
-.hero-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
-.hero-label { font-size: 12px; font-weight: 500; color: var(--gold-soft); }
-.hero-fig { font-size: 48px; line-height: 1.1; font-weight: 600; }
-.hero-facts { text-align: right; }
-.hero-facts .k { display: block; font-size: 12px; line-height: 1.4; color: var(--gold-soft); }
-.hero-facts .v { display: block; font-size: 16px; line-height: 1.4; font-weight: 600; }
-.hero-facts .v + .k { margin-top: 4px; }
-.health { display: flex; gap: 2px; height: 8px; margin-top: 16px; }
-.health i { min-width: 0; border-radius: 2px; }
-.health .ok { background: var(--gold); }
-.health .low { background: var(--low-on-navy); }
-.health-legend { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 12px; }
-.health-legend > * { display: inline-flex; align-items: center; gap: 8px; min-height: 28px; color: rgba(255, 255, 255, .85); }
-.health-legend .ok-dot { color: var(--gold); }
-.health-legend .low-dot { color: var(--low-on-navy); }
-button.hero-low { margin: 0 -8px 0 0; padding: 0 8px; border-radius: 8px; font-weight: 600; color: #fff; transition: background-color .15s var(--ease); }
-button.hero-low:hover { background: rgba(255, 255, 255, .1); }
 
 /* Filters */
 .chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
@@ -215,15 +198,9 @@ input:focus-visible, select:focus-visible { outline: 0; border-color: var(--navy
 .meter i { display: block; width: var(--p); height: 100%; border-radius: 2px; background: var(--navy); }
 .srow.low .meter i { background: var(--low); }
 .meter::after { content: ""; position: absolute; left: 25%; top: -3px; width: 1px; height: 10px; background: var(--text-3); }
-.crow { grid-template-columns: 1fr auto; }
-.kv { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.3fr .7fr 1fr .8fr; gap: 8px; margin-top: 8px; }
-.kv .k { display: block; font-size: 12px; line-height: 1.4; color: var(--text-3); }
-.kv .v { display: block; font-size: 14px; font-weight: 600; color: var(--navy); }
 .unset { font-weight: 600; color: var(--gold-text); }
 .empty { padding: 32px 16px; text-align: center; font-size: 14px; color: var(--text-3); }
 .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.danger-zone { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-color: var(--low-line); }
-.danger-zone h3 { font-size: 14px; font-weight: 600; color: var(--low); }
 
 /* Calculator result: the one rich moment on the Calculator tab */
 .result { padding: 16px; border-radius: 14px; background: var(--navy); color: #fff; box-shadow: inset 0 2px 0 var(--gold); }
@@ -235,42 +212,15 @@ input:focus-visible, select:focus-visible { outline: 0; border-color: var(--navy
 .result-cell { min-width: 0; }
 .result-fig[data-long="1"] { font-size: 32px; line-height: 1.5; }
 .result-fig[data-long="2"] { font-size: 24px; line-height: 2; }
-.hero-fig[data-long="1"] { font-size: 36px; line-height: 1.5; }
-.hero-fig[data-long="2"] { font-size: 28px; line-height: 1.9; }
 .result-sub { font-size: 12px; color: rgba(255, 255, 255, .72); }
-.ticks { display: flex; gap: 2px; margin-top: 16px; }
-.ticks i { flex: 1; height: 8px; border-radius: 2px; background: rgba(255, 255, 255, .16); }
-.ticks i.on { background: var(--gold); }
-.ticks-cap { margin-top: 4px; font-size: 12px; text-align: right; color: rgba(255, 255, 255, .72); }
-.result-after { display: grid; gap: 4px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(190, 150, 64, .5); font-size: 13px; }
-.result-after > div { display: flex; justify-content: space-between; gap: 12px; }
-.result-after > div > span:first-child { flex: none; color: var(--gold-soft); }
-.result-after > div > span:last-child { font-weight: 600; text-align: right; }
-.result-after .bad { color: var(--low-on-navy); }
 .actions .btn { text-wrap: balance; }
 .actions { position: sticky; bottom: calc(65px + env(safe-area-inset-bottom)); z-index: 20; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 -16px -16px; padding: 12px 16px; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; background: var(--surface); }
 .actions .btn { min-height: 52px; padding: 8px 12px; font-size: 13px; line-height: 1.3; }
 
 /* History */
-.log-group { display: grid; gap: 8px; }
-.log-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 4px; font-size: 13px; font-weight: 600; color: var(--navy); }
-.log-head .sums { font-size: 12px; font-weight: 600; }
-.log-head .plus { color: var(--ok); }
-.log-head .minus { margin-left: 8px; color: var(--low); }
-.log-list { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-.log { display: grid; grid-template-columns: 32px 1fr auto; column-gap: 12px; padding: 12px 16px; }
-.log + .log { border-top: 1px solid var(--line); }
 .log-ico { grid-row: 1 / span 3; align-self: start; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--surface-2); color: var(--text-2); }
 .log-ico.add { background: var(--ok-bg); color: var(--ok); }
 .log-ico.deduct { background: var(--low-bg); color: var(--low); }
-.log-title, .log .log-n { grid-row: 1; }
-.log-title { grid-column: 2; font-size: 14px; font-weight: 600; color: var(--navy); }
-.log-title span { margin-left: 4px; font-size: 12px; font-weight: 400; color: var(--text-3); }
-.log-title .undo-tag { padding: 0 6px; border-radius: 4px; background: var(--surface-2); font-weight: 600; color: var(--text-2); }
-.log .log-n { grid-column: 3; text-align: right; font-size: 14px; font-weight: 600; }
-.log .log-n.add { color: var(--ok); }
-.log .log-n.deduct { color: var(--low); }
-.log-meta, .log time { grid-column: 2 / 4; font-size: 12px; color: var(--text-3); }
 
 /* Bottom navigation */
 .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
@@ -300,36 +250,13 @@ dialog form, .dlg-body { display: grid; gap: 16px; padding: 16px; }
 /* Two versions of one app: the phone shows Stock and Calculator, the laptop shows everything */
 html[data-view="basic"] .full-only, html[data-view="full"] .basic-only { display: none !important; }
 .h3 { font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--navy); }
-.foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 12px 0 24px; font-size: 12px; color: var(--text-3); }
 .link-btn { min-height: 36px; padding: 0 8px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--gold-text); transition: background-color .15s var(--ease); }
 .link-btn:hover { background: var(--surface-2); }
 .link-btn[hidden], dialog form[hidden], .field[hidden], #vendor-rates[hidden] { display: none; }
-.foot-actions { display: flex; align-items: center; gap: 4px; }
 /* Owner screens and buttons (rates, customers) carry .owner-only; the database enforces the same rule. */
 html:not([data-role="owner"]) .owner-only { display: none !important; }
 
-/* Stock tab: summary, category cards, low list, recent changes */
-.dash-top { display: grid; gap: 12px; grid-template-areas: "hero" "cards" "low" "recent"; }
-.dash-top > .hero { grid-area: hero; display: flex; flex-direction: column; }
-.hero-top { flex: 1; }
-#cat-cards { grid-area: cards; }
-#low-panel { grid-area: low; }
-#recent-panel { grid-area: recent; }
-.cat-cards { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 8px; }
-.ccard { display: grid; gap: 4px; min-width: 0; padding: 12px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; transition: border-color .15s var(--ease), box-shadow .15s var(--ease); }
-.ccard:hover { border-color: var(--line-strong); }
-.ccard[aria-pressed="true"] { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
-.ccard-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-2); }
-.ccard-top > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ccard-fig { font-size: 24px; line-height: 1.2; font-weight: 600; color: var(--navy); }
-.ccard-fig small { margin-left: 4px; font-size: 12px; font-weight: 500; color: var(--text-3); }
-.ccard-meter { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
-.ccard-bar { flex: 1; height: 4px; border-radius: 2px; background: var(--surface-2); }
-.ccard-bar i { display: block; width: var(--p); height: 100%; border-radius: 2px; background: var(--gold); }
-.ccard-pct { min-width: 32px; text-align: right; font-size: 12px; color: var(--text-3); }
-.ccard-sub { display: flex; flex-wrap: wrap; gap: 0 8px; font-size: 12px; line-height: 1.5; color: var(--text-3); }
-.ccard-sub span, .ccard .badge-low { white-space: nowrap; }
-.ccard { align-content: space-between; }
+/* Stock tab: low list and recent changes */
 .card.panel { padding: 0; overflow: hidden; align-self: start; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 4px 8px 4px 16px; }
 .mrow { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; width: 100%; padding: 8px 16px; text-align: left; border-top: 1px solid var(--line); }
@@ -356,7 +283,6 @@ button.mrow:hover { background: var(--surface-2); }
 .last-changes { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .last-changes .h3 { padding: 10px 16px 8px; background: var(--surface-2); font-size: 12px; }
 .last-changes .mrow:first-of-type { border-top: 0; }
-.calc-in, .calc-out { display: contents; }
 
 /* Tables (laptop) */
 .tablewrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
@@ -389,23 +315,13 @@ th[aria-sort="ascending"] .th-sort .i { transform: rotate(180deg); }
 /* Vendors tab */
 .vend-grid { display: grid; gap: 12px; align-items: start; }
 .vend-main { display: grid; gap: 16px; min-width: 0; }
+.vend-grid, .vend-main, .card.stack { grid-template-columns: minmax(0, 1fr); }
+.field { min-width: 0; }
 .vrow { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 8px; padding: 12px 8px 12px 16px; border-top: 1px solid var(--line); }
 .vrow-name { font-size: 14px; font-weight: 600; color: var(--navy); overflow-wrap: anywhere; }
 .vrow-sub { font-size: 12px; line-height: 1.4; color: var(--text-3); overflow-wrap: anywhere; }
 .vrow-act { display: flex; align-items: center; gap: 4px; }
 .vrow-act .btn { min-height: 36px; padding: 4px 12px; font-size: 12px; }
-/* Rates (owner only): one quiet row per size, the rate on the right, a gold dot for a special rate */
-.rcat { padding: 12px 16px 4px; border-top: 1px solid var(--line); font-size: 12px; font-weight: 600; color: var(--gold-text); }
-.rcat:first-child { border-top: 0; }
-.rrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px; width: 100%; min-height: 56px; padding: 8px 16px; text-align: left; background: none; transition: background-color .15s var(--ease); }
-.rcat + .rrow, .rrow + .rrow { border-top: 1px solid var(--line); }
-.rrow:hover { background: var(--surface-2); }
-.rname b { font-size: 15px; font-weight: 600; color: var(--navy); }
-.rname span { margin-left: 8px; font-size: 12px; color: var(--text-3); }
-.rval { text-align: right; font-variant-numeric: tabular-nums; }
-.rval b { font-size: 16px; font-weight: 600; color: var(--navy); }
-.rval small { display: block; font-size: 11px; line-height: 1.4; color: var(--text-3); }
-.rval .dot { display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--gold); vertical-align: middle; }
 .report-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 
 /* Branded sheet: sales report and stock report, on screen and on paper */
@@ -552,24 +468,168 @@ input[type="checkbox"] { width: 22px; height: 22px; padding: 0; border-radius: 4
   html[data-view="full"] .nav button:hover { background: var(--surface-2); }
   html[data-view="full"] .nav button[aria-current="page"] { background: var(--surface-2); }
   html[data-view="full"] .nav button[aria-current="page"]::before { top: 10px; bottom: 10px; left: 0; width: 3px; height: auto; margin: 0; border-radius: 2px; }
-  html[data-view="full"] .dash-top { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-areas: "hero low" "cards recent"; gap: 16px; }
-  html[data-view="full"] .cat-cards { grid-template-columns: repeat(3, 1fr); gap: 12px; }
   html[data-view="full"] .tab { gap: 16px; }
-  html[data-view="full"] .calc-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; max-width: 1100px; padding: 24px; align-items: start; }
-  html[data-view="full"] .calc-in, html[data-view="full"] .calc-out { display: grid; gap: 16px; align-content: start; }
-  html[data-view="full"] .calc-out .last-changes { order: 1; }
   html[data-view="full"] .actions { position: static; margin: 0; padding: 0; border: 0; background: none; }
-  html[data-view="full"] .vend-grid { grid-template-columns: 340px minmax(0, 1fr); gap: 16px; }
+  html[data-view="full"] .vend-grid { grid-template-columns: minmax(340px, 2fr) minmax(0, 3fr); gap: 16px; }
   html[data-view="full"] .group-head { background: var(--bg); }
   html[data-view="full"] #toast { top: 84px; left: calc(50% + 110px); }
 }
 @media (min-width: 1200px) {
   html[data-view="full"] .tablewrap { overflow: clip; }
   html[data-view="full"] .dt thead th { top: var(--header-h); }
-  html[data-view="full"] .hero-fig { font-size: 64px; }
-  html[data-view="full"] .hero-top { align-items: flex-start; }
-  html[data-view="full"] .hero-facts .v { font-size: 18px; }
 }
+/* ---------- One look for every screen: the printed price list. Ivory paper, navy table heads with a gold rule,
+   a gold line where the screw width changes, and the real screw photos on the Stock tiles as the one rich part. ---------- */
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.page-head h2 { font-size: 24px; line-height: 1.25; }
+.page-head .sub { max-width: 640px; }
+.page-head .seg button { height: 40px; padding: 0 16px; font-size: 13px; }
+.facts { display: flex; gap: 24px; }
+.facts > div { display: flex; flex-direction: column; }
+.facts dd { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 600; color: var(--navy); }
+.facts dt { font-size: 12px; color: var(--text-3); }
+.facts > div + div { padding-left: 24px; border-left: 1px solid var(--line); }
+.i.back { transform: rotate(180deg); }
+.crumb, .sp-bar .link-btn { display: inline-flex; align-items: center; gap: 4px; justify-self: start; }
+.crumb { margin: 0 0 -8px -8px; }
+
+/* Category tiles: the photo from the price list on the same light stage */
+.cat-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ccard { position: relative; display: grid; grid-template-rows: 48px auto auto; align-content: start; gap: 0; min-width: 0; padding: 8px 8px 12px; text-align: left; border: 1px solid var(--gold-soft); border-radius: 12px; background: linear-gradient(#fff, var(--stage)); transition: border-color .15s var(--ease), box-shadow .15s var(--ease); }
+.ccard:hover { border-color: var(--gold); }
+.ccard[aria-pressed="true"] { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+.ccard-pic { display: grid; place-items: center; min-width: 0; color: var(--text-3); }
+.ccard-pic img { max-width: 88%; max-height: 40px; }
+.ccard-name { overflow: hidden; font-size: 12px; font-weight: 600; color: var(--text-2); text-overflow: ellipsis; white-space: nowrap; }
+.ccard-fig { font-size: 18px; line-height: 1.3; font-weight: 600; color: var(--navy); }
+.ccard-fig small { margin-left: 4px; font-size: 12px; font-weight: 500; color: var(--text-3); }
+.ccard .badge-low { position: absolute; top: 8px; right: 8px; padding: 0 6px; }
+
+.stock-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
+.toggle-low b { font-weight: 600; }
+.low-count { text-transform: lowercase; }
+.recent-sizes { display: flex; align-items: center; gap: 8px; margin: 0 -16px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
+.recent-sizes .k { flex: none; font-size: 12px; font-weight: 500; color: var(--text-3); }
+.rchips { flex-wrap: nowrap; }
+.rchip { flex: none; height: 32px; padding: 0 10px; border-color: var(--line); font-size: 12px; white-space: nowrap; }
+.size-tag { padding: 0; border: 0; }
+.srow { padding-block: 10px; }
+/* The gold line of the price list: the next screw width starts here */
+.srow + .srow.wd, .dt tbody tr.wd td, .ptable tr.wd td { border-top: 1px solid var(--gold); }
+
+/* One size */
+.size-panel { display: grid; gap: 12px; }
+.size-panel .weight input { height: 56px; }
+.size-panel .quick .chip-sm { height: 36px; }
+#calc-weight-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the KG, Boxes, Cartons switch already says it */
+.sp-bar { display: flex; align-items: center; justify-content: space-between; margin: -4px -8px -8px; }
+.sizecard { padding: 12px 16px; border: 1px solid var(--gold-soft); border-radius: 12px; background: linear-gradient(#fff, var(--stage)); }
+.sizecard-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.sizecard-top .size-tag { background: none; font-size: 28px; line-height: 1.2; }
+.sizecard-top .who { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: 12px; color: var(--text-2); }
+.sizecard-top img { max-width: 96px; max-height: 52px; }
+.sizecard-stock { margin-top: 8px; font-size: 16px; }
+.sizecard .meter { margin-top: 8px; }
+.sizecard-meta { gap: 0 12px; }
+.sizecard-stock small { font-size: 12px; }
+.sizecard .meter { background: rgba(14, 42, 87, .12); }
+.result { display: grid; grid-template-columns: 1fr 1fr; padding: 12px 16px; border-radius: 12px; }
+.result-fig { margin: 0; font-size: 32px; }
+.result-fig[data-long="1"] { font-size: 28px; line-height: 1.37; }
+.result-label { display: block; font-size: 12px; line-height: 1.4; }
+.result-label span + span { color: rgba(255, 255, 255, .72); }
+.actions { margin: 0 -16px; padding: 12px 16px; border-radius: 0; }
+.actions .btn { min-height: 56px; text-align: left; font-size: 14px; }
+.actions .btn b { display: block; font-weight: 600; }
+.actions .btn small { display: block; min-height: 16px; font-size: 12px; line-height: 16px; font-weight: 500; opacity: .85; }
+.last-changes { border: 0; border-radius: 0; }
+.last-changes .h3 { padding: 0 0 4px; background: none; }
+.last-changes .mrow { padding-inline: 0; }
+
+/* Tables: the price list's own heads */
+.dt thead th { background: var(--navy); color: #fff; border-bottom: 2px solid var(--gold); }
+.th-sort .i { opacity: .5; }
+th[aria-sort] .th-sort .i { color: var(--gold-soft); }
+.dt .size-tag { font-size: 14px; }
+.dt tr.picked td { background: var(--note-bg); }
+.dt tr.grp td { background: var(--surface-2); }
+.dt tbody tr.grp + tr.row td { border-top: 1px solid var(--line); }
+
+/* Prices: one table per kind of screw, like the printed list */
+html[data-pane="rates"] .pane-print, html[data-pane="print"] .pane-rates { display: none !important; }
+.rate-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 16px; align-items: start; }
+.ptable { overflow: hidden; border: 1px solid var(--navy); border-radius: 4px; background: var(--surface); }
+.ptable h3 { padding: 10px 12px; border-left: 4px solid var(--gold); background: var(--surface); font-size: 14px; font-weight: 700; color: var(--navy); }
+.ptable table { width: 100%; border-collapse: collapse; }
+.ptable th { padding: 8px; background: var(--navy); border-bottom: 2px solid var(--gold); font-size: 12px; font-weight: 600; color: #fff; }
+.ptable td { padding: 0; border-top: 1px solid var(--line); text-align: center; font-size: 13px; color: var(--text-3); }
+.ptable td:first-child { font-size: 14px; font-weight: 600; color: var(--navy); }
+.ptable tr:nth-child(even) td { background: #F9F7F1; }
+.ptable td.r, .ptable tr:nth-child(even) td.r { background: var(--rate-a); }
+.ptable tr:nth-child(even) td.r { background: var(--rate-b); }
+.rrow { display: grid; align-content: center; width: 100%; min-height: 44px; padding: 4px; font-size: 15px; font-weight: 600; color: var(--navy); transition: background-color .15s var(--ease); }
+.rrow:hover { background: rgba(190, 150, 64, .25); }
+.rrow small { font-size: 11px; line-height: 1.3; font-weight: 500; color: var(--text-2); }
+.rrow s { font-weight: 400; }
+.rrow .dot { display: inline-block; width: 6px; height: 6px; margin-right: 4px; background: var(--gold); vertical-align: middle; }
+.rrow .unset { font-size: 12px; }
+.pl-view { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.pl-page { display: block; width: 100%; height: auto; }
+.pl-view .pl-page { border: 1px solid var(--line); box-shadow: 0 4px 16px rgba(14, 42, 87, .08); }
+
+/* More */
+.menu .mrow { min-height: 64px; padding: 10px 16px; }
+.menu .mrow:first-child, #history-list .mrow:first-child { border-top: 0; }
+.menu .mrow.with-ico { grid-template-columns: 24px minmax(0, 1fr) auto; }
+.menu .mrow > .i { color: var(--text-3); }
+.menu .low .mrow-name, .menu .low > .i { color: var(--low); }
+.mrow-sub.strong { font-weight: 600; color: var(--navy); }
+.mrow-sub:empty { display: none; }
+/* The phone version keeps customers for the owner, as before */
+html[data-view="basic"]:not([data-role="owner"]) #nav-customers { display: none; }
+
+/* Phone: the list, or one size */
+html[data-view="basic"] .picked .stock-main { display: none; }
+@media (max-width: 899px) { .toggle-low { padding: 0 10px; } .vend-grid { gap: 16px; } }
+@media (min-width: 560px) { .cat-cards { gap: 12px; } }
+@media (min-width: 900px) {
+  html[data-view="full"] { --header-h: 0px; --rail: 340px; }
+  html[data-view="full"] .app-header { position: fixed; inset: 0 auto auto 0; z-index: 41; width: 220px; border: 0; background: none; }
+  html[data-view="full"] .app-header .wrap { padding: 20px 16px 0; }
+  html[data-view="full"] .header-row { flex-wrap: wrap; height: auto; gap: 16px 12px; }
+  html[data-view="full"] .brand { flex: 1 1 100px; }
+  html[data-view="full"] .header-actions { width: 100%; justify-content: flex-end; }
+  html[data-view="full"] .header-actions .seg { order: -1; margin-right: auto; }
+  html[data-view="full"] .nav { top: 0; padding: 144px 12px 16px; }
+  html[data-view="full"] .nav button[aria-current="page"], html[data-view="full"] .nav button[aria-current="page"]:hover { background: var(--navy); color: #fff; }
+  html[data-view="full"] .nav button[aria-current="page"]::before { left: 4px; top: 14px; bottom: 14px; }
+  html[data-view="full"] main.wrap { padding-top: 28px; }
+  html[data-view="full"] .page-head h2 { font-size: 28px; }
+  html[data-view="full"] .facts dd { font-size: 24px; }
+  html[data-view="full"] #tab-dashboard { padding-right: calc(var(--rail) - 8px); animation: none; } /* a moving parent would carry the fixed rail with it */
+  html[data-view="full"] main.wrap:has(#tab-dashboard.active) { max-width: none; }
+  html[data-view="full"] .stock-side { position: fixed; inset: 0 0 0 auto; width: var(--rail); padding: 20px; overflow-y: auto; border-left: 1px solid var(--line); background: var(--surface); }
+  html[data-view="full"] .stock-side .card { padding: 0; border: 0; border-radius: 0; }
+  html[data-view="full"] .stock-side .panel-head, html[data-view="full"] .stock-side .mrow, html[data-view="full"] .stock-side .panel-empty { padding-inline: 0; }
+  html[data-view="full"] .stock-side .panel-head .link-btn { margin-right: -8px; }
+  html[data-view="full"] .stock-main { gap: 16px; }
+  html[data-view="full"] .cat-cards { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+  html[data-view="full"] .recent-sizes { margin: 0; padding: 0; }
+  html[data-view="full"] .actions { margin: 0; }
+  html[data-view="full"] .menu { max-width: 720px; }
+  html[data-view="full"] #toast { top: 16px; }
+  html[data-view="full"] #tab-rates .filters { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+}
+@media (min-width: 1360px) {
+  html[data-view="full"] { --rail: 380px; }
+  html[data-view="full"] .ccard { grid-template-rows: 72px auto auto; padding: 12px; }
+  html[data-view="full"] .ccard-pic img { max-height: 60px; }
+}
+@media print {
+  #print-root .pl-page { width: 210mm; height: 296.9mm; break-after: page; }
+  #print-root .pl-page:last-child { break-after: auto; }
+}
+
 @media print {
   @page { size: A4; margin: 10mm 0; }
   @page :first { margin-top: 0; }
@@ -580,7 +640,7 @@ input[type="checkbox"] { width: 22px; height: 22px; padding: 0; border-radius: 4
   #print-root .sheet { max-width: none; border: 0; box-shadow: none; }
 }
 
-@media (max-width: 380px) { .actions .btn .i { display: none; } .wrap { padding: 0 12px; } .chips { margin: 0 -12px; padding: 0 12px; } .group-head { margin: 0 -12px; padding-inline: 12px; } }
+@media (max-width: 380px) { .actions .btn .i { display: none; } .wrap { padding: 0 12px; } .chips { margin: 0 -12px; padding: 0 12px; } .group-head { margin: 0 -12px; padding-inline: 12px; } .recent-sizes { margin: 0 -12px; padding: 0 12px; } .facts { gap: 12px; } .facts > div + div { padding-left: 12px; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -589,21 +649,9 @@ input[type="checkbox"] { width: 22px; height: 22px; padding: 0; border-radius: 4
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-layout-grid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1" />
   <rect width="7" height="7" x="14" y="3" rx="1" />
   <rect width="7" height="7" x="14" y="14" rx="1" />
-  <rect width="7" height="7" x="3" y="14" rx="1" /></symbol><symbol id="i-calculator" viewBox="0 0 24 24"><rect width="16" height="20" x="4" y="2" rx="2" />
-  <line x1="8" x2="16" y1="6" y2="6" />
-  <line x1="16" x2="16" y1="14" y2="18" />
-  <path d="M16 10h.01" />
-  <path d="M12 10h.01" />
-  <path d="M8 10h.01" />
-  <path d="M12 14h.01" />
-  <path d="M8 14h.01" />
-  <path d="M12 18h.01" />
-  <path d="M8 18h.01" /></symbol><symbol id="i-table-properties" viewBox="0 0 24 24"><path d="M15 3v18" />
-  <rect width="18" height="18" x="3" y="3" rx="2" />
-  <path d="M21 9H3" />
-  <path d="M21 15H3" /></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+  <rect width="7" height="7" x="3" y="14" rx="1" /></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
   <path d="M3 3v5h5" />
-  <path d="M12 7v5l4 2" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" />
+  <path d="M12 7v5l4 2" /></symbol><symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" />
   <path d="m21 21-4.3-4.3" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" />
   <path d="M12 5v14" /></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
   <path d="M3 3v5h5" /></symbol><symbol id="i-package-plus" viewBox="0 0 24 24"><path d="M16 16h6" />
@@ -680,130 +728,100 @@ input[type="checkbox"] { width: 22px; height: 22px; padding: 0; border-radius: 4
 <main class="wrap">
   <div id="sync-note" class="note" hidden></div>
 
-  <!-- Tab 1: stock -->
+  <!-- Stock: what is there, and a tap on a size to add or deduct -->
   <section id="tab-dashboard" class="tab active">
-    <div class="dash-top">
-      <div class="hero">
-        <div class="hero-top">
-          <div>
-            <p class="hero-label" data-i18n="totalCartoons"></p>
-            <p id="stat-total-cartoons" class="hero-fig">0</p>
-          </div>
-          <div class="hero-facts">
-            <span class="k" data-i18n="totalSizes"></span><span id="stat-total-sizes" class="v">0</span>
-            <span class="k" data-i18n="totalBoxes"></span><span id="stat-total-boxes" class="v">0</span>
-            <span class="k" data-i18n="totalWeight"></span><span id="stat-total-kg" class="v">0</span>
-          </div>
+    <div class="stock-grid">
+      <div class="stock-main">
+        <div class="page-head">
+          <h2 data-i18n="tabStock"></h2>
+          <dl class="facts">
+            <div><dd id="stat-total-cartoons">0</dd><dt data-i18n="rCartons"></dt></div>
+            <div><dd id="stat-total-boxes">0</dd><dt data-i18n="rBoxes"></dt></div>
+            <div><dd id="stat-total-kg">0</dd><dt>KG</dt></div>
+          </dl>
         </div>
-        <div id="health" class="health" role="img"><i id="health-ok" class="ok"></i><i id="health-low" class="low"></i></div>
-        <div class="health-legend">
-          <span><span class="dot ok-dot"></span><span id="ok-count">0</span></span>
-          <button type="button" id="hero-low" class="hero-low" onclick="setLowFilter()"><span class="dot low-dot"></span><span id="stat-low-stock">0</span><span data-i18n="lowStock"></span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+        <div id="cat-cards" class="cat-cards"></div>
+        <div class="tools" id="stock-tools">
+          <label class="search">
+            <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
+            <input type="search" id="stock-search" autocomplete="off">
+          </label>
+          <button type="button" id="toggle-low-btn" class="toggle-low" aria-pressed="false" onclick="toggleLowOnly()">
+            <span class="dot"></span><span data-i18n="lowStock"></span><b id="low-count">0</b>
+          </button>
+          <button type="button" class="btn btn-quiet btn-sm full-only" onclick="openSizeModal()"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="newSize"></span></button>
         </div>
-      </div>
-      <div id="cat-cards" class="cat-cards"></div>
-      <div id="low-panel" class="card panel">
-        <div class="panel-head"><h3 class="h3" data-i18n="lowStock"></h3><button type="button" id="low-see-all" class="link-btn" onclick="setLowFilter()"></button></div>
-        <div id="low-items"></div>
-      </div>
-      <div id="recent-panel" class="card panel">
-        <div class="panel-head"><h3 class="h3" data-i18n="recentChanges"></h3></div>
-        <div id="recent-items"></div>
-      </div>
-    </div>
-    <div class="chips" id="category-tabs"></div>
-    <div class="tools" id="stock-tools">
-      <label class="search">
-        <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
-        <input type="search" id="stock-search" autocomplete="off">
-      </label>
-      <button type="button" id="toggle-low-btn" class="toggle-low" aria-pressed="false" onclick="toggleLowOnly()">
-        <span class="dot"></span><span data-i18n="lessThan5"></span>
-      </button>
-      <button type="button" class="btn btn-quiet btn-sm full-only" onclick="exportStockCsv()"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="downloadCsv"></span></button>
-      <button type="button" class="btn btn-quiet btn-sm full-only" onclick="printStockReport()"><svg class="i" aria-hidden="true"><use href="#i-printer"/></svg><span data-i18n="printStock"></span></button>
-    </div>
-    <div id="low-bar" class="low-bar" hidden>
-      <span id="low-bar-count"></span>
-      <button type="button" class="btn btn-danger btn-sm" onclick="copyLowList()"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copyList"></span></button>
-    </div>
-    <div id="stock-list" class="list basic-only"></div>
-    <div id="stock-table" class="full-only"></div>
-  </section>
-
-  <!-- Tab 2: weight calculator -->
-  <section id="tab-calculator" class="tab">
-    <div class="card stack calc-card">
-      <div class="calc-in">
         <div id="calc-recent" class="recent-sizes" hidden></div>
-        <div class="field">
-          <label for="calc-size-select" data-i18n="selectSize"></label>
-          <select id="calc-size-select"></select>
+        <button type="button" id="cat-clear" class="chip sm" aria-pressed="true" onclick="setCategory('ALL')" hidden><span id="cat-clear-name"></span><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <div id="low-bar" class="low-bar" hidden>
+          <span id="low-bar-count"></span>
+          <button type="button" class="btn btn-danger btn-sm" onclick="copyLowList()"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copyList"></span></button>
         </div>
-        <div id="calc-size-info" class="sizecard"></div>
-        <div class="seg seg-block" id="calc-mode" role="group" aria-label="Input">
-          <button type="button" data-mode="kg" onclick="setCalcMode('kg')">KG</button>
-          <button type="button" data-mode="box" onclick="setCalcMode('box')" data-i18n="modeBox"></button>
-          <button type="button" data-mode="carton" onclick="setCalcMode('carton')" data-i18n="modeCarton"></button>
-        </div>
-        <div class="field">
-          <label for="calc-weight-input" id="calc-weight-label"></label>
-          <div class="weight">
-            <input type="number" inputmode="decimal" step="0.001" min="0" id="calc-weight-input" placeholder="0">
-            <span id="calc-weight-suffix">KG</span>
-          </div>
-          <div class="quick" id="calc-quick"></div>
-        </div>
+        <div id="stock-list" class="list basic-only"></div>
+        <div id="stock-table" class="full-only"></div>
       </div>
-      <div class="calc-out">
-        <div class="result">
-          <p class="result-title" data-i18n="calcResult"></p>
-          <div class="result-grid">
-            <div class="result-cell">
-              <p class="result-label"><svg class="i" aria-hidden="true"><use href="#i-package"/></svg><span data-i18n="totalBoxesMade"></span></p>
-              <p id="calc-result-boxes" class="result-fig">0</p>
-              <p id="calc-result-rem-kg" class="result-sub">0 KG</p>
+      <aside class="stock-side">
+        <div id="side-rest" class="stack full-only">
+          <div id="low-panel" class="card panel">
+            <div class="panel-head"><h3 class="h3" data-i18n="lowStock"></h3><button type="button" id="low-see-all" class="link-btn" onclick="setLowFilter()"></button></div>
+            <div id="low-items"></div>
+          </div>
+          <div id="recent-panel" class="card panel">
+            <div class="panel-head"><h3 class="h3" data-i18n="recentChanges"></h3><button type="button" class="link-btn" onclick="switchTab('history')" data-i18n="seeAll"></button></div>
+            <div id="recent-items"></div>
+          </div>
+        </div>
+        <!-- One size: count, then add or deduct -->
+        <div id="size-panel" class="card size-panel" hidden>
+          <div class="sp-bar">
+            <button type="button" class="link-btn sp-back" onclick="closeSize()"><svg class="i back" aria-hidden="true"><use href="#i-chevron-right"/></svg><span data-i18n="back"></span></button>
+            <button type="button" class="link-btn" onclick="openSizeModal(document.getElementById('size-panel').dataset.id)"><svg class="i" aria-hidden="true"><use href="#i-pencil"/></svg><span data-i18n="edit"></span></button>
+          </div>
+          <div id="calc-size-info" class="sizecard"></div>
+          <div class="seg seg-block" id="calc-mode" role="group" aria-labelledby="calc-weight-label">
+            <button type="button" data-mode="kg" onclick="setCalcMode('kg')">KG</button>
+            <button type="button" data-mode="box" onclick="setCalcMode('box')" data-i18n="modeBox"></button>
+            <button type="button" data-mode="carton" onclick="setCalcMode('carton')" data-i18n="modeCarton"></button>
+          </div>
+          <div class="field">
+            <label for="calc-weight-input" id="calc-weight-label"></label>
+            <div class="weight">
+              <input type="number" inputmode="decimal" step="0.001" min="0" id="calc-weight-input" placeholder="0">
+              <span id="calc-weight-suffix">KG</span>
             </div>
+            <div class="quick" id="calc-quick"></div>
+          </div>
+          <div class="result">
             <div class="result-cell">
-              <p class="result-label"><svg class="i" aria-hidden="true"><use href="#i-boxes"/></svg><span data-i18n="totalCartoonsMade"></span></p>
               <p id="calc-result-cartoons" class="result-fig">0</p>
-              <p id="calc-result-loose-boxes" class="result-sub">0</p>
+              <p class="result-label"><span data-i18n="rCartons"></span> <span id="calc-result-loose-boxes"></span></p>
+            </div>
+            <div class="result-cell">
+              <p id="calc-result-boxes" class="result-fig">0</p>
+              <p class="result-label"><span data-i18n="rBoxes"></span> <span id="calc-result-rem-kg"></span></p>
             </div>
           </div>
-          <div id="calc-ticks" class="ticks" aria-hidden="true"></div>
-          <p id="calc-ticks-cap" class="ticks-cap"></p>
-          <div class="result-after">
-            <div><span data-i18n="currentLiveStock"></span><span id="calc-current-stock-label">0</span></div>
-            <div><span data-i18n="afterAdd"></span><span id="calc-after-add">0</span></div>
-            <div><span data-i18n="afterDeduct"></span><span id="calc-after-deduct">0</span></div>
+          <div class="field full-only" id="vendor-field">
+            <label for="calc-vendor" data-i18n="soldTo"></label>
+            <select id="calc-vendor"></select>
           </div>
+          <div class="actions">
+            <button type="button" id="btn-deduct" class="btn btn-danger" onclick="executeStockAction('deduct')">
+              <svg class="i" aria-hidden="true"><use href="#i-package-minus"/></svg><span><b data-i18n="deductShort"></b><small id="calc-after-deduct"></small></span>
+            </button>
+            <button type="button" id="btn-add" class="btn btn-primary" onclick="executeStockAction('add')">
+              <svg class="i" aria-hidden="true"><use href="#i-package-plus"/></svg><span><b data-i18n="addShort"></b><small id="calc-after-add"></small></span>
+            </button>
+          </div>
+          <div id="calc-last" class="last-changes" hidden></div>
         </div>
-        <div class="field full-only" id="vendor-field">
-          <label for="calc-vendor" data-i18n="soldTo"></label>
-          <select id="calc-vendor"></select>
-          <p class="sub" style="margin-top:4px" data-i18n="vendorHint"></p>
-        </div>
-        <div id="calc-last" class="last-changes" hidden></div>
-        <div class="actions">
-          <button type="button" id="btn-deduct" class="btn btn-danger" onclick="executeStockAction('deduct')">
-            <svg class="i" aria-hidden="true"><use href="#i-package-minus"/></svg><span data-i18n="deductBtn"></span>
-          </button>
-          <button type="button" id="btn-add" class="btn btn-primary" onclick="executeStockAction('add')">
-            <svg class="i" aria-hidden="true"><use href="#i-package-plus"/></svg><span data-i18n="addBtn"></span>
-          </button>
-        </div>
-      </div>
+      </aside>
     </div>
   </section>
 
-  <!-- Tab: bills (upload a PDF bill and update the stock) -->
+  <!-- Bills: upload a PDF bill and update the stock -->
   <section id="tab-bills" class="tab">
-    <div class="head">
-      <div>
-        <h2 data-i18n="billsTitle"></h2>
-        <p class="sub" data-i18n="billsSub"></p>
-      </div>
-    </div>
+    <div class="page-head"><div><h2 data-i18n="billsTitle"></h2><p class="sub" data-i18n="billsSub"></p></div></div>
     <div id="bill-drop" class="drop">
       <svg class="i" aria-hidden="true"><use href="#i-file-text"/></svg>
       <button type="button" class="btn btn-primary" onclick="document.getElementById('bill-file').click()"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg><span data-i18n="billUploadBtn"></span></button>
@@ -819,19 +837,14 @@ input[type="checkbox"] { width: 22px; height: 22px; padding: 0; border-radius: 4
     </div>
   </section>
 
-  <!-- Tab 3: vendors and sales report (laptop) -->
-  <section id="tab-vendors" class="tab">
-    <div class="head">
-      <div>
-        <h2 data-i18n="vendorsTitle"></h2>
-        <p class="sub" data-i18n="vendorsSub"></p>
-      </div>
-      <button type="button" class="btn btn-primary btn-sm" onclick="openVendorModal()">
-        <svg class="i" aria-hidden="true"><use href="#i-user-plus"/></svg><span data-i18n="addVendor"></span>
-      </button>
+  <!-- Customers: who buys, what they bought and, for the owner, their price list and discount -->
+  <section id="tab-customers" class="tab">
+    <div class="page-head">
+      <div><h2 data-i18n="vendorsTitle"></h2><p class="sub" data-i18n="vendorsSub"></p></div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openVendorModal()"><svg class="i" aria-hidden="true"><use href="#i-user-plus"/></svg><span data-i18n="addVendor"></span></button>
     </div>
     <div class="vend-grid">
-      <div id="vendor-list" class="card panel"></div>
+      <div id="customer-list" class="card panel"></div>
       <div class="vend-main">
         <div class="card stack">
           <div>
@@ -854,40 +867,56 @@ input[type="checkbox"] { width: 22px; height: 22px; padding: 0; border-radius: 4
     </div>
   </section>
 
-  <!-- Tab 4: weight chart (laptop) -->
-  <section id="tab-chart" class="tab">
-    <div class="head">
-      <div>
-        <h2 data-i18n="chartTitle"></h2>
-        <p class="sub" data-i18n="chartSubtitle"></p>
+  <!-- Prices (owner only): look up a rate, or print the price list -->
+  <section id="tab-rates" class="tab owner-only">
+    <div class="page-head">
+      <div><h2 data-i18n="r_tabRates"></h2><p class="sub" id="rate-sub"></p></div>
+      <div class="seg" id="rate-mode" role="group" aria-labelledby="rate-mode-rates">
+        <button type="button" id="rate-mode-rates" data-pane="rates" data-i18n="r_look"></button>
+        <button type="button" data-pane="print" data-i18n="pl_tab"></button>
       </div>
-      <button type="button" class="btn btn-primary btn-sm" onclick="openSizeModal()">
-        <svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="newSize"></span>
-      </button>
     </div>
-    <div class="card danger-zone">
-      <div>
-        <h3 data-i18n="resetBannerTitle"></h3>
-        <p class="sub" data-i18n="resetBannerSub"></p>
-      </div>
-      <button type="button" class="btn btn-danger btn-sm" onclick="openResetModal()">
-        <svg class="i" aria-hidden="true"><use href="#i-rotate-ccw"/></svg><span data-i18n="resetBtn"></span>
-      </button>
+    <div class="card filters">
+      <div class="field"><label for="rate-list" data-i18n="r_list"></label><select id="rate-list"></select></div>
+      <div class="field"><label for="rate-cust" data-i18n="r_for"></label><select id="rate-cust"></select></div>
+      <div class="field pane-rates"><label for="rate-q" data-i18n="r_search"></label><input type="search" id="rate-q" placeholder="6x25" autocomplete="off"></div>
+      <div class="field pane-print"><label for="pl-look" data-i18n="pl_look"></label><select id="pl-look"><option value="ivory" data-i18n="pl_ivory"></option><option value="white" data-i18n="pl_white"></option></select></div>
+      <button type="button" id="pl-print" class="btn btn-primary btn-sm pane-print"><svg class="i" aria-hidden="true"><use href="#i-printer"/></svg><span data-i18n="printReport"></span></button>
     </div>
-    <label class="search">
-      <svg class="i" aria-hidden="true"><use href="#i-search"/></svg>
-      <input type="search" id="chart-search" autocomplete="off">
-    </label>
-    <div id="chart-list"></div>
+    <div class="pane-rates stack">
+      <div class="chips" id="rate-cats"></div>
+      <div id="rate-out" class="rate-grid"></div>
+      <p class="sub" id="rate-legend"></p>
+    </div>
+    <div class="pane-print stack">
+      <p class="sub" id="pl-note" role="status"></p>
+      <div id="pl-view" class="pl-view"></div>
+    </div>
   </section>
 
-  <!-- Tab 5: history (laptop) -->
+  <!-- More: everything that is not needed every day -->
+  <section id="tab-more" class="tab">
+    <div class="page-head"><h2 data-i18n="tabMore"></h2></div>
+    <div class="card panel menu">
+      <button type="button" class="mrow with-ico" onclick="switchTab('history')"><svg class="i" aria-hidden="true"><use href="#i-history"/></svg><span><span class="mrow-name" data-i18n="historyTitle"></span><span class="mrow-sub" data-i18n="historySubtitle"></span></span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+      <button type="button" class="mrow with-ico" onclick="openSizeModal()"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span><span class="mrow-name" data-i18n="modalAddTitle"></span><span class="mrow-sub" data-i18n="m_newSize"></span></span></button>
+      <button type="button" class="mrow with-ico" onclick="printStockReport()"><svg class="i" aria-hidden="true"><use href="#i-printer"/></svg><span><span class="mrow-name" data-i18n="printStock"></span><span class="mrow-sub" data-i18n="m_print"></span></span></button>
+      <button type="button" class="mrow with-ico" onclick="exportStockCsv()"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span><span class="mrow-name" data-i18n="m_csv"></span><span class="mrow-sub" data-i18n="m_csvSub"></span></span></button>
+      <button type="button" class="mrow with-ico owner-only" id="import-btn"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg><span><span class="mrow-name" data-i18n="r_importTitle"></span><span class="mrow-sub" data-i18n="r_importHelp"></span><span id="import-out" class="mrow-sub strong" role="status"></span></span></button>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+    </div>
+    <div class="card panel menu">
+      <button type="button" class="mrow with-ico" id="view-switch" onclick="setView()"><svg class="i" aria-hidden="true"><use href="#i-layout-grid"/></svg><span><span class="mrow-name" id="view-label"></span><span class="mrow-sub" data-i18n="m_view"></span></span></button>
+      <button type="button" class="mrow with-ico owner-only" id="sign-out" onclick="signOut()"><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span><span class="mrow-name"><span data-i18n="signOut"></span><span class="undo-tag" data-i18n="roleOwner"></span></span><span class="mrow-sub" data-i18n="m_owner"></span></span></button>
+      <button type="button" class="mrow with-ico low full-only" onclick="openResetModal()"><svg class="i" aria-hidden="true"><use href="#i-rotate-ccw"/></svg><span><span class="mrow-name" data-i18n="resetBannerTitle"></span><span class="mrow-sub" data-i18n="resetBannerSub"></span></span></button>
+    </div>
+  </section>
+
+  <!-- History, opened from More or from Recent changes -->
   <section id="tab-history" class="tab">
-    <div class="head">
-      <div>
-        <h2 data-i18n="historyTitle"></h2>
-        <p class="sub" data-i18n="historySubtitle"></p>
-      </div>
+    <button type="button" class="link-btn crumb" onclick="switchTab('more')"><svg class="i back" aria-hidden="true"><use href="#i-chevron-right"/></svg><span data-i18n="tabMore"></span></button>
+    <div class="page-head">
+      <div><h2 data-i18n="historyTitle"></h2><p class="sub" data-i18n="historySubtitle"></p></div>
       <button type="button" class="btn btn-quiet btn-sm" onclick="exportHistoryCsv()"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="downloadCsv"></span></button>
     </div>
     <div class="card stack">
@@ -905,71 +934,15 @@ input[type="checkbox"] { width: 22px; height: 22px; padding: 0; border-radius: 4
     <div id="history-list"></div>
     <p id="history-cap" class="sub" hidden></p>
   </section>
-
-  <!-- Rates (owner only) -->
-  <section id="tab-rates" class="tab owner-only">
-    <div class="head"><div><h2 data-i18n="r_tabRates"></h2><p class="sub" id="rate-sub"></p></div></div>
-    <div class="card stack">
-      <div class="field-row">
-        <div class="field"><label for="rate-cust" data-i18n="r_for"></label><select id="rate-cust"></select></div>
-        <div class="field"><label for="rate-list" data-i18n="r_list"></label><select id="rate-list"></select></div>
-      </div>
-      <div class="field"><label for="rate-q" data-i18n="r_search"></label><input type="search" id="rate-q" placeholder="6x25" autocomplete="off"></div>
-    </div>
-    <div id="rate-out" class="card panel"></div>
-    <p class="sub" id="rate-legend"></p>
-  </section>
-
-  <!-- Customers (owner only): the vendors, with their price list and discount -->
-  <section id="tab-customers" class="tab owner-only">
-    <div class="head">
-      <div><h2 data-i18n="r_tabCust"></h2><p class="sub" id="cust-sub"></p></div>
-      <button type="button" class="btn btn-primary btn-sm" onclick="openVendorModal()"><svg class="i" aria-hidden="true"><use href="#i-user-plus"/></svg><span data-i18n="r_addCust"></span></button>
-    </div>
-    <div id="customer-list" class="card panel"></div>
-    <div class="card stack">
-      <div><h3 class="h3" data-i18n="r_importTitle"></h3><p class="sub" data-i18n="r_importHelp"></p></div>
-      <input type="file" id="import-file" accept=".json,application/json" hidden>
-      <button type="button" id="import-btn" class="btn btn-quiet"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg><span data-i18n="r_importBtn"></span></button>
-      <p id="import-out" class="sub" role="status"></p>
-    </div>
-  </section>
-
-  <div class="foot">
-    <span>Force Fasteners<span class="owner-only"> · <span data-i18n="roleOwner"></span></span></span>
-    <span class="foot-actions">
-      <button type="button" id="sign-out" class="link-btn owner-only" onclick="signOut()" data-i18n="signOut"></button>
-      <button type="button" id="view-switch" class="link-btn" onclick="setView()"></button>
-    </span>
-  </div>
 </main>
 
 <nav class="nav" aria-label="Main">
   <div class="nav-inner">
-    <button type="button" id="nav-dashboard" onclick="switchTab('dashboard')" aria-current="page">
-      <svg class="i" aria-hidden="true"><use href="#i-layout-grid"/></svg><span data-i18n="tabStock"></span>
-    </button>
-    <button type="button" id="nav-calculator" onclick="switchTab('calculator')">
-      <svg class="i" aria-hidden="true"><use href="#i-calculator"/></svg><span data-i18n="tabCalc"></span>
-    </button>
-    <button type="button" id="nav-bills" onclick="switchTab('bills')">
-      <svg class="i" aria-hidden="true"><use href="#i-file-text"/></svg><span data-i18n="tabBills"></span>
-    </button>
-    <button type="button" id="nav-vendors" class="full-only" onclick="switchTab('vendors')">
-      <svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span data-i18n="tabVendors"></span>
-    </button>
-    <button type="button" id="nav-chart" class="full-only" onclick="switchTab('chart')">
-      <svg class="i" aria-hidden="true"><use href="#i-table-properties"/></svg><span data-i18n="tabChart"></span>
-    </button>
-    <button type="button" id="nav-history" class="full-only" onclick="switchTab('history')">
-      <svg class="i" aria-hidden="true"><use href="#i-history"/></svg><span data-i18n="tabHistory"></span>
-    </button>
-    <button type="button" id="nav-rates" class="owner-only" onclick="switchTab('rates')">
-      <svg class="i" aria-hidden="true"><use href="#i-indian-rupee"/></svg><span data-i18n="r_tabRates"></span>
-    </button>
-    <button type="button" id="nav-customers" class="owner-only" onclick="switchTab('customers')">
-      <svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span data-i18n="r_tabCust"></span>
-    </button>
+    <button type="button" id="nav-dashboard" onclick="closeSize(); switchTab('dashboard')" aria-current="page"><svg class="i" aria-hidden="true"><use href="#i-boxes"/></svg><span data-i18n="tabStock"></span></button>
+    <button type="button" id="nav-bills" onclick="switchTab('bills')"><svg class="i" aria-hidden="true"><use href="#i-file-text"/></svg><span data-i18n="tabBills"></span></button>
+    <button type="button" id="nav-customers" onclick="switchTab('customers')"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span data-i18n="tabVendors"></span></button>
+    <button type="button" id="nav-rates" class="owner-only" onclick="switchTab('rates')"><svg class="i" aria-hidden="true"><use href="#i-indian-rupee"/></svg><span data-i18n="r_tabRates"></span></button>
+    <button type="button" id="nav-more" onclick="switchTab('more')"><svg class="i" aria-hidden="true"><use href="#i-ellipsis"/></svg><span data-i18n="tabMore"></span></button>
   </div>
 </nav>
 
@@ -1216,52 +1189,30 @@ const I18N = {
         liveSync: "લાઈવ સિંક ચાલુ",
         syncError: "કનેક્શન ભૂલ",
         lowBadge: "ઓછો",
-        totalSizes: "કુલ સાઇઝ",
         lowStock: "ઓછો સ્ટોક",
-        totalCartoons: "કુલ કાર્ટૂન",
-        all: "બધા (All)",
+        all: "બધા",
         allCat: "બધી કેટેગરી (All)",
         searchStockPh: "સાઇઝ શોધો (દા.ત. 6*25)",
-        searchChartPh: "ચાર્ટમાં સાઇઝ શોધો...",
-        lessThan5: "< 5 કાર્ટૂન",
         loading: "લોડ થઈ રહ્યું છે...",
         noSizeFound: "કોઈ સાઇઝ મળી નથી",
         lowStockAlert: "ઓછો સ્ટોક",
         ok: "ઓકે",
         pcsBox: "પીસ/Box",
         boxCartoon: "Box/કાર્ટૂન",
-        totalCartoonsLabel: "કુલ કાર્ટૂન",
-        totalBoxesLabel: "કુલ બોક્સ (Boxes)",
         boxShort: "Box",
-        calcJump: "વજન ગણો / સ્ટોક બદલો",
-        calcTitle: "વજન થી બોક્સ / કાર્ટૂન ગણતરી",
-        calcSubtitle: "વજન (KG) નાખો અને લાઈવ સ્ટોક અપડેટ કરો",
         category: "કેટેગરી",
-        selectSize: "સ્ક્રૂ સાઇઝ પસંદ કરો",
         enterWeight: "વજન નાખો (KG માં)",
         clear: "સાફ કરો",
-        calcResult: "ગણતરીનું પરિણામ",
-        totalBoxesMade: "કુલ Box બનશે",
-        totalCartoonsMade: "કુલ Cartoon બનશે",
         extraKg: "KG વધારાનું",
         looseBoxes: "છૂટા Box",
-        currentLiveStock: "હાલનો લાઈવ સ્ટોક:",
         cartoonWord: "કાર્ટૂન",
-        deductBtn: "સ્ટોક માંથી બોક્સ ભરો / બાદ કરો",
-        addBtn: "સ્ટોક માં ઉમેરો (નવું પ્રોડક્શન)",
-        chartTitle: "વજન ચાર્ટ (Weight Chart)",
-        chartSubtitle: "અહીં કરેલા ફેરફાર બધાના ફોનમાં લાઈવ થશે",
         newSize: "નવી સાઇઝ",
         resetBannerTitle: "બધો સ્ટોક ઝીરો (0) કરો",
         resetBannerSub: "બધી સાઇઝનો સ્ટોક 0 Box થઈ જશે",
-        resetBtn: "રીસેટ (0)",
-        historyTitle: "લાઈવ ઇતિહાસ (History Log)",
-        historySubtitle: "બધા યુઝર્સ દ્વારા કરેલા સ્ટોક ફેરફારો",
+        historyTitle: "ઇતિહાસ",
+        historySubtitle: "સ્ટોકમાં થયેલા બધા ફેરફાર",
         noHistory: "હજુ સુધી કોઈ વ્યવહાર નોંધાયેલ નથી",
         tabStock: "સ્ટોક",
-        tabCalc: "કેલ્ક્યુલેટર",
-        tabChart: "વજન ચાર્ટ",
-        tabHistory: "ઇતિહાસ",
         modalAddTitle: "નવી સાઇઝ ઉમેરો",
         modalEditTitle: "સાઇઝ એડિટ કરો",
         labelSize: "સાઇઝ (દા.ત. 4*16)",
@@ -1280,30 +1231,24 @@ const I18N = {
         toastInsufficient: "સ્ટોક ઓછો છે. હાલમાં ફક્ત {stock} Box ઉપલબ્ધ છે.",
         toastDeducted: "લાઈવ અપડેટ: {n} બોક્સ બાદ કર્યા. બાકી: {rem} Box ({car} કાર્ટૂન)",
         toastAdded: "લાઈવ અપડેટ: {n} બોક્સ ઉમેર્યા. બાકી: {rem} Box ({car} કાર્ટૂન)",
-        toastChartSaved: "વજન ચાર્ટ લાઈવ અપડેટ થઈ ગયો",
+        toastChartSaved: "સાઇઝ સેવ થઈ",
         toastDeleted: "સાઇઝ ડિલીટ થઈ ગઈ.",
         toastResetDone: "બધો સ્ટોક ઝીરો (0) કરી દેવામાં આવ્યો છે",
         toastError: "ભૂલ આવી. ફરી પ્રયાસ કરો.",
         piecesLabel: "પીસ",
-        weightLabel: "વજન",
-        stockLabel: "સ્ટોક",
         alertLabel: "એલર્ટ",
         remainingLabel: "બાકી સ્ટોક",
         resetLogText: "બધો સ્ટોક રીસેટ (0)",
         demoNote: "ફક્ત આ ફોનમાં. સ્ટોક હજુ બીજા ફોનમાં દેખાશે નહીં.",
         freshHint: "હજુ સ્ટોક નાખ્યો નથી",
         errorNote: "કનેક્શન નથી. ઇન્ટરનેટ તપાસીને ફરી ખોલો.",
-        cbShort: "CB",
         confirmDelete: "ફરી દબાવો",
         edit: "એડિટ",
         del: "ડિલીટ",
-        totalWeight: "કુલ વજન",
         modeBox: "બોક્સ",
         modeCarton: "કાર્ટૂન",
         enterBoxes: "બોક્સની સંખ્યા",
         enterCartons: "કાર્ટૂનની સંખ્યા",
-        afterAdd: "ઉમેર્યા પછી",
-        afterDeduct: "બાદ કર્યા પછી",
         notEnough: "સ્ટોક પૂરતો નથી",
         undo: "પાછું લો",
         toastUndone: "ફેરફાર પાછો લીધો",
@@ -1321,7 +1266,7 @@ const I18N = {
         finishAntique: "એન્ટિક",
         noWeightSet: "વજન નાખ્યું નથી",
         setIt: "નાખો",
-        toastNoWeight: "પહેલા વજન ચાર્ટમાં આ સાઇઝના બોક્સનું વજન નાખો",
+        toastNoWeight: "પહેલા એડિટ દબાવીને આ સાઇઝના બોક્સનું વજન નાખો",
         codeTitle: "ફેક્ટરી કોડ નાખો",
         codeHelp: "કોડ માલિક પાસેથી લો. દરેક ફોનમાં એક જ વાર નાખવો પડશે.",
         codeLabel: "કોડ",
@@ -1336,12 +1281,13 @@ const I18N = {
         signOut: "લૉગઆઉટ",
         roleOwner: "માલિક",
         r_tabRates: "ભાવ",
-        r_tabCust: "ગ્રાહકો",
-        r_for: "ગ્રાહક",
-        r_noCust: "લિસ્ટ ભાવ બતાવો (ગ્રાહક વગર)",
+        r_for: "પાર્ટી",
+        r_noCust: "પાર્ટી વગર",
         r_list: "લિસ્ટ",
         r_asOf: "{list} લિસ્ટના ભાવ {d} મુજબ. ભાવ બોક્સ દીઠ ₹ માં છે.",
-        r_legend: "સોનેરી ટપકું: આ ગ્રાહકનો ખાસ ભાવ.",
+        r_perBox: "{list} લિસ્ટ. ભાવ બોક્સ દીઠ ₹ માં છે.",
+        setKg: "KG નાખો",
+        r_legend: "સોનેરી ટપકું: આ પાર્ટીનો ખાસ ભાવ. લીટી મારેલો આંકડો: લિસ્ટ ભાવ.",
         r_search: "સાઇઝથી શોધો",
         r_noMatch: "“{q}” જેવી કોઈ સાઇઝ નથી.",
         r_discPct: "{p}% ઓછા",
@@ -1350,7 +1296,7 @@ const I18N = {
         r_upPct: "{p}% વધારે",
         r_upAmt: "બોક્સ દીઠ ₹{a} વધારે",
         r_basisListNocust: "{list} લિસ્ટનો ભાવ.",
-        r_basisListNodisc: "{list} લિસ્ટનો ભાવ. આ ગ્રાહકને ડિસ્કાઉન્ટ નથી.",
+        r_basisListNodisc: "{list} લિસ્ટનો ભાવ. આ પાર્ટીને ડિસ્કાઉન્ટ નથી.",
         r_basisPct: "{list} લિસ્ટ {lp} − {p}% = {raw}",
         r_basisPctRound: "{list} લિસ્ટ {lp} − {p}% = {raw}, રાઉન્ડ કરીને {r}",
         r_basisAmt: "{list} લિસ્ટ {lp} − {a} = {r}",
@@ -1369,13 +1315,8 @@ const I18N = {
         r_tSpRemoved: "ખાસ ભાવ હટાવ્યો",
         r_tPriceSaved: "લિસ્ટ ભાવ સચવાઈ ગયો",
         r_tBad: "આંકડો લખો, જેમ કે 180.",
-        r_addCust: "ગ્રાહક ઉમેરો",
-        r_custCount: "{n} ગ્રાહકો",
-        r_custCountOne: "1 ગ્રાહક",
         r_spCount: "{n} ખાસ ભાવ",
         r_spCountOne: "1 ખાસ ભાવ",
-        r_seeRates: "તેમના ભાવ જુઓ",
-        r_noCusts: "હજી કોઈ ગ્રાહક નથી. ગ્રાહકને તેના ડિસ્કાઉન્ટ સાથે ઉમેરો, પછી દરેક સાઇઝ પર તેનો ભાવ દેખાશે.",
         r_fList: "લિસ્ટ",
         r_fDisc: "ડિસ્કાઉન્ટ કે નફો",
         r_dirDown: "ડિસ્કાઉન્ટ",
@@ -1390,15 +1331,13 @@ const I18N = {
         r_discBadAmt: "બોક્સ દીઠ કેટલા રૂપિયા ઓછા, તે લખો, જેમ કે 10.",
         r_upBad: "આંકડો લખો, જેમ કે 10.",
         r_upBadAmt: "બોક્સ દીઠ કેટલા રૂપિયા ઉમેરવા, તે લખો, જેમ કે 10.",
-        r_special: "ખાસ ભાવ",
         r_fbShort: "{base} નો ભાવ",
         r_spHelp: "સામાન્ય ભાવ રાખવો હોય તો ખાલી રાખો.",
         r_fNumber: "આંકડો",
         r_loading: "ભાવ લોડ થાય છે",
-        r_importTitle: "Rate Book એપમાંથી ગ્રાહકો લાવો",
-        r_importHelp: "Rate Book એપમાં સેટિંગ્સ ખોલીને બેકઅપ સાચવો. પછી તે બેકઅપ ફાઇલ અહીં પસંદ કરો. ગ્રાહકો, તેમના ડિસ્કાઉન્ટ અને ખાસ ભાવ આવશે. લિસ્ટ ભાવ જેમ છે તેમ રહેશે.",
-        r_importBtn: "બેકઅપ ફાઇલ પસંદ કરો",
-        r_importDone: "{n} ગ્રાહકો ઉમેર્યા કે બદલ્યા, {s} ખાસ ભાવ.",
+        r_importTitle: "Rate Book એપમાંથી પાર્ટી લાવો",
+        r_importHelp: "Rate Book એપમાં સેટિંગ્સ ખોલીને બેકઅપ સાચવો. પછી તે બેકઅપ ફાઇલ અહીં પસંદ કરો. પાર્ટી, તેમના ડિસ્કાઉન્ટ અને ખાસ ભાવ આવશે. લિસ્ટ ભાવ જેમ છે તેમ રહેશે.",
+        r_importDone: "{n} પાર્ટી ઉમેરી કે બદલી, {s} ખાસ ભાવ.",
         r_importSkip: "{k} ખાસ ભાવ છોડ્યા, કારણ કે તે સાઇઝ અહીં નથી.",
         r_importDiff: "ફાઇલના {d} લિસ્ટ ભાવ અહીંના ભાવથી અલગ છે. તે બદલ્યા નથી.",
         r_importBad: "આ ફાઇલ Rate Book નું બેકઅપ નથી.",
@@ -1409,20 +1348,16 @@ const I18N = {
         seeAll: "બધા જુઓ",
         allGood: "બધી સાઇઝનો સ્ટોક પૂરતો છે",
         recentChanges: "તાજેતરના ફેરફાર",
-        totalBoxes: "કુલ બોક્સ",
-        ofWeight: "કુલ વજનમાંથી",
         alertOff: "બંધ",
         sizesWord: "સાઇઝ",
         recentSizes: "તાજેતરની સાઇઝ",
         lastForSize: "આ સાઇઝના છેલ્લા ફેરફાર",
-        inStockLine: "સ્ટોકમાં",
         soldTo: "કોને વેચ્યું (પાર્ટી)",
         noVendor: "પાર્ટી નથી",
         newVendorOpt: "+ નવી પાર્ટી",
-        vendorHint: "બાદ કરતી વખતે સાથે નોંધાય છે, પાર્ટીના રિપોર્ટમાં દેખાશે.",
         toastDeductedTo: "{v} માટે {n} બોક્સ બાદ કર્યા. બાકી: {rem} Box ({car} કાર્ટૂન)",
         vendorsTitle: "પાર્ટી",
-        vendorsSub: "જેમને તમે વેચો છો. સ્ટોક બાદ કરતી વખતે પાર્ટી પસંદ કરો.",
+        vendorsSub: "જેમને તમે વેચો છો, અને તેમણે કેટલું લીધું.",
         addVendor: "પાર્ટી ઉમેરો",
         editVendor: "પાર્ટી એડિટ કરો",
         vendorName: "નામ",
@@ -1528,7 +1463,7 @@ const I18N = {
         lnPiecesDiffer: "બિલમાં બોક્સદીઠ {n} પીસ છે, સ્ટોકમાં {m} પીસ છે.",
         lnKgInfo: "{q} KG ÷ {w} KG પ્રતિ બોક્સ = {b} બોક્સ, {e} KG વધ્યા.",
         lnPcsInfo: "{q} પીસ ÷ {p} પીસ પ્રતિ બોક્સ = {b} બોક્સ, {e} પીસ વધ્યા.",
-        lnNoWeight: "પહેલા વજન ચાર્ટમાં આ સાઇઝના બોક્સનું વજન નાખો, અથવા બોક્સ જાતે લખો.",
+        lnNoWeight: "સ્ટોકમાં આ સાઇઝ ખોલીને બોક્સનું વજન નાખો, અથવા બોક્સ જાતે લખો.",
         lnNotWhole: "બોક્સ પૂરા નથી. નીચેનો પૂરો આંકડો લીધો છે.",
         lnUnitAssumed: "બિલમાં એકમ નથી, બોક્સ ગણ્યા છે.",
         lnUnitOther: "એકમ {u} બોક્સ, KG કે પીસ નથી. બોક્સ જાતે લખો.",
@@ -1575,63 +1510,63 @@ const I18N = {
         bsTitle: "સ્ટોકની યાદીમાં ઉમેરો",
         bsFrom: "બિલમાં લખ્યું છે",
         bsHint: "હાલનો સ્ટોક એટલે આ બિલ પહેલાં તમારી પાસે જેટલા બોક્સ છે તે.",
-        bsWeightHint: "ખબર ન હોય તો ખાલી રાખો. પછી વજન ચાર્ટમાં નાખી શકો છો.",
+        bsWeightHint: "ખબર ન હોય તો ખાલી રાખો. પછી સાઇઝ ખોલીને નાખી શકો છો.",
         bsPickCat: "કેટેગરી પસંદ કરો કે લખો",
         bsAdd: "સાઇઝ ઉમેરો",
         toastSizeAdded: "સાઇઝ યાદીમાં ઉમેરાઈ ગઈ",
-        toastSizeExists: "આ સાઇઝ યાદીમાં પહેલેથી છે. એ જ લીધી છે."
+        toastSizeExists: "આ સાઇઝ યાદીમાં પહેલેથી છે. એ જ લીધી છે.",
+        tabMore: "બીજું",
+        back: "પાછા જાઓ",
+        deductShort: "બાદ કરો",
+        addShort: "ઉમેરો",
+        leaves: "બાકી {s}",
+        makes: "કુલ {s}",
+        thOneBox: "એક બોક્સમાં",
+        m_newSize: "જે સાઇઝ યાદીમાં નથી તે ઉમેરો",
+        m_print: "હાલનો સ્ટોક A4 પેજ પર",
+        m_csv: "સ્ટોક Excel માં લો",
+        m_csvSub: "CSV ફાઇલ ડાઉનલોડ થશે",
+        m_view: "નાની સ્ક્રીન માટે ફોન વર્ઝન, મોટી માટે લેપટોપ વર્ઝન",
+        m_owner: "ફક્ત આ ફોન કે લેપટોપમાંથી",
+        r_look: "ભાવ જુઓ",
+        r_rate: "ભાવ",
+        pl_tab: "ભાવ લિસ્ટ પ્રિન્ટ",
+        pl_look: "પેજનો રંગ",
+        pl_ivory: "ક્રીમ",
+        pl_white: "સફેદ",
+        pl_ready: "5 પેજનું ભાવ લિસ્ટ. {list} લિસ્ટના ભાવ છપાશે.",
+        pl_for: "5 પેજનું ભાવ લિસ્ટ. {c} ના પોતાના ભાવ છપાશે.",
+        pl_missing: "{n} ભાવ {list} લિસ્ટમાં નથી, ત્યાં — છપાશે."
     },
     en: {
         connecting: "Connecting",
         liveSync: "Live sync on",
         syncError: "Connection error",
         lowBadge: "Low",
-        totalSizes: "Total sizes",
         lowStock: "Low stock",
-        totalCartoons: "Total cartons",
         all: "All",
         allCat: "All categories",
         searchStockPh: "Search size, e.g. 6*25",
-        searchChartPh: "Search size",
-        lessThan5: "< 5 cartons",
         loading: "Loading",
         noSizeFound: "No size found",
         lowStockAlert: "Low stock",
         ok: "OK",
         pcsBox: "pcs/box",
         boxCartoon: "box/carton",
-        totalCartoonsLabel: "Cartons",
-        totalBoxesLabel: "Boxes",
         boxShort: "box",
-        calcJump: "Calculate / update stock",
-        calcTitle: "Weight to boxes and cartons",
-        calcSubtitle: "Enter the weight in KG and update live stock",
         category: "Category",
-        selectSize: "Screw size",
         enterWeight: "Weight (KG)",
         clear: "Clear",
-        calcResult: "Result",
-        totalBoxesMade: "Boxes",
-        totalCartoonsMade: "Cartons",
         extraKg: "KG left over",
         looseBoxes: "loose box",
-        currentLiveStock: "Live stock",
         cartoonWord: "cartons",
-        deductBtn: "Pack / deduct from stock",
-        addBtn: "Add to stock (new production)",
-        chartTitle: "Weight chart",
-        chartSubtitle: "Changes here sync to every phone",
         newSize: "New size",
         resetBannerTitle: "Reset all stock to zero",
         resetBannerSub: "Sets every size to 0 box",
-        resetBtn: "Reset",
         historyTitle: "History",
-        historySubtitle: "Stock changes made by all users",
+        historySubtitle: "Every change to the stock",
         noHistory: "No entries yet",
         tabStock: "Stock",
-        tabCalc: "Calculator",
-        tabChart: "Chart",
-        tabHistory: "History",
         modalAddTitle: "Add size",
         modalEditTitle: "Edit size",
         labelSize: "Size, e.g. 4*16",
@@ -1650,30 +1585,24 @@ const I18N = {
         toastInsufficient: "Not enough stock. Only {stock} box available.",
         toastDeducted: "Deducted {n} box. Remaining {rem} box ({car} cartons)",
         toastAdded: "Added {n} box. Stock is now {rem} box ({car} cartons)",
-        toastChartSaved: "Size saved for everyone",
+        toastChartSaved: "Size saved",
         toastDeleted: "Size deleted",
         toastResetDone: "All stock reset to 0",
         toastError: "Something went wrong, try again",
         piecesLabel: "Pcs",
-        weightLabel: "Weight",
-        stockLabel: "Stock",
         alertLabel: "Alert",
         remainingLabel: "Remaining",
         resetLogText: "All stock reset to 0",
         demoNote: "This phone only. Stock is not shared yet.",
         freshHint: "No stock entered yet",
         errorNote: "No connection. Check the internet, then reload.",
-        cbShort: "CB",
         confirmDelete: "Tap to delete",
         edit: "Edit",
         del: "Delete",
-        totalWeight: "Total weight",
         modeBox: "Boxes",
         modeCarton: "Cartons",
         enterBoxes: "Number of boxes",
         enterCartons: "Number of cartons",
-        afterAdd: "After adding",
-        afterDeduct: "After deducting",
         notEnough: "Not enough stock",
         undo: "Undo",
         toastUndone: "Undone",
@@ -1691,7 +1620,7 @@ const I18N = {
         finishAntique: "Antique",
         noWeightSet: "Weight not set",
         setIt: "Set",
-        toastNoWeight: "Set the box weight for this size in the weight chart first",
+        toastNoWeight: "Press Edit first and set the box weight for this size",
         codeTitle: "Enter the factory code",
         codeHelp: "Ask the owner for the code. You enter it once on each phone.",
         codeLabel: "Code",
@@ -1705,13 +1634,14 @@ const I18N = {
         factoryLink: "Use the factory code",
         signOut: "Sign out",
         roleOwner: "Owner",
-        r_tabRates: "Rates",
-        r_tabCust: "Customers",
+        r_tabRates: "Prices",
         r_for: "Rates for",
-        r_noCust: "Show list prices (no customer)",
+        r_noCust: "No customer",
         r_list: "List",
         r_asOf: "{list} list prices as of {d}. Rates are ₹ per box.",
-        r_legend: "Gold dot: special rate for this customer.",
+        r_perBox: "{list}. Rates are in ₹ per box.",
+        setKg: "Set KG",
+        r_legend: "Gold dot: a special rate for this customer. Crossed out: the list rate.",
         r_search: "Search by size",
         r_noMatch: "No size matches “{q}”.",
         r_discPct: "{p}% off",
@@ -1739,13 +1669,8 @@ const I18N = {
         r_tSpRemoved: "Special rate removed",
         r_tPriceSaved: "List price saved",
         r_tBad: "Type a number, like 180.",
-        r_addCust: "Add customer",
-        r_custCount: "{n} customers",
-        r_custCountOne: "1 customer",
         r_spCount: "{n} special rates",
         r_spCountOne: "1 special rate",
-        r_seeRates: "See their rates",
-        r_noCusts: "No customers yet. Add your first customer with their discount, and their rate shows on every size.",
         r_fList: "List",
         r_fDisc: "Discount or margin",
         r_dirDown: "Discount",
@@ -1760,54 +1685,48 @@ const I18N = {
         r_discBadAmt: "Type the rupees off per box, like 10.",
         r_upBad: "Type a number, like 10.",
         r_upBadAmt: "Type the rupees to add per box, like 10.",
-        r_special: "Special rate",
         r_fbShort: "{base} price",
         r_spHelp: "Leave empty to use the normal rate.",
         r_fNumber: "Number",
         r_loading: "Loading rates",
         r_importTitle: "Bring customers from the Rate Book app",
         r_importHelp: "In the Rate Book app open Settings and tap Save backup. Then choose that backup file here. Customers, their discounts and special rates come over. List prices stay as they are.",
-        r_importBtn: "Choose backup file",
         r_importDone: "{n} customers added or updated, {s} special rates.",
         r_importSkip: "{k} special rates were left out because that size is not in this app.",
         r_importDiff: "{d} list prices in the file differ from the prices here. They were not changed.",
         r_importBad: "This isn't a Rate Book backup.",
         toastTakenElsewhere: "Another phone just changed this stock. Check the new number and try again.",
-        tabVendors: "Vendors",
+        tabVendors: "Customers",
         openFull: "Open the laptop version",
         openBasic: "Open the phone version",
         seeAll: "See all",
         allGood: "Every size is above its alert limit",
         recentChanges: "Recent changes",
-        totalBoxes: "Total boxes",
-        ofWeight: "of total weight",
         alertOff: "Off",
         sizesWord: "sizes",
         recentSizes: "Recent sizes",
         lastForSize: "Last changes for this size",
-        inStockLine: "In stock",
-        soldTo: "Sold to (vendor)",
-        noVendor: "No vendor",
-        newVendorOpt: "+ New vendor",
-        vendorHint: "Saved with Deduct, so the vendor report can show it.",
+        soldTo: "Sold to",
+        noVendor: "No customer",
+        newVendorOpt: "+ New customer",
         toastDeductedTo: "Deducted {n} box for {v}. Remaining {rem} box ({car} cartons)",
-        vendorsTitle: "Vendors",
-        vendorsSub: "The people you sell to. Pick one when you deduct stock.",
-        addVendor: "Add vendor",
-        editVendor: "Edit vendor",
+        vendorsTitle: "Customers",
+        vendorsSub: "The people you sell to, and what they bought.",
+        addVendor: "Add customer",
+        editVendor: "Edit customer",
         vendorName: "Name",
         vendorPhone: "Phone",
         vendorCity: "City",
-        noVendors: "No vendors yet",
-        toastVendorSaved: "Vendor saved",
-        toastVendorDeleted: "Vendor deleted",
-        toastVendorHasSales: "This vendor has sales in the history, so it cannot be deleted.",
-        toastVendorExists: "A vendor with this name already exists.",
+        noVendors: "No customers yet",
+        toastVendorSaved: "Customer saved",
+        toastVendorDeleted: "Customer deleted",
+        toastVendorHasSales: "This customer has sales in the history, so it cannot be deleted.",
+        toastVendorExists: "A customer with this name already exists.",
         report: "Report",
         reportBuilder: "Sales report",
-        reportBuilderSub: "What one vendor bought in a period.",
-        pickVendor: "Choose a vendor",
-        pickVendorLabel: "Vendor",
+        reportBuilderSub: "What one customer bought in a period.",
+        pickVendor: "Choose a customer",
+        pickVendorLabel: "Customer",
         dateFrom: "From",
         dateTo: "To",
         p7: "Last 7 days",
@@ -1820,9 +1739,9 @@ const I18N = {
         printReport: "Print or save as PDF",
         downloadCsv: "Download CSV",
         printStock: "Print stock report",
-        toastPickVendor: "Choose a vendor first",
+        toastPickVendor: "Choose a customer first",
         toastBadRange: "The start date is after the end date",
-        reportEmpty: "No sales to this vendor in this period.",
+        reportEmpty: "No sales to this customer in this period.",
         rangeText: "{a} to {b}",
         rSales: "Sales report",
         rStock: "Stock report",
@@ -1853,10 +1772,10 @@ const I18N = {
         thStatus: "Status",
         thTime: "Time",
         thType: "Type",
-        thVendor: "Vendor",
+        thVendor: "Customer",
         allTypes: "All types",
-        allVendors: "All vendors",
-        searchHistoryPh: "Search size or vendor",
+        allVendors: "All customers",
+        searchHistoryPh: "Search size or customer",
         searchLabel: "Search",
         showingLatest: "Showing the latest {n} entries. Narrow the dates to see older ones.",
         tabBills: "Bills",
@@ -1898,7 +1817,7 @@ const I18N = {
         lnPiecesDiffer: "The bill says {n} pieces per box, the stock list has {m}.",
         lnKgInfo: "{q} KG \u00F7 {w} KG per box = {b} boxes, {e} KG left over.",
         lnPcsInfo: "{q} pieces \u00F7 {p} per box = {b} boxes, {e} pieces left over.",
-        lnNoWeight: "Set the box weight for this size in the Weight chart first, or type the boxes.",
+        lnNoWeight: "Open this size in Stock and set its box weight, or type the boxes.",
         lnNotWhole: "Not a whole number of boxes. Rounded down.",
         lnUnitAssumed: "No unit on the bill, counted as boxes.",
         lnUnitOther: "Unit {u} is not boxes, KG or pieces. Type the boxes.",
@@ -1945,11 +1864,33 @@ const I18N = {
         bsTitle: "Add to stock list",
         bsFrom: "On the bill",
         bsHint: "Current stock is the boxes you have before this bill.",
-        bsWeightHint: "Leave blank if you do not know. You can add it later in the Weight chart.",
+        bsWeightHint: "Leave blank if you do not know. You can open the size later and add it.",
         bsPickCat: "Choose or type a category",
         bsAdd: "Add size",
         toastSizeAdded: "Size added to the stock list",
-        toastSizeExists: "This size is already in the stock list. Using it."
+        toastSizeExists: "This size is already in the stock list. Using it.",
+        tabMore: "More",
+        back: "Back",
+        deductShort: "Deduct",
+        addShort: "Add",
+        leaves: "{s} left",
+        makes: "{s} in all",
+        thOneBox: "One box",
+        m_newSize: "For a size that is not in the list",
+        m_print: "The stock as it is now, on A4",
+        m_csv: "Stock in Excel",
+        m_csvSub: "Downloads a CSV file",
+        m_view: "Phone version for small screens, laptop version for large ones",
+        m_owner: "On this device only",
+        r_look: "Look up",
+        r_rate: "Rate",
+        pl_tab: "Print price list",
+        pl_look: "Page colour",
+        pl_ivory: "Ivory",
+        pl_white: "White",
+        pl_ready: "Five pages with the rates of the {list} list.",
+        pl_for: "Five pages with the own rates of {c}.",
+        pl_missing: "{n} rates are not in the {list} list and print as —."
     }
 };
 
@@ -2136,8 +2077,8 @@ const hot = self.claude?.hot;
 const root = document.documentElement;
 if (!root.dataset.view) root.dataset.view = innerWidth >= 900 ? 'full' : 'basic';
 const isFull = () => root.dataset.view === 'full';
-const BASIC_TABS = ['dashboard', 'calculator', 'bills', 'rates', 'customers']; // the last two are owner only
-const OWNER_TABS = ['rates', 'customers'];
+const PARENT_TAB = { history: 'more' }; // opened from another tab, which stays lit in the menu
+let picked = ''; // the size that is open for counting, adding and deducting
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ico = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -2233,8 +2174,8 @@ const fileDate = () => ymd(new Date());
 function persist() {
   hot?.snapshot(() => ({
     lang: currentLang, tab: currentTab, cat: selectedCategory, low: lowOnly,
-    q: $('stock-search').value, cq: $('chart-search').value,
-    calcSize: $('calc-size-select').value, mode: calcMode, w: $('calc-weight-input').value,
+    q: $('stock-search').value,
+    calcSize: picked, mode: calcMode, w: $('calc-weight-input').value,
     local: sb ? null : { sizes, historyLog, vendors, bills }
   }));
 }
@@ -2250,7 +2191,6 @@ window.setLanguage = function (lang) {
 function applyLanguage() {
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   $('stock-search').placeholder = t('searchStockPh');
-  $('chart-search').placeholder = t('searchChartPh');
   $('hist-q').placeholder = t('searchHistoryPh');
   renderPresets();
   document.querySelectorAll('.seg button[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === currentLang));
@@ -2437,7 +2377,7 @@ function loadLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY));
 function startLocal(status, saved) {
   sb = null;
   loaded = true;
-  if (OWNER_TABS.includes(currentTab)) switchTab('dashboard'); // rates need the shared database and an owner login
+  if (currentTab === 'rates') switchTab('dashboard'); // rates need the shared database and an owner login
   const kept = status === 'demo' ? saved ?? loadLocal() : null;
   sizes = kept?.sizes ?? (status === 'error' ? [] : SEED_SIZES.map(s => ({ ...s }))); sortSizes();
   historyLog = kept?.historyLog ?? [];
@@ -2522,7 +2462,7 @@ async function connect(saved) {
     if (wantOwner && data.session) await client.auth.signOut({ scope: 'local' });
     if (wantOwner || !data.session) { await askCode(client, wantOwner); ({ data } = await client.auth.getSession()); }
     root.dataset.role = roleOf(data.session);
-    if (OWNER_TABS.includes(currentTab) && root.dataset.role !== 'owner') switchTab('dashboard');
+    switchTab(currentTab); // leaves a tab that this login does not have
   } catch (err) {
     console.error('Supabase init error:', err);
     return startLocal('error', saved);
@@ -2538,27 +2478,23 @@ async function connect(saved) {
 function renderAll() {
   fresh = sizes.length > 0 && sizes.every(s => s.stockBoxes === 0);
   renderDashboard();
-  populateCalcSizeDropdown();
   populateVendorSelects();
   updateCalculator();
-  renderChartList();
-  renderVendors();
+  renderCustomers();
   try { renderBills(); } catch (err) { console.error('Bills screen:', err); } // a problem here must never stop the stock screens
-  try { renderRates(); renderCustomers(); } catch (err) { console.error('Rates screens:', err); }
+  try { renderRates(); } catch (err) { console.error('Rates screens:', err); }
   if (currentTab === 'history') loadHistoryDesk();
-  $('view-switch').textContent = t(isFull() ? 'openBasic' : 'openFull');
+  $('view-label').textContent = t(isFull() ? 'openBasic' : 'openFull');
   persist();
 }
 
 window.switchTab = function (tabId) {
-  if (!isFull() && !BASIC_TABS.includes(tabId)) tabId = 'dashboard'; // the phone version has few tabs
-  if (OWNER_TABS.includes(tabId)) {
-    if (root.dataset.role && root.dataset.role !== 'owner') tabId = 'dashboard'; // the role is set a moment after the first screen
-    else showRatesTab();
-  }
+  const role = root.dataset.role; // set a moment after the first screen
+  if ((tabId === 'rates' && role && role !== 'owner') || (tabId === 'customers' && role !== 'owner' && !isFull())) tabId = 'dashboard';
+  if (tabId === 'rates' || tabId === 'customers') showRatesTab();
   currentTab = tabId;
   document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.id === `tab-${tabId}`));
-  document.querySelectorAll('.nav button').forEach(b => b.id === `nav-${tabId}` ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  document.querySelectorAll('.nav button').forEach(b => b.id === `nav-${PARENT_TAB[tabId] ?? tabId}` ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (tabId === 'history') loadHistoryDesk();
   window.scrollTo({ top: 0 });
   persist();
@@ -2567,15 +2503,11 @@ window.switchTab = function (tabId) {
 window.setView = function (v = isFull() ? 'basic' : 'full') {
   root.dataset.view = v;
   try { localStorage.setItem('ff-view', v); } catch {}
-  if (!BASIC_TABS.includes(currentTab) && !isFull()) switchTab('dashboard');
+  switchTab(currentTab);
   renderAll();
-  window.scrollTo({ top: 0 });
 };
 
 function buildCategoryControls() {
-  $('category-tabs').innerHTML =
-    `<button type="button" class="chip" data-cat="ALL" onclick="setCategory('ALL')" data-i18n="all">${t('all')}</button>` +
-    CATEGORIES.map(c => `<button type="button" class="chip" data-cat="${esc(c.key)}" onclick="setCategory(this.dataset.cat)">${esc(c.chip)}</button>`).join('');
   const keep = $('input-category').value;
   $('input-category').innerHTML = CATEGORIES.map(c => `<option value="${esc(c.key)}">${esc(c.label)}</option>`).join('');
   if (keep) $('input-category').value = keep;
@@ -2587,56 +2519,48 @@ window.setCategory = function (cat) {
   persist();
 };
 window.toggleLowOnly = function () { lowOnly = !lowOnly; renderDashboard(); persist(); };
-window.setLowFilter = function () { lowOnly = true; selectedCategory = 'ALL'; switchTab('dashboard'); renderDashboard(); };
+window.setLowFilter = function () { lowOnly = true; selectedCategory = 'ALL'; closeSize(); switchTab('dashboard'); renderDashboard(); };
 
 // One block per category: a sticky heading, then its rows
 function groupRows(list, rowHtml) {
   return CATEGORIES.map(c => ({ c, items: list.filter(s => s.category === c.key) })).filter(g => g.items.length).map(({ c, items }) => {
     const low = items.filter(isLow).length;
-    return `<section><div class="group-head"><span>${c.label}<span class="count">${items.length}</span></span>${low ? `<span class="low-count">${low} ${t('lowBadge')}</span>` : ''}</div><div class="rows">${items.map(rowHtml).join('')}</div></section>`;
+    let w;
+    const first = s => { const n = sizeNums(s.name)[0], next = w != null && n !== w; w = n; return next; }; // true where the screw width changes
+    return `<section><div class="group-head"><span>${c.label}<span class="count">${items.length}</span></span>${low ? `<span class="low-count">${low} ${t('lowBadge')}</span>` : ''}</div><div class="rows">${items.map(s => rowHtml(s, first(s))).join('')}</div></section>`;
   }).join('');
 }
 
 function renderDashboard() {
   const q = $('stock-search').value.trim();
   const lowItems = sizes.filter(isLow);
-  const lowCount = lowItems.length, okCount = sizes.length - lowCount;
-  const kg = sizes.reduce((n, s) => n + kgOf(s), 0);
+  const lowCount = lowItems.length;
 
   // Summary
-  $('stat-total-sizes').textContent = fmt(sizes.length);
+  $('stat-total-cartoons').textContent = fmt(sizes.reduce((n, s) => n + Math.floor(cartonsOf(s)), 0));
   $('stat-total-boxes').textContent = fmt(sizes.reduce((n, s) => n + s.stockBoxes, 0));
-  setFig('stat-total-cartoons', fmt(sizes.reduce((n, s) => n + Math.floor(cartonsOf(s)), 0)));
-  $('stat-total-kg').textContent = `${fmt(Math.round(kg))} KG`;
-  $('stat-low-stock').textContent = lowCount;
-  $('ok-count').textContent = fresh ? t('freshHint') : `${okCount} ${t('ok')}`;
-  $('health-ok').style.flex = okCount;
-  $('health-low').style.flex = lowCount;
-  $('health').setAttribute('aria-label', `${okCount} ${t('ok')}, ${lowCount} ${t('lowStock')}`);
-  $('hero-low').hidden = lowCount === 0;
+  $('stat-total-kg').textContent = fmt(Math.round(sizes.reduce((n, s) => n + kgOf(s), 0)));
+  $('low-count').textContent = lowCount;
   $('header-alert-badge').hidden = lowCount === 0;
   $('header-alert-count').textContent = lowCount;
   $('header-alert-badge').setAttribute('aria-label', `${lowCount} ${t('lowStock')}`);
-  renderCatCards(kg);
+  renderCatCards();
   renderLowPanel(lowItems);
   renderRecentPanel();
 
   // Filters
-  document.querySelectorAll('.chip[data-cat]').forEach(b => {
-    b.setAttribute('aria-pressed', b.dataset.cat === selectedCategory);
-    b.classList.toggle('has-low', b.dataset.cat === 'ALL' ? lowCount > 0 : sizes.some(s => s.category === b.dataset.cat && isLow(s)));
-  });
   $('toggle-low-btn').setAttribute('aria-pressed', lowOnly);
   $('low-bar').hidden = !lowOnly;
   $('low-bar-count').textContent = `${lowCount} ${t('lowStock')}`;
 
+  $('cat-clear').hidden = selectedCategory === 'ALL';
+  $('cat-clear-name').textContent = catLabel(selectedCategory);
   const list = sizes.filter(s => (selectedCategory === 'ALL' || s.category === selectedCategory) && matches(s, q) && (!lowOnly || isLow(s)));
   const empty = `<div class="card empty">${t(syncStatus === 'error' ? 'syncError' : loaded ? 'noSizeFound' : 'loading')}</div>`;
-  $('stock-list').innerHTML = list.length ? groupRows(list, item => {
+  $('stock-list').innerHTML = list.length ? groupRows(list, (item, wider) => {
     const cartons = Math.floor(cartonsOf(item)), loose = looseOf(item), low = isLow(item);
-    const level = levelPct(item);
     return `
-    <button type="button" class="srow${low ? ' low' : ''}" data-id="${esc(item.id)}" title="${t('calcJump')}" onclick="jumpToCalculator(this.dataset.id)">
+    <button type="button" class="srow${low ? ' low' : ''}${wider ? ' wd' : ''}" data-id="${esc(item.id)}" onclick="openSize(this.dataset.id)">
       <span>
         <span class="srow-top"><span class="size-tag">${esc(item.name)}</span>${item.boxType ? `<span class="cat">(${esc(item.boxType)})</span>` : ''}${low ? `<span class="badge-low">${t('lowStockAlert')}</span>` : ''}</span>
         <span class="srow-sub">${FINISHES.includes(item.finish) ? finishChip(item) : `${item.pieces} ${t('pcsBox')}`}</span>
@@ -2646,42 +2570,35 @@ function renderDashboard() {
         <span class="srow-sub">${fmt(item.stockBoxes)} ${t('boxShort')}${item.boxWeightKg > 0 ? ` · ${fmt(Math.round(kgOf(item)))} KG` : ''}</span>
       </span>
       ${ico('chevron-right')}
-      <span class="meter"><i style="--p:${level.toFixed(1)}%"></i></span>
     </button>`;
   }) : empty;
   renderStockTable(list, empty);
 }
 
-// One card for each category: cartons, boxes, weight, and its share of the total weight
-function renderCatCards(totalKg) {
-  $('cat-cards').innerHTML = CATEGORIES.map(c => {
-    const items = sizes.filter(s => s.category === c.key);
-    const cartons = items.reduce((n, s) => n + Math.floor(cartonsOf(s)), 0);
-    const boxes = items.reduce((n, s) => n + s.stockBoxes, 0);
-    const kg = items.reduce((n, s) => n + kgOf(s), 0);
-    const low = items.filter(isLow).length;
-    const pct = totalKg > 0 ? Math.round(kg / totalKg * 100) : 0;
-    return `<button type="button" class="ccard" data-cat="${c.key}" aria-pressed="${selectedCategory === c.key}" onclick="pickCategory('${c.key}')">
-      <span class="ccard-top"><span>${c.chip}</span>${low ? `<span class="badge-low">${low} ${t('lowBadge')}</span>` : ''}</span>
-      <span class="ccard-fig">${fmt(cartons)}<small>${t('cartoonWord')}</small></span>
-      <span class="ccard-meter" title="${pct}% ${t('ofWeight')}"><span class="ccard-bar"><i style="--p:${pct}%"></i></span><span class="ccard-pct">${pct}%</span></span>
-      <span class="ccard-sub"><span>${fmt(boxes)} ${t('boxShort')}</span><span>${fmt(Math.round(kg))} KG</span></span>
+// One tile for each category: its photo from the price list, and the cartons in stock. A second tap shows everything again.
+const CAT_PICS = { 'CHIP BOARD': 'chip', 'DRY WALL': 'drywall', 'SDS CSK': 'csk', 'SDS TRUSH': 'truss', 'SDS PAN PHILIPS': 'pan', 'SDS HEX': 'hex' };
+const catPic = key => CAT_PICS[key] ? `<img src="img/cat-${CAT_PICS[key]}.webp" alt="">` : ico('package');
+function renderCatCards() {
+  setHtml($('cat-cards'), CATEGORIES.map(c => {
+    const items = sizes.filter(s => s.category === c.key), low = items.filter(isLow).length;
+    return `<button type="button" class="ccard" data-cat="${esc(c.key)}" aria-pressed="${selectedCategory === c.key}" onclick="pickCategory(this.dataset.cat)">
+      <span class="ccard-pic">${catPic(c.key)}</span><span class="ccard-name">${esc(c.chip)}</span>
+      <span class="ccard-fig">${fmt(items.reduce((n, s) => n + Math.floor(cartonsOf(s)), 0))}<small>${t('cartoonWord')}</small></span>${low ? `<span class="badge-low" title="${t('lowStock')}">${low}</span>` : ''}
     </button>`;
-  }).join('');
+  }).join(''));
 }
 window.pickCategory = function (key) {
   setCategory(selectedCategory === key ? 'ALL' : key);
-  $('stock-tools').scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
 // The sizes that are lowest against their alert limit: five on the laptop, three on the phone
 function renderLowPanel(lowItems) {
-  const top = lowItems.map(s => ({ s, r: cartonsOf(s) / Math.max(alertLimit(s), 1) })).sort((a, b) => a.r - b.r).slice(0, isFull() ? 5 : 3).map(x => x.s);
+  const top = lowItems.map(s => ({ s, r: cartonsOf(s) / Math.max(alertLimit(s), 1) })).sort((a, b) => a.r - b.r).slice(0, 5).map(x => x.s);
   $('low-see-all').hidden = !lowItems.length;
   $('low-see-all').textContent = `${t('seeAll')} (${lowItems.length})`;
   $('low-items').innerHTML = top.length ? top.map(s => {
     const loose = looseOf(s);
-    return `<button type="button" class="mrow" data-id="${esc(s.id)}" onclick="jumpToCalculator(this.dataset.id)">
+    return `<button type="button" class="mrow" data-id="${esc(s.id)}" onclick="openSize(this.dataset.id)">
       <span><span class="mrow-name"><span class="size-tag">${esc(s.name)}</span>${s.boxType ? `<span class="cat">(${esc(s.boxType)})</span>` : ''}${finishChip(s)}</span>
       <span class="mrow-sub">${catLabel(s.category)} · ${t('alertLabel')} ${alertLimit(s)} ${t('cartoonWord')}</span></span>
       <span class="srow-fig"><span class="fig low">${fmt(Math.floor(cartonsOf(s)))}<small>${t('cartoonWord')}${loose ? ` + ${loose} ${t('boxShort')}` : ''}</small></span></span>
@@ -2689,35 +2606,28 @@ function renderLowPanel(lowItems) {
   }).join('') : `<p class="panel-empty">${t(!sizes.length ? (syncStatus === 'error' ? 'syncError' : 'loading') : fresh ? 'freshHint' : 'allGood')}</p>`;
 }
 
-// The latest stock changes: five on the laptop, four on the phone
-function renderRecentPanel() {
-  const rows = historyLog.slice(0, isFull() ? 5 : 4);
-  $('recent-items').innerHTML = rows.length ? rows.map(h => {
-    if (h.type === 'reset') return `<div class="mrow with-ico"><span class="log-ico">${ico('rotate-ccw')}</span><span><span class="mrow-name">${t('resetLogText')}</span><span class="mrow-sub">${whenText(h.timestamp)}</span></span><span></span></div>`;
-    const add = h.type === 'add';
-    return `<div class="mrow with-ico"><span class="log-ico ${add ? 'add' : 'deduct'}">${ico(add ? 'package-plus' : 'package-minus')}</span>
+// One stock change as a row: used by Recent changes and by the history on a phone
+function logRow(h) {
+  if (h.type === 'reset') return `<div class="mrow with-ico"><span class="log-ico">${ico('rotate-ccw')}</span><span><span class="mrow-name">${t('resetLogText')}</span><span class="mrow-sub">${whenText(h.timestamp)}</span></span><span></span></div>`;
+  const add = h.type === 'add';
+  return `<div class="mrow with-ico"><span class="log-ico ${add ? 'add' : 'deduct'}">${ico(add ? 'package-plus' : 'package-minus')}</span>
       <span><span class="mrow-name">${esc(h.name)}${h.finish ? `<span class="cat">${finishLabel(h.finish)}</span>` : ''}${h.undo ? `<span class="undo-tag">${t('undo')}</span>` : ''}</span>
       <span class="mrow-sub">${whenText(h.timestamp)}${vendorLabel(h) ? ` · ${esc(vendorLabel(h))}` : ''}${billTag(h)}</span></span>
       <span class="fig ${add ? 'add' : 'deduct'}">${add ? '+' : '\u2212'}${fmt(h.boxes)}<small> ${t('boxShort')}</small></span></div>`;
-  }).join('') : `<p class="panel-empty">${t('noHistory')}</p>`;
 }
+const renderRecentPanel = () => { $('recent-items').innerHTML = historyLog.slice(0, 5).map(logRow).join('') || `<p class="panel-empty">${t('noHistory')}</p>`; };
 
 // Stock table for the laptop: sortable, with totals. Without a sort it is grouped by category.
-const STOCK_COLS = [['name', 'thSize'], ['cat', 'thCategory'], ['finish', 'labelFinish'], ['pieces', 'pcsBox', 1], ['kgBox', 'thKgBox', 1], ['bpc', 'boxCartoon', 1], ['cartons', 'thStock', 1], ['boxes', 'thBoxes', 1], ['kg', 'thStockKg', 1], ['alert', 'thAlert', 1], ['status', 'thStatus']];
+const STOCK_COLS = [['name', 'thSize'], ['finish', 'labelFinish'], ['kgBox', 'thOneBox'], ['cartons', 'rCartons', 1], ['boxes', 'rBoxes', 1], ['kg', 'KG', 1]];
 let lastStockList = [];
 function sortVal(s, k) {
   switch (k) {
     case 'name': return sizeNums(s.name).reduce((n, v, i) => n + v / 1000 ** i, 0); // 6*19 = 6.019
-    case 'cat': return CATEGORIES.findIndex(c => c.key === s.category);
     case 'finish': return FINISHES.indexOf(s.finish);
-    case 'pieces': return s.pieces;
     case 'kgBox': return s.boxWeightKg;
-    case 'bpc': return s.boxesPerCartoon;
     case 'cartons': return cartonsOf(s);
     case 'boxes': return s.stockBoxes;
-    case 'kg': return kgOf(s);
-    case 'alert': return alertLimit(s);
-    default: return isLow(s) ? 0 : 1;
+    default: return kgOf(s);
   }
 }
 function applySort(list) {
@@ -2738,29 +2648,24 @@ function renderStockTable(list, empty) {
   lastStockList = rows;
   if (!rows.length) { $('stock-table').innerHTML = empty; return; }
   const head = STOCK_COLS.map(([k, label, n]) => `<th${n ? ' class="n"' : ''}${stockSort.k === k ? ` aria-sort="${stockSort.dir === 1 ? 'ascending' : 'descending'}"` : ''}><button type="button" class="th-sort" onclick="sortStock('${k}')">${t(label)}${ico('chevron-down')}</button></th>`).join('');
-  const rowHtml = s => {
+  const rowHtml = (s, wider) => {
     const low = isLow(s), loose = looseOf(s);
-    return `<tr class="row${low ? ' low' : ''}" data-id="${esc(s.id)}" onclick="jumpToCalculator(this.dataset.id)">
-      <td><button type="button" class="size-link"><span class="size-tag">${esc(s.name)}</span></button>${s.boxType ? ` <span class="cat">(${esc(s.boxType)})</span>` : ''}</td>
-      <td>${catLabel(s.category)}</td>
-      <td>${FINISHES.includes(s.finish) ? finishChip(s) : '<span class="muted">–</span>'}</td>
-      <td class="n">${fmt(s.pieces)}</td>
-      <td class="n">${s.boxWeightKg > 0 ? Number(s.boxWeightKg).toFixed(3) : `<span class="unset">${t('setIt')}</span>`}</td>
-      <td class="n">${s.boxesPerCartoon}</td>
+    return `<tr class="row${low ? ' low' : ''}${wider === true ? ' wd' : ''}${s.id === picked ? ' picked' : ''}" data-id="${esc(s.id)}" onclick="openSize(this.dataset.id)">
+      <td><button type="button" class="size-link"><span class="size-tag">${esc(s.name)}</span></button>${s.boxType ? ` <span class="cat">(${esc(s.boxType)})</span>` : ''}${stockSort.k ? ` <span class="cat">${esc(catLabel(s.category))}</span>` : ''}${low ? ` <span class="badge-low">${t('lowBadge')}</span>` : ''}</td>
+      <td>${FINISHES.includes(s.finish) ? finishChip(s) : ''}</td>
+      <td class="muted">${fmt(s.pieces)} ${t('piecesLabel')} · ${s.boxWeightKg > 0 ? `${Number(s.boxWeightKg).toFixed(3)} KG` : `<span class="unset">${t('setKg')}</span>`}</td>
       <td class="n"><b>${fmt(Math.floor(cartonsOf(s)))}</b>${loose ? ` + ${loose} ${t('boxShort')}` : ''}</td>
       <td class="n">${fmt(s.stockBoxes)}</td>
-      <td class="n">${s.boxWeightKg > 0 ? fmt1(kgOf(s)) : '<span class="muted">–</span>'}</td>
-      <td class="n">${alertLimit(s) || `<span class="muted">${t('alertOff')}</span>`}</td>
-      <td>${low ? `<span class="badge-low">${t('lowStockAlert')}</span>` : `<span class="muted">${t('ok')}</span>`}</td>
+      <td class="n">${s.boxWeightKg > 0 ? fmt(Math.round(kgOf(s))) : '<span class="muted">–</span>'}</td>
     </tr>`;
   };
-  const body = stockSort.k ? rows.map(rowHtml).join('') : CATEGORIES.map(c => ({ c, items: rows.filter(s => s.category === c.key) })).filter(g => g.items.length).map(({ c, items }) => {
+  const body = stockSort.k ? rows.map(s => rowHtml(s)).join('') : CATEGORIES.map(c => ({ c, items: rows.filter(s => s.category === c.key) })).filter(g => g.items.length).map(({ c, items }) => {
     const low = items.filter(isLow).length;
-    return `<tr class="grp"><td colspan="11">${c.label}<span class="muted"> · ${items.length}</span>${low ? `<span class="low-count low-text">${low} ${t('lowBadge')}</span>` : ''}</td></tr>${items.map(rowHtml).join('')}`;
+    return `<tr class="grp"><td colspan="6">${c.label}<span class="muted"> · ${items.length}</span>${low ? `<span class="low-count low-text">${low} ${t('lowBadge')}</span>` : ''}</td></tr>${items.map((s, i) => rowHtml(s, i > 0 && sizeNums(s.name)[0] !== sizeNums(items[i - 1].name)[0])).join('')}`;
   }).join('');
   const sum = f => rows.reduce((n, s) => n + f(s), 0);
   $('stock-table').innerHTML = `<div class="tablewrap"><table class="dt"><thead><tr>${head}</tr></thead><tbody>${body}</tbody>
-    <tfoot><tr><td colspan="6">${t('rTotal')} · ${rows.length} ${t('sizesWord')}</td><td class="n">${fmt(sum(s => Math.floor(cartonsOf(s))))}</td><td class="n">${fmt(sum(s => s.stockBoxes))}</td><td class="n">${fmt1(sum(kgOf))}</td><td colspan="2"></td></tr></tfoot></table></div>`;
+    <tfoot><tr><td colspan="3">${t('rTotal')} · ${rows.length} ${t('sizesWord')}</td><td class="n">${fmt(sum(s => Math.floor(cartonsOf(s))))}</td><td class="n">${fmt(sum(s => s.stockBoxes))}</td><td class="n">${fmt(Math.round(sum(kgOf)))}</td></tr></tfoot></table></div>`;
 }
 
 window.exportStockCsv = function () {
@@ -2792,13 +2697,21 @@ window.copyLowList = async function () {
   }
 };
 
-// ---------- Calculator ----------
-function populateCalcSizeDropdown() {
-  const sel = $('calc-size-select'), keep = sel.value, list = sizes;
-  sel.innerHTML = CATEGORIES.filter(c => list.some(s => s.category === c.key)).map(c =>
-    `<optgroup label="${c.label}">${list.filter(s => s.category === c.key).map(s => `<option value="${esc(s.id)}">${esc(s.name)}${s.boxType ? ` (${esc(s.boxType)})` : ''}${FINISHES.includes(s.finish) ? ` · ${finishLabel(s.finish)}` : ''}</option>`).join('')}</optgroup>`).join('');
-  if (list.some(s => s.id === keep)) sel.value = keep;
-}
+// ---------- One size: count, add, deduct ----------
+let listScroll = 0;
+window.openSize = function (id) {
+  if (!picked) { listScroll = scrollY; if (!isFull()) history.pushState(null, ''); } // so the phone's back button closes the size
+  picked = id;
+  updateCalculator();
+  if (isFull()) $('calc-weight-input').focus({ preventScroll: true }); else window.scrollTo({ top: 0 });
+};
+addEventListener('popstate', () => closeSize());
+window.closeSize = function () {
+  if (!picked) return;
+  picked = '';
+  updateCalculator();
+  if (!isFull()) window.scrollTo({ top: listScroll });
+};
 
 // Label, unit and quick buttons follow the input mode
 function renderCalcMode() {
@@ -2827,30 +2740,29 @@ function calcFor(item) {
 }
 
 function updateCalculator() {
-  const item = sizes.find(s => s.id === $('calc-size-select').value);
-  if (!item) { $('calc-size-info').innerHTML = ''; $('calc-recent').hidden = true; $('calc-last').hidden = true; return; }
-  const c = calcFor(item);
+  const item = sizes.find(s => s.id === picked);
+  $('size-panel').hidden = !item; $('side-rest').hidden = !!item;
+  $('tab-dashboard').classList.toggle('picked', !!item); // on a phone the open size takes the whole screen
+  document.querySelectorAll('#stock-table tr[data-id]').forEach(tr => tr.classList.toggle('picked', tr.dataset.id === picked));
+  renderRecentSizes();
+  persist();
+  if (!item) return;
+  $('size-panel').dataset.id = item.id;
+  const c = calcFor(item), inCartons = boxes => { const loose = boxes % item.boxesPerCartoon; return `${fmt(Math.floor(boxes / item.boxesPerCartoon))} ${t('cartoonWord')}${loose ? ` + ${loose} ${t('boxShort')}` : ''}`; };
   const card = $('calc-size-info');
   card.classList.toggle('low', isLow(item));
-  card.innerHTML = `<div class="sizecard-top"><span class="size-tag">${esc(item.name)}</span>${item.boxType ? `<span class="cat">(${esc(item.boxType)})</span>` : ''}${finishChip(item)}${isLow(item) ? `<span class="badge-low">${t('lowStockAlert')}</span>` : ''}</div>
-    <div class="sizecard-meta"><span>${item.pieces} ${t('pcsBox')}</span><span>${item.boxWeightKg > 0 ? `${Number(item.boxWeightKg).toFixed(3)} KG/${t('boxShort')}` : `<b class="unset">${t('noWeightSet')}</b>`}</span><span>${item.boxesPerCartoon} ${t('boxCartoon')}</span></div>
-    <p class="sizecard-stock">${t('inStockLine')}: ${fmt(Math.floor(cartonsOf(item)))} ${t('cartoonWord')}${looseOf(item) ? ` + ${looseOf(item)} ${t('boxShort')}` : ''} <small>· ${fmt(item.stockBoxes)} ${t('boxShort')}${item.boxWeightKg > 0 ? ` · ${fmt(Math.round(kgOf(item)))} KG` : ''}</small></p>
-    <span class="meter"><i style="--p:${levelPct(item).toFixed(1)}%"></i></span>`;
+  setHtml(card, `<div class="sizecard-top"><div><span class="size-tag">${esc(item.name)}</span>${item.boxType ? ` <span class="cat">(${esc(item.boxType)})</span>` : ''}<div class="who"><span>${esc(catLabel(item.category))}</span>${finishChip(item)}</div></div>${CAT_PICS[item.category] ? catPic(item.category) : ''}</div>
+    <p class="sizecard-stock">${inCartons(item.stockBoxes)}${isLow(item) ? ` <span class="badge-low">${t('lowStockAlert')}</span>` : ''}<small>${fmt(item.stockBoxes)} ${t('boxShort')}${item.boxWeightKg > 0 ? ` · ${fmt(Math.round(kgOf(item)))} KG` : ''}</small></p>
+    <span class="meter"><i style="--p:${levelPct(item).toFixed(1)}%"></i></span>
+    <div class="sizecard-meta"><span>${fmt(item.pieces)} ${t('pcsBox')}</span><span>${item.boxWeightKg > 0 ? `${Number(item.boxWeightKg).toFixed(3)} KG/${t('boxShort')}` : `<b class="unset">${t('noWeightSet')}</b>`}</span><span>${item.boxesPerCartoon} ${t('boxCartoon')}</span></div>`);
   setFig('calc-result-boxes', fmt(c.boxes));
-  $('calc-result-rem-kg').textContent = calcMode === 'kg' ? `${c.rem} ${t('extraKg')}` : `${c.kg} KG`;
+  $('calc-result-rem-kg').textContent = calcMode !== 'kg' ? (c.kg ? `· ${c.kg} KG` : '') : c.rem ? `· ${c.rem} ${t('extraKg')}` : '';
   setFig('calc-result-cartoons', fmt(c.cartons));
-  $('calc-result-loose-boxes').textContent = `${c.loose} ${t('looseBoxes')}`;
-  $('calc-ticks').innerHTML = Array.from({ length: item.boxesPerCartoon }, (_, i) => `<i${i < c.loose ? ' class="on"' : ''}></i>`).join('');
-  $('calc-ticks-cap').textContent = `${c.loose} / ${item.boxesPerCartoon} ${t('boxCartoon')}`;
-  // Stock now, and what each button would leave
-  $('calc-current-stock-label').textContent = stockText(item.stockBoxes, item.boxesPerCartoon);
-  const add = $('calc-after-add'), ded = $('calc-after-deduct');
-  add.textContent = c.boxes ? stockText(item.stockBoxes + c.boxes, item.boxesPerCartoon) : '–';
-  ded.classList.toggle('bad', c.boxes > item.stockBoxes);
-  ded.textContent = !c.boxes ? '–' : c.boxes > item.stockBoxes ? t('notEnough') : stockText(item.stockBoxes - c.boxes, item.boxesPerCartoon);
-  renderRecentSizes();
+  $('calc-result-loose-boxes').textContent = c.loose ? `+ ${c.loose} ${t('looseBoxes')}` : '';
+  // Each button says what it would leave
+  $('calc-after-add').textContent = c.boxes ? tf('makes', { s: inCartons(item.stockBoxes + c.boxes) }) : '';
+  $('calc-after-deduct').textContent = !c.boxes ? '' : c.boxes > item.stockBoxes ? t('notEnough') : tf('leaves', { s: inCartons(item.stockBoxes - c.boxes) });
   renderCalcLast(item);
-  persist();
 }
 
 // Sizes used lately, one tap away. Kept on this device only.
@@ -2862,12 +2774,10 @@ function noteRecent(id) {
   renderRecentSizes();
 }
 function renderRecentSizes() {
-  const items = recentSizes.map(id => sizes.find(s => s.id === id)).filter(Boolean);
-  const box = $('calc-recent'), cur = $('calc-size-select').value;
+  const items = recentSizes.map(id => sizes.find(s => s.id === id)).filter(Boolean), box = $('calc-recent');
   box.hidden = !items.length;
-  box.innerHTML = items.length ? `<span class="k">${t('recentSizes')}</span><div class="rchips">${items.map(s => `<button type="button" class="rchip" aria-pressed="${s.id === cur}" data-id="${esc(s.id)}" onclick="pickSize(this.dataset.id)">${esc(s.name)}${FINISHES.includes(s.finish) ? ` · ${finishLabel(s.finish)}` : ''}</button>`).join('')}</div>` : '';
+  setHtml(box, `<span class="k">${t('recentSizes')}</span><div class="rchips">${items.map(s => `<button type="button" class="rchip" aria-pressed="${s.id === picked}" data-id="${esc(s.id)}" onclick="openSize(this.dataset.id)">${esc(s.name)}${FINISHES.includes(s.finish) ? ` · ${finishLabel(s.finish)}` : ''}</button>`).join('')}</div>`);
 }
-window.pickSize = function (id) { $('calc-size-select').value = id; updateCalculator(); };
 // The last three changes made to the size on screen
 function renderCalcLast(item) {
   const rows = historyLog.filter(h => h.type !== 'reset' && h.sizeId === item.id).slice(0, 3);
@@ -2886,21 +2796,12 @@ window.setQuickWeight = function (n) {
 };
 window.clearWeight = function () { $('calc-weight-input').value = ''; updateCalculator(); };
 
-window.jumpToCalculator = function (sizeId) {
-  const item = sizes.find(s => s.id === sizeId);
-  if (!item) return;
-  populateCalcSizeDropdown();
-  $('calc-size-select').value = sizeId;
-  updateCalculator();
-  switchTab('calculator');
-};
-
 // While a change is on its way the two buttons stay off, so a slow connection cannot lead to a second tap adding twice
 let busy = false;
 const setBusy = v => { busy = v; document.querySelectorAll('.actions .btn').forEach(b => { b.disabled = v; }); };
 
 window.executeStockAction = async function (type) {
-  const item = sizes.find(s => s.id === $('calc-size-select').value);
+  const item = sizes.find(s => s.id === picked);
   if (!item) return;
   if (sbConfig && !sb && syncStatus === 'connecting') return showToast(t('toastNotConnected'), true);
   const c = calcFor(item);
@@ -2944,26 +2845,7 @@ async function undoLast() {
   } finally { setBusy(false); }
 }
 
-// ---------- Weight chart ----------
-function renderChartList() {
-  const q = $('chart-search').value.trim();
-  const list = sizes.filter(s => matches(s, q));
-  if (!list.length) { $('chart-list').innerHTML = `<div class="card empty">${t(syncStatus === 'error' ? 'syncError' : loaded ? 'noSizeFound' : 'loading')}</div>`; return; }
-  const rowHtml = s => `<tr class="row" data-id="${esc(s.id)}" onclick="openSizeModal(this.dataset.id)">
-      <td><button type="button" class="size-link" aria-label="${t('edit')} ${esc(s.name)}"><span class="size-tag">${esc(s.name)}</span></button>${s.boxType ? ` <span class="cat">(${esc(s.boxType)})</span>` : ''}</td>
-      <td>${FINISHES.includes(s.finish) ? finishChip(s) : '<span class="muted">–</span>'}</td>
-      <td class="n">${fmt(s.pieces)}</td>
-      <td class="n">${s.boxWeightKg > 0 ? Number(s.boxWeightKg).toFixed(3) : `<span class="unset">${t('setIt')}</span>`}</td>
-      <td class="n">${s.boxesPerCartoon}</td>
-      <td class="n">${fmt(s.stockBoxes)}</td>
-      <td class="n">${alertLimit(s) || `<span class="muted">${t('alertOff')}</span>`}</td>
-      <td class="icon-cell">${ico('pencil')}</td>
-    </tr>`;
-  const body = CATEGORIES.map(c => ({ c, items: list.filter(s => s.category === c.key) })).filter(g => g.items.length)
-    .map(({ c, items }) => `<tr class="grp"><td colspan="8">${c.label}<span class="muted"> · ${items.length}</span></td></tr>${items.map(rowHtml).join('')}`).join('');
-  $('chart-list').innerHTML = `<div class="tablewrap"><table class="dt"><thead><tr><th>${t('thSize')}</th><th>${t('labelFinish')}</th><th class="n">${t('pcsBox')}</th><th class="n">${t('thKgBox')}</th><th class="n">${t('boxCartoon')}</th><th class="n">${t('stockLabel')} (${t('boxShort')})</th><th class="n">${t('thAlert')}</th><th></th></tr></thead><tbody>${body}</tbody></table></div>`;
-}
-
+// ---------- Add or edit a size ----------
 // Two taps to delete, inside the edit dialog: the first arms the button, the second deletes
 function resetDeleteButton() {
   $('delete-size-btn').classList.remove('solid');
@@ -3035,7 +2917,7 @@ window.confirmResetAllStock = async function () {
   } finally { btn.disabled = false; }
 };
 
-// ---------- Vendors (laptop) ----------
+// ---------- Customers (vendors in the database) ----------
 function populateVendorSelects() {
   const opts = vendors.map(v => `<option value="${esc(v.id)}">${esc(v.name)}${v.city ? ` · ${esc(v.city)}` : ''}</option>`).join('');
   const keep = id => vendors.some(v => sameId(v.id, $(id).value)) ? $(id).value : '';
@@ -3047,13 +2929,6 @@ function populateVendorSelects() {
   $('rep-vendor').value = rep;
   $('hist-vendor').innerHTML = `<option value="">${t('allVendors')}</option>${opts}`;
   $('hist-vendor').value = hist;
-}
-
-function renderVendors() {
-  $('vendor-list').innerHTML = `<div class="panel-head"><h3 class="h3">${t('vendorsTitle')} · ${vendors.length}</h3></div>` + (vendors.length ? vendors.map(v => `
-    <div class="vrow"><div><div class="vrow-name">${esc(v.name)}</div><div class="vrow-sub">${[v.city, v.phone].filter(Boolean).map(esc).join(' · ')}</div></div>
-      <div class="vrow-act"><button type="button" class="btn btn-quiet" data-id="${esc(v.id)}" onclick="reportFor(this.dataset.id)">${t('report')}</button>
-      <button type="button" class="icon-btn" data-id="${esc(v.id)}" aria-label="${t('edit')} ${esc(v.name)}" onclick="openVendorModal(this.dataset.id)">${ico('pencil')}</button></div></div>`).join('') : `<p class="panel-empty">${t('noVendors')}</p>`);
 }
 
 let vendorFromCalc = false;
@@ -3113,7 +2988,7 @@ window.saveVendorForm = async function (e) {
 let rl = null;
 const ownerOnly = () => root.dataset.role === 'owner' && !!sb;
 const RT = { loaded: false, lists: [], items: [], prices: new Map(), cust: new Map(), specials: new Map() };
-let rateCust = '', rateList = '';
+let rateCust = '', rateList = '', rateCat = '', ratePane = 'rates';
 
 async function loadRates() {
   if (!ownerOnly()) return;
@@ -3130,7 +3005,7 @@ async function loadRates() {
   const variants = {};
   i.data.forEach(r => (variants[r.cat] ??= new Set()).add(r.variant));
   RT.lists = l.data.map(r => ({ id: r.id, name: r.name, gst: Number(r.gst), date: r.price_date }));
-  RT.items = i.data.map(r => ({ id: r.id, cat: r.cat, variant: r.variant, size: r.size, multi: variants[r.cat].size > 1 }));
+  RT.items = i.data.map(r => ({ id: r.id, cat: r.cat, variant: r.variant, size: r.size, pieces: r.pieces, multi: variants[r.cat].size > 1 }));
   RT.prices = new Map(p.data.map(r => [`${r.item_id}|${r.list_id}`, rl.toPaise(r.price)]));
   RT.cust = new Map(c.data.map(r => [String(r.vendor_id), { listId: r.list_id, disc: { type: r.disc_type, value: r.disc_value, up: r.disc_up } }]));
   RT.specials = new Map(s.data.map(r => [`${r.vendor_id}|${r.list_id}|${r.item_id}`, rl.toPaise(r.price)]));
@@ -3146,8 +3021,6 @@ const itemName = it => `${it.cat} ${rl.fmtSize(it.size)}${it.multi ? ' ' + it.va
 const custOf = id => id ? { id: String(id), disc: RT.cust.get(String(id))?.disc } : null;
 const discLabel = d => d.isAmount ? tf(d.up ? 'r_upAmt' : 'r_discAmt', { a: rl.fmtNum(d.amount) }) : tf(d.up ? 'r_upPct' : 'r_discPct', { p: d.parts.join('+') });
 const discText = disc => { const d = rl.parseDisc(disc); return d && !d.error ? discLabel(d) : t('r_noDisc'); };
-const rateNote = ri => ri.basis === 'special' ? t('r_special') : ri.disc ? `${rl.fmtRs(ri.list)} · ${discLabel(ri.disc)}` : ri.fallback ? tf('r_fbShort', { base: RT.lists[0].name }) : '';
-
 function renderRates() {
   if (!rl || !RT.loaded) { if (ownerOnly()) setHtml($('rate-out'), `<p class="panel-empty">${t('r_loading')}</p>`); return; }
   const vs = [...vendors].sort(byName);
@@ -3157,18 +3030,62 @@ function renderRates() {
   setHtml($('rate-list'), RT.lists.map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join(''));
   $('rate-cust').value = rateCust; $('rate-list').value = rateList;
   const list = RT.lists.find(l => l.id === rateList), cust = custOf(rateCust), q = $('rate-q').value, ctx = rctx();
-  let html = '', cat = null;
-  for (const it of RT.items) {
-    if (!rl.matches(it, q)) continue;
-    if (it.cat !== cat) { cat = it.cat; html += `<div class="rcat">${esc(cat)}</div>`; }
-    const ri = rl.rateInfo(ctx, cust, it.id, rateList), note = rateNote(ri);
-    html += `<button type="button" class="rrow" data-id="${esc(it.id)}"><span class="rname"><b>${esc(rl.fmtSize(it.size))}</b>${it.multi ? `<span>${esc(it.variant)}</span>` : ''}</span>`
-      + `<span class="rval"><b>${ri.basis === 'special' ? '<i class="dot"></i>' : ''}${rl.fmtRs(ri.rate)}</b>${note ? `<small>${esc(note)}</small>` : ''}</span></button>`;
-  }
-  setHtml($('rate-out'), html || `<p class="panel-empty">${esc(tf('r_noMatch', { q }))}</p>`);
-  $('rate-sub').textContent = list ? tf('r_asOf', { list: list.name, d: list.date ? fmtDate(Date.parse(list.date + 'T12:00:00')) : '—' }) : '';
+  const cats = [...new Set(RT.items.map(i => i.cat))];
+  if (!cats.includes(rateCat)) rateCat = '';
+  setHtml($('rate-cats'), ['', ...cats].map(c => `<button type="button" class="chip sm" data-cat="${esc(c)}" aria-pressed="${c === rateCat}">${c ? esc(c) : t('all')}</button>`).join(''));
+  const cell = it => {
+    const ri = rl.rateInfo(ctx, cust, it.id, rateList);
+    const note = ri.fallback && ri.basis !== 'special' ? esc(tf('r_fbShort', { base: RT.lists[0].name })) : ri.list != null && ri.list !== ri.rate ? `<s>${rl.fmtRs(ri.list)}</s>` : '';
+    return { priced: ri.rate != null, html: `<td class="r"><button type="button" class="rrow" data-id="${esc(it.id)}" aria-label="${esc(itemName(it))}: ${rl.fmtRs(ri.rate)}"><span>${ri.basis === 'special' ? '<i class="dot"></i>' : ''}${ri.rate == null ? `<span class="unset">${t('setIt')}</span>` : rl.fmtRs(ri.rate)}</span>${note ? `<small>${note}</small>` : ''}</button></td>` };
+  };
+  const html = cats.filter(c => !rateCat || c === rateCat).map(c => {
+    const items = RT.items.filter(it => it.cat === c && rl.matches(it, q)), variants = [...new Set(items.map(i => i.variant))], bySize = new Map();
+    for (const it of items) bySize.set(it.size, { ...bySize.get(it.size), [it.variant]: it });
+    let priced = false, last = null;
+    const body = [...bySize].map(([size, of]) => {
+      const w = sizeNums(size)[0], wider = last != null && w !== last; last = w;
+      const cells = variants.map(v => { if (!of[v]) return '<td class="r"></td>'; const x = cell(of[v]); priced ||= x.priced; return x.html; }).join('');
+      return `<tr${wider ? ' class="wd"' : ''}><td>${esc(rl.fmtSize(size))}</td><td>${Object.values(of)[0].pieces ? fmt(Object.values(of)[0].pieces) : ''}</td>${cells}</tr>`;
+    }).join('');
+    if (!items.length || (!priced && !rateCat && !q)) return ''; // a kind without a single price stays out of the way until its chip is pressed
+    return `<section class="ptable"><h3>${esc(c)}</h3><table><thead><tr><th>${t('thSize')}</th><th>${t('piecesLabel')}</th>${variants.map(v => `<th>${items[0].multi ? esc(v) : t('r_rate')}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></section>`;
+  }).join('');
+  setHtml($('rate-out'), html || `<p class="card empty">${esc(tf('r_noMatch', { q }))}</p>`);
+  $('rate-sub').textContent = list ? tf(list.date ? 'r_asOf' : 'r_perBox', { list: list.name, d: list.date && fmtDate(Date.parse(list.date + 'T12:00:00')) }) : '';
   $('rate-legend').textContent = cust ? t('r_legend') : '';
+  renderPriceList().catch(err => { console.error('Price list:', err); showToast(t('toastError'), true); });
 }
+
+// The printed price list: the owner's chosen five-page design (pricelist.js), filled with the rates on this screen
+let plSeq = 0;
+function priceRows() {
+  const ctx = rctx(), cust = custOf(rateCust); let missing = 0;
+  const of = (cat, variants) => {
+    const bySize = new Map();
+    for (const it of RT.items) if (it.cat === cat) bySize.set(it.size, { ...bySize.get(it.size), pieces: it.pieces, [it.multi ? it.variant : 'rate']: it.id });
+    return [...bySize].map(([size, r]) => [rl.fmtSize(size), r.pieces ? fmt(r.pieces) : '', ...variants.map(v => {
+      const rate = r[v] ? rl.rateInfo(ctx, cust, r[v], rateList).rate : null;
+      if (rate == null) missing++;
+      return rate == null ? '—' : rl.fmtNum(rate);
+    })]);
+  };
+  const chip = of('Chipboard Screw', ['rate']), width = w => chip.filter(r => sizeNums(r[0])[0] === w);
+  return { dw: of('Drywall Screw', FINISHES), csk: of('SDS CSK', ['rate']), truss: of('SDS Truss', ['rate']), pan: of('SDS Pan Phillips', ['rate']), hex: of('SDS Hex', ['rate']), c35: width(3.5), c40: width(4), c50: width(5), missing: () => missing };
+}
+async function renderPriceList() {
+  if (ratePane !== 'print' || currentTab !== 'rates') return;
+  const seq = ++plSeq, rows = priceRows(), list = RT.lists.find(l => l.id === rateList), v = vendors.find(x => sameId(x.id, rateCust));
+  const html = (await (await import('./pricelist.js')).pages(rows, $('pl-look').value)).join('');
+  if (seq !== plSeq) return; // another list was picked meanwhile
+  setHtml($('pl-view'), html);
+  $('pl-note').textContent = `${v ? tf('pl_for', { c: v.name }) : tf('pl_ready', { list: list.name })}${rows.missing() ? ` ${tf('pl_missing', { n: rows.missing(), list: list.name })}` : ''}`;
+}
+async function printPriceList() {
+  const html = (await (await import('./pricelist.js')).pages(priceRows(), $('pl-look').value, 'pr')).join('');
+  await Promise.all([...new Set(html.match(/img\/[\w-]+\.webp/g))].map(src => { const im = new Image(); im.src = src; return im.decode(); })); // photos first, or a slow phone prints empty frames
+  printSheet(`<style>@page { margin: 0; }</style>${html}`, `Force Fasteners price list ${RT.lists.find(l => l.id === rateList).name} ${fileDate()}`);
+}
+window.setRatePane = pane => { ratePane = pane; root.dataset.pane = pane; document.querySelectorAll('#rate-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === pane)); renderRates(); };
 
 // How the rate came about, in words
 function basisText(ri, cust, list) {
@@ -3241,18 +3158,18 @@ async function saveRate(e) {
   btn.disabled = false;
 }
 
+// Everyone who buys: name, contact, the sales report and, for the owner, their price list and discount
 function renderCustomers() {
-  if (!rl || !RT.loaded) { if (ownerOnly()) setHtml($('customer-list'), `<p class="panel-empty">${t('r_loading')}</p>`); return; }
-  const rows = [...vendors].sort(byName), special = {};
-  for (const k of RT.specials.keys()) { const v = k.split('|')[0]; special[v] = (special[v] ?? 0) + 1; }
-  $('cust-sub').textContent = rows.length === 1 ? t('r_custCountOne') : tf('r_custCount', { n: rows.length });
-  setHtml($('customer-list'), rows.length ? rows.map(v => {
-    const c = RT.cust.get(String(v.id)), n = special[v.id] ?? 0;
-    const bits = [RT.lists.find(l => l.id === c?.listId)?.name, discText(c?.disc), n ? tf(n === 1 ? 'r_spCountOne' : 'r_spCount', { n }) : null].filter(Boolean);
-    return `<div class="vrow"><div><div class="vrow-name">${esc(v.name)}</div><div class="vrow-sub">${esc([v.city, v.phone].filter(Boolean).join(' · '))}</div><div class="vrow-sub">${esc(bits.join(' · '))}</div></div>`
-      + `<div class="vrow-act"><button type="button" class="btn btn-quiet" data-id="${esc(v.id)}" data-act="rates">${t('r_seeRates')}</button>`
+  const withRates = !!rl && RT.loaded && ownerOnly(), special = {};
+  if (withRates) for (const k of RT.specials.keys()) { const v = k.split('|')[0]; special[v] = (special[v] ?? 0) + 1; }
+  setHtml($('customer-list'), `<div class="panel-head"><h3 class="h3">${t('vendorsTitle')} · ${vendors.length}</h3></div>` + ([...vendors].sort(byName).map(v => {
+    const c = withRates && RT.cust.get(String(v.id)), n = special[v.id] ?? 0;
+    const bits = withRates ? [RT.lists.find(l => l.id === c?.listId)?.name, discText(c?.disc), n ? tf(n === 1 ? 'r_spCountOne' : 'r_spCount', { n }) : null].filter(Boolean) : [];
+    const btn = (act, label) => `<button type="button" class="btn btn-quiet" data-id="${esc(v.id)}" data-act="${act}">${label}</button>`;
+    return `<div class="vrow"><div><div class="vrow-name">${esc(v.name)}</div><div class="vrow-sub">${esc([v.city, v.phone].filter(Boolean).join(' · '))}</div>${bits.length ? `<div class="vrow-sub">${esc(bits.join(' · '))}</div>` : ''}</div>`
+      + `<div class="vrow-act">${withRates ? btn('rates', t('r_tabRates')) : ''}${btn('report', t('report'))}`
       + `<button type="button" class="icon-btn" data-id="${esc(v.id)}" data-act="edit" aria-label="${t('edit')} ${esc(v.name)}">${ico('pencil')}</button></div></div>`;
-  }).join('') : `<p class="panel-empty">${t('r_noCusts')}</p>`);
+  }).join('') || `<p class="panel-empty">${t('noVendors')}</p>`));
 }
 
 // The owner's fields in the vendor dialog
@@ -3330,8 +3247,12 @@ async function importBackup(file) {
 
 function wireRates() {
   $('rate-cust').addEventListener('change', () => { rateCust = $('rate-cust').value; const c = RT.cust.get(rateCust); if (c?.listId) rateList = c.listId; renderRates(); });
-  $('rate-list').addEventListener('change', () => { rateList = $('rate-list').value; renderRates(); });
+  $('rate-list').addEventListener('change', () => { rateList = $('rate-list').value; $('pl-look').value = rateList === 'pdf2' ? 'white' : 'ivory'; renderRates(); }); // each PDF list opens in its own page colour
   $('rate-q').addEventListener('input', renderRates);
+  $('rate-cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { rateCat = b.dataset.cat; renderRates(); } });
+  $('rate-mode').addEventListener('click', e => { const b = e.target.closest('[data-pane]'); if (b) setRatePane(b.dataset.pane); });
+  $('pl-look').addEventListener('change', renderRates);
+  $('pl-print').addEventListener('click', () => printPriceList().catch(err => { console.error(err); showToast(t('toastError'), true); }));
   $('rate-out').addEventListener('click', e => { const b = e.target.closest('.rrow'); if (b) openRate(b.dataset.id); });
   $('rate-form').addEventListener('submit', saveRate);
   $('rate-close').addEventListener('click', () => $('rate-modal').close());
@@ -3340,8 +3261,9 @@ function wireRates() {
     const b = e.target.closest('[data-act]');
     if (!b) return;
     if (b.dataset.act === 'edit') return openVendorModal(b.dataset.id);
+    if (b.dataset.act === 'report') return reportFor(b.dataset.id);
     rateCust = b.dataset.id; rateList = RT.cust.get(rateCust)?.listId ?? RT.lists[0]?.id ?? ''; $('rate-q').value = '';
-    switchTab('rates'); renderRates();
+    switchTab('rates'); setRatePane('rates');
   });
   $('vendor-dir').addEventListener('change', updateDiscHelp);
   $('vendor-unit').addEventListener('change', updateDiscHelp);
@@ -3512,6 +3434,7 @@ function renderHistoryDesk() {
   cap.hidden = !deskCapped;
   cap.textContent = tf('showingLatest', { n: DESK_LIMIT });
   if (!rows.length) { $('history-list').innerHTML = `<div class="card empty">${t('noHistory')}</div>`; return; }
+  if (!isFull()) { $('history-list').innerHTML = `<div class="card panel">${rows.map(logRow).join('')}</div>`; return; }
   const body = rows.map(h => {
     if (h.type === 'reset') return `<tr><td>${fmtDate(h.timestamp)}</td><td>${fmtTime(h.timestamp)}</td><td colspan="8">${t('resetLogText')}</td></tr>`;
     const add = h.type === 'add';
@@ -4045,11 +3968,8 @@ function start(saved) {
   lowOnly = saved.low ?? false;
   calcMode = MODES[saved.mode] ? saved.mode : 'kg';
   $('stock-search').value = saved.q ?? '';
-  $('chart-search').value = saved.cq ?? '';
   $('calc-weight-input').value = saved.w ?? '';
   $('stock-search').addEventListener('input', () => { renderDashboard(); persist(); });
-  $('chart-search').addEventListener('input', () => { renderChartList(); persist(); });
-  $('calc-size-select').addEventListener('change', updateCalculator);
   loadRecent();
   setRepRange('month');
   $('calc-vendor').addEventListener('change', e => { if (e.target.value === '__new') openVendorModal(null, true); else calcVendor = e.target.value; });
@@ -4059,11 +3979,12 @@ function start(saved) {
   $('calc-weight-input').addEventListener('input', updateCalculator);
   wireBills();
   wireRates();
+  setRatePane('rates');
   loadReader().then(renderBills).catch(err => console.warn('Bill reader not available:', err)); // small file, the PDF library itself loads only when a bill is opened
   applyLanguage();
   if (saved.tab) switchTab(saved.tab);
   connect(saved.local).then(() => {
-    if (saved.calcSize && sizes.some(s => s.id === saved.calcSize)) { $('calc-size-select').value = saved.calcSize; updateCalculator(); }
+    if (saved.calcSize && sizes.some(s => s.id === saved.calcSize)) { picked = saved.calcSize; updateCalculator(); }
   });
 }
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
