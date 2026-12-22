@@ -3095,7 +3095,7 @@ async function loadRates() {
   RT.lists = l.data.filter(r => !OLD_LISTS[r.id]).map(r => ({ id: r.id, name: r.name, gst: Number(r.gst), date: r.price_date }));
   RT.items = i.data.map(r => ({ id: r.id, cat: r.cat, variant: r.variant, size: r.size, pieces: r.pieces, multi: variants[r.cat].size > 1 }));
   RT.prices = new Map(p.data.map(r => [`${r.item_id}|${r.list_id}`, rl.toPaise(r.price)]));
-  RT.cust = new Map(c.data.map(r => [String(r.vendor_id), { listId: r.list_id, disc: { type: r.disc_type, value: r.disc_value, up: r.disc_up } }]));
+  RT.cust = new Map(c.data.map(r => [String(r.vendor_id), { listId: OLD_LISTS[r.list_id] ?? r.list_id, disc: { type: r.disc_type, value: r.disc_value, up: r.disc_up } }]));
   RT.specials = new Map(s.data.map(r => [`${r.vendor_id}|${r.list_id}|${r.item_id}`, rl.toPaise(r.price)]));
   RT.loaded = true;
 }
