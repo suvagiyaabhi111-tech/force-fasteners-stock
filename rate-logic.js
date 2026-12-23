@@ -57,9 +57,15 @@ export function rateInfo(ctx, cust, itemId, listId, step = STEP) {
 // With GST on top, when the list adds GST (gst > 0), otherwise null.
 export const gstOf = (rate, gst, step = STEP) => (!gst || rate == null ? null : roundTo(rate * (1 + gst / 100), step));
 
-// An estimate: lines = [{ qty, rate }], gst = percent on top (0 = none). A line without a quantity is one sum, like transport.
+// How many whole boxes an order makes, 0 when it cannot be told. per = boxes in one carton, or KG in one box. KG is counted as in the stock: what does not fill a box is left out.
+export function orderBoxes(n, unit, per) {
+  if (unit === 'box') return Number.isInteger(n) ? n : 0;
+  return per > 0 ? Math.floor((unit === 'kg' ? n / per : n * per) + 1e-9) : 0; // epsilon: 0.6 / 0.2 is 2.9999999999999996 in floating point
+}
+
+// An estimate: lines = [{ item, qty, rate }], gst = percent on top (0 = none). A line typed by hand (no item) without a quantity is one sum, like transport.
 // The total goes to the whole rupee and shows the difference, like the firm's own bills.
-export const lineAmount = l => (l.rate ?? 0) * (l.qty || 1);
+export const lineAmount = l => Math.round((l.rate ?? 0) * (l.qty || (l.item ? 0 : 1)));
 export function estimateTotal(lines, gst = 0) {
   const sub = lines.reduce((n, l) => n + lineAmount(l), 0), tax = Math.round(sub * gst / 100), total = roundTo(sub + tax);
   return { sub, tax, round: total - sub - tax, total };

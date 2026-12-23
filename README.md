@@ -161,11 +161,13 @@ in a private place and paste it straight into the SQL Editor. To make it again,
 The Estimate tab makes a rough bill for a customer who asks what an order will cost. It is laid out like the firm's bill, with ESTIMATE and NOT A TAX INVOICE at the top. It never changes the stock.
 
 1. Pick the customer (or + New customer) and the list, Bill or Without bill. The rates are the same as in Prices: the customer's own list, discount and special rates.
-2. Write the boxes next to each size. A search shows a size in every kind of screw. The estimate beside it (below it on the phone) adds up while you type.
-3. Change the boxes or the rate on any line. A rate typed by hand stays when the customer or the list changes; empty it to get the list rate back. "+ Add another item" takes anything that is not on the price list. With boxes it is boxes times rate, without boxes the rate is the whole sum, for example transport.
+2. Pick what the order is in, Box, Carton or KG, and write the number next to each size. One estimate can mix all three. A search shows a size in every kind of screw. The estimate beside it (below it on the phone) adds up while you type.
+3. Change the number, its unit or the rate on any line. A rate typed by hand stays when the customer or the list changes; empty it to get the list rate back. "+ Add another item" takes anything that is not on the price list. Its rate is for one box, carton or KG, whichever the line says; without a number the rate is the whole sum, for example transport.
 4. GST 18% is added on the Bill list and left out on Without bill, as on the firm's own papers. The tick changes that. The total is rounded to the rupee.
 5. Send it as a PDF, a picture or a WhatsApp message, in English or Gujarati, or print it.
 
+- Rates are always for one box. Cartons are turned into boxes with the boxes per carton of that size in Stock, and half a carton counts. KG is turned into whole boxes with the box weight in Stock, the same way Stock and Bills count it: 100 KG at 0.900 KG a box is 111 boxes. The page and the message then show both, for example 100 KG and 111 boxes. With boxes only, the page has no extra column.
+- When Stock has no carton size or box weight for a size (S.S. and self tapping screws are not in Stock, and some sizes have no weight yet), the line asks for it. Set the weight in Stock (tap the size, then Edit) and it is not asked again.
 - Once the stock is entered, each line says how many boxes there are, in red when there are too few. The customer does not see that.
 - Past holds the newest 50 estimates. An estimate that went out stays as it was sent: change it and the app keeps both. If prices changed since, an estimate keeps its own rates and offers the new ones.
 - Estimates stay on that phone or laptop. They are not in Supabase or in the backup, and other devices do not see them. Signing out removes them, and so does the factory code on the same device.

@@ -623,8 +623,11 @@ html[data-view="basic"] #tab-estimate .page-head .sub { grid-area: 2 / 1 / 3 / -
 .qcell { display: grid; justify-items: center; gap: 2px; padding: 6px 4px; cursor: text; }
 #es-pad td:not(.r) { padding: 0 6px; white-space: nowrap; }
 .qcell input { min-width: 48px; max-width: 80px; height: 40px; padding: 0 4px; text-align: center; font-size: 16px; font-weight: 600; }
-.qcell input:not(:placeholder-shown) { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+.qcell input:not(:placeholder-shown), .qcell input.other { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+.qcell input::placeholder { font-size: 11px; font-weight: 500; }
+.qcell input.other::placeholder { font-size: 16px; font-weight: 600; color: var(--navy); opacity: 1; }
 .qcell small { font-size: 12px; line-height: 1.3; color: var(--text-2); }
+.qcell .other + small { font-weight: 600; color: var(--gold-text); }
 .es-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 16px; border-radius: 12px; background: var(--navy); font-size: 13px; font-weight: 500; text-align: left; color: var(--gold-soft); box-shadow: inset 0 2px 0 var(--gold); }
 .es-total b { font-size: 28px; line-height: 1.2; font-weight: 600; color: #fff; }
 .es-total small { display: block; font-size: 12px; }
@@ -635,7 +638,7 @@ html[data-view="basic"] #tab-estimate .page-head .sub { grid-area: 2 / 1 / 3 / -
 .es-paper { container-type: inline-size; }
 .es-paper .alert { margin: 0 16px 12px; align-items: center; }
 .es-paper .alert .link-btn { margin-left: auto; }
-.el { display: grid; grid-template: "n name name name name drop" auto ". qty x rate amt amt" auto / 16px minmax(44px, 64px) auto minmax(60px, 84px) minmax(40px, 1fr) 36px; align-items: center; gap: 4px 5px; padding: 8px 8px 12px 12px; border-top: 1px solid var(--line); }
+.el { display: grid; grid-template: "n name name name name name drop" auto "qty qty unit x rate amt amt" auto / 16px 36px 76px auto minmax(56px, 72px) minmax(max-content, 1fr) 36px; align-items: center; gap: 4px 5px; padding: 8px 8px 12px 12px; border-top: 1px solid var(--line); }
 .el-n { grid-area: n; font-size: 12px; color: var(--text-3); }
 .el-name { grid-area: name; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--navy); overflow-wrap: anywhere; }
 .el-name .ln { display: block; font-weight: 500; }
@@ -645,17 +648,23 @@ html[data-view="basic"] #tab-estimate .page-head .sub { grid-area: 2 / 1 / 3 / -
 .el input[data-f="name"] { text-align: left; }
 .el input::placeholder { font-size: 13px; }
 .el input.bad { border-color: var(--low); }
-.el [data-f="qty"] { grid-area: qty; }
+.el [data-f="n"] { grid-area: qty; padding: 0 6px; border-radius: 10px 0 0 10px; }
+.el [data-f="unit"] { grid-area: unit; width: calc(100% + 6px); height: 40px; margin-left: -6px; padding: 0 2px 0 6px; border-radius: 0 10px 10px 0; font-size: 14px; }
+.el-per { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 4px 0; font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--text-2); }
+.el-per[hidden] { display: none; }
+.el-per input { width: 60px; }
 .el [data-f="rate"] { grid-area: rate; }
 .el-amt { grid-area: amt; padding-right: 8px; text-align: right; font-size: 15px; font-weight: 600; color: var(--navy); }
 .el .icon-btn { grid-area: drop; width: 36px; height: 36px; }
 .el-head { display: none; }
-@container (min-width: 460px) {
-  .el { grid-template: "n name qty rate amt drop" auto / 20px minmax(0, 1fr) 64px 84px 88px 36px; column-gap: 6px; padding-block: 8px; }
+@container (max-width: 330px) { .el { grid-template: "n name name name name drop" auto "qty qty unit x rate rate" auto ". amt amt amt amt amt" auto / 16px 36px 76px auto minmax(0, 1fr) 36px; } }
+@container (min-width: 500px) {
+  .el { grid-template: "n name qty unit rate amt drop" auto / 20px minmax(0, 1fr) 56px 78px 72px minmax(84px, max-content) 36px; column-gap: 6px; padding-block: 8px; }
   .el-x { display: none; }
   .el-amt { padding-right: 0; }
   .el-head { display: grid; border-bottom: 2px solid var(--gold); background: var(--navy); font-size: 12px; font-weight: 600; color: #fff; }
-  .el-head :nth-child(n + 3) { text-align: right; }
+  .el-head :nth-child(n + 4) { text-align: right; }
+  .el-head :nth-child(3) { grid-column: qty-start / unit-end; text-align: center; }
 }
 .es-sum { display: grid; gap: 4px; padding: 12px 16px 16px; border-top: 1px solid var(--gold); }
 .es-sum p, .es-sum .tick { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 14px; font-weight: 500; color: var(--text-2); }
@@ -709,7 +718,7 @@ html[data-view="basic"] .picked .stock-main { display: none; }
   html[data-view="full"] #tab-rates .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   html[data-view="full"] .pl-cols { grid-template-columns: 360px minmax(0, 1fr); }
   html[data-view="full"] #es-cats { flex-wrap: wrap; margin: 0; padding: 0; }
-  html[data-view="full"] .es-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-view="full"] .es-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); }
   html[data-view="full"] #es-side { position: sticky; top: 28px; max-height: calc(100vh - 56px); overflow-y: auto; }
 }
 @media (min-width: 1360px) {
@@ -1023,7 +1032,8 @@ html[data-view="basic"] .picked .stock-main { display: none; }
         <div class="es-find">
           <label class="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="es-q" autocomplete="off"></label>
           <div class="chips" id="es-cats"></div>
-          <p class="sub" data-i18n="es_pad"></p>
+          <div class="field"><span class="lbl" id="es-unit-l" data-i18n="es_unit"></span><div class="seg seg-3" id="es-unit" role="group" aria-labelledby="es-unit-l"><button type="button" data-u="box" data-i18n="unitBox"></button><button type="button" data-u="carton" data-i18n="unitCarton"></button><button type="button" data-u="kg">KG</button></div></div>
+          <p class="sub" id="es-pad-h"></p>
         </div>
         <div id="es-pad" class="stack"></div>
         <button type="button" id="es-bar" class="es-total basic-only" hidden><span><b id="es-bar-total"></b><small id="es-bar-n"></small></span><span><span data-i18n="es_see"></span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></button>
@@ -1033,7 +1043,7 @@ html[data-view="basic"] .picked .stock-main { display: none; }
           <div class="panel-head"><h3 class="h3" data-i18n="es_lines"></h3><button type="button" id="es-add" class="link-btn" data-i18n="es_add"></button></div>
           <div id="es-moved" class="alert warn" role="status" hidden><span data-i18n="es_moved"></span><button type="button" id="es-reprice" class="link-btn" data-i18n="es_useNew"></button></div>
           <div id="es-todo" class="alert bad" role="status" data-i18n="es_todo" hidden></div>
-          <div id="es-head" class="el el-head"><span></span><span data-i18n="es_item"></span><span data-i18n="rBoxes"></span><span data-i18n="r_rate"></span><span data-i18n="es_amount"></span></div>
+          <div id="es-head" class="el el-head"><span></span><span data-i18n="es_item"></span><span data-i18n="es_order"></span><span data-i18n="r_rate"></span><span data-i18n="es_amount"></span></div>
           <div id="es-lines"></div>
           <p id="es-none" class="panel-empty" data-i18n="es_none"></p>
           <div id="es-sum" class="es-sum" hidden>
@@ -1839,23 +1849,31 @@ const I18N = {
         es_pastT: "જૂના એસ્ટિમેટ",
         es_pastHelp: "આ ફક્ત આ ફોન કે લેપટોપમાં રહે છે. લૉગઆઉટ કરશો તો નીકળી જશે.",
         es_for: "પાર્ટી",
-        es_pad: "જે સાઇઝ જોઈએ તેની સામે બોક્સ લખો.",
+        es_unit: "ઓર્ડર શેમાં છે?",
+        es_pad: "જે સાઇઝ જોઈએ તેની સામે {u} લખો. ભાવ 1 બોક્સનો છે.",
         es_see: "એસ્ટિમેટ જુઓ",
         es_lines: "આ એસ્ટિમેટમાં",
-        es_none: "હજી કંઈ નથી. સાઇઝ સામે બોક્સ લખો.",
+        es_none: "હજી કંઈ નથી. સાઇઝ સામે બોક્સ, કાર્ટૂન કે KG લખો.",
         es_add: "+ બીજી વસ્તુ ઉમેરો",
         es_item: "આઇટમ",
         es_itemPh: "નામ, જેમ કે ટ્રાન્સપોર્ટ",
+        es_order: "ઓર્ડર",
         es_amount: "રકમ",
         es_drop: "કાઢી નાખો",
         es_stock: "સ્ટોકમાં {n} બોક્સ છે",
         es_short: "સ્ટોકમાં ફક્ત {n} બોક્સ છે",
         es_out: "સ્ટોકમાં નથી",
-        es_todo: "દરેક લાઇનમાં નામ અને ભાવ લખો. પછી મોકલી શકશો.",
+        es_inCarton: "1 કાર્ટૂન =|બોક્સ",
+        es_inBox: "1 બોક્સ =|KG",
+        es_less: "1 બોક્સ જેટલું પણ થતું નથી",
+        es_whole: "આખા બોક્સ લખો",
+        es_todo: "લાલ ખાનાં ભરો. પછી મોકલી શકશો.",
         es_moved: "આ એસ્ટિમેટ બનાવ્યા પછી ભાવ બદલાયા છે.",
         es_useNew: "નવા ભાવ લગાવો",
         es_sub: "સરવાળો",
         es_boxes: "{n} બોક્સ",
+        es_cartons: "{n} કાર્ટૂન",
+        es_kgs: "{n} KG",
         es_items: "{n} આઇટમ",
         es_itemOne: "1 આઇટમ",
         es_addGst: "GST {p}% ઉમેરો",
@@ -2300,23 +2318,31 @@ const I18N = {
         es_pastT: "Past estimates",
         es_pastHelp: "They stay on this device only. Signing out removes them.",
         es_for: "Customer",
-        es_pad: "Write the boxes next to the sizes they want.",
+        es_unit: "Order in",
+        es_pad: "Write the {u} next to the sizes they want. Rates are for one box.",
         es_see: "See estimate",
         es_lines: "In this estimate",
-        es_none: "Nothing yet. Write the boxes next to a size.",
+        es_none: "Nothing yet. Write boxes, cartons or KG next to a size.",
         es_add: "+ Add another item",
         es_item: "Item",
         es_itemPh: "Name, like transport",
+        es_order: "Order",
         es_amount: "Amount",
         es_drop: "Remove",
         es_stock: "{n} box in stock",
         es_short: "Only {n} box in stock",
         es_out: "Not in stock",
-        es_todo: "Write a name and a rate on every line. Then you can send it.",
+        es_inCarton: "1 carton =|box",
+        es_inBox: "1 box =|KG",
+        es_less: "Less than 1 box",
+        es_whole: "Write whole boxes",
+        es_todo: "Fill in the red fields. Then you can send it.",
         es_moved: "Rates have changed since this estimate was made.",
         es_useNew: "Use the new rates",
         es_sub: "Subtotal",
         es_boxes: "{n} box",
+        es_cartons: "{n} carton",
+        es_kgs: "{n} KG",
         es_items: "{n} items",
         es_itemOne: "1 item",
         es_addGst: "Add GST {p}%",
@@ -3797,28 +3823,33 @@ async function importBackup(file) {
 // ---------- Estimate (owner only) ----------
 // A rough bill for a customer, made from the prices before there is an order. The stock never changes and nothing goes to the database.
 // est = { id, at, cust, name, place, list, gst, lines, sent }, gst = null until the tick is used. Rates are in paise.
-// A line from the price list = { k, item, name, pcs, qty, rate, own }, own = the rate was typed by hand. Any other line (transport, a product without a price) has no item; without boxes its rate is the whole sum.
+// A line from the price list = { k, item, name, pcs, unit, n, per, qty, rate, own }: n boxes, cartons or KG were ordered, qty is the boxes that makes, own = the rate was typed by hand.
+// Any other line (transport, a product without a price) has no item: its rate is for one of its unit, and without a number it is the whole sum.
 // shortcut: the newest 50 stay on this device until the owner signs out; an owner-only table, with its place in the backup functions, when they are wanted on every device
 const ES_KEY = 'ff-estimates', GST = 18; // GST on screws, as on the firm's tax invoices
 const STOCK_KIND = { 'Chipboard Screw': 'CHIP BOARD', 'Drywall Screw': 'DRY WALL', 'SDS CSK': 'SDS CSK', 'SDS Truss': 'SDS TRUSH', 'SDS Pan Phillips': 'SDS PAN PHILIPS', 'SDS Hex': 'SDS HEX' }; // the price list's kinds as the stock spells them
 const eso = { fmt: 'pdf', lang: 'en' };
-let est = null, esCat = '', esSeq = 0, esTimer;
+let est = null, esCat = '', esUnit = 'box', esSeq = 0, esTimer; // esUnit = what a number written next to a size means
 
 const newEstimate = () => ({ id: Date.now(), at: Date.now(), cust: '', name: '', place: '', list: RT.lists[0].id, gst: null, lines: [] });
-const readEstimates = () => { try { const a = JSON.parse(localStorage.getItem(ES_KEY)); return Array.isArray(a) ? a : []; } catch { return []; } };
+const readEstimates = () => { try { const a = JSON.parse(localStorage.getItem(ES_KEY)); return Array.isArray(a) ? a.map(e => ({ ...e, lines: (e.lines ?? []).map(l => ({ unit: 'box', n: l.qty, ...l })) })) : []; } catch { return []; } }; // the first ones knew boxes only
 const writeEstimates = a => { try { localStorage.setItem(ES_KEY, JSON.stringify(a.slice(0, 50))); } catch {} }; // storage can be unavailable; the estimate on screen still works
 const dropEstimates = () => { clearTimeout(esTimer); try { localStorage.removeItem(ES_KEY); } catch {} }; // they hold rates, which only an owner may see: gone when the owner signs out or the factory signs in here
-const esLines = (e = est) => e.lines.filter(l => l.item ? l.qty : l.name || l.qty || l.rate != null); // a line that is still empty does not count
+const esLines = (e = est) => e.lines.filter(l => l.n || !l.item && (l.name || l.rate != null)); // a line that is still empty does not count
 const esGst = (e = est) => (e.gst ?? e.list !== 'pdf2') ? GST : 0; // rates of the Bill list are before GST, Without bill has none (the firm's own invoice and estimate)
 const esCount = (e = est) => { const n = esLines(e).length; return tf(n === 1 ? 'es_itemOne' : 'es_items', { n }); };
 const esSum = (e = est) => rl.estimateTotal(esLines(e), esGst(e));
-const esReady = () => esLines().length > 0 && esLines().every(l => l.name && l.rate != null);
+const esReady = () => esLines().length > 0 && esLines().every(l => l.name && l.rate != null && (l.qty || !l.item));
+const esBoxes = () => fmt(esLines().reduce((n, l) => n + (l.item || l.unit === 'box' ? l.qty || 0 : 0), 0));
+const esUnitOf = e => e.lines.findLast(l => l.item)?.unit ?? esUnit; // an estimate opens in the unit it was written in
+const esQty = (l, say = tf) => say({ box: 'es_boxes', carton: 'es_cartons', kg: 'es_kgs' }[l.unit], { n: fmt(l.n) }); // 5 carton, 100 KG
 const esRate = l => rl.rateInfo(rctx(), custOf(est.cust), l.item, est.list).rate;
 const esReprice = () => est.lines.forEach(l => { if (l.item && !l.own) l.rate = esRate(l); });
-function esStock(id) { // boxes in stock, null for a product the stock does not have
+function esSize(id) { // the same product in the stock, if the stock has it
   const it = RT.items.find(x => x.id === id), nums = String(sizeNums(it?.size));
-  return it ? sizes.find(s => s.category === STOCK_KIND[it.cat] && (!s.finish || s.finish === it.variant) && String(sizeNums(s.name)) === nums)?.stockBoxes ?? null : null;
+  return it && sizes.find(s => s.category === STOCK_KIND[it.cat] && (!s.finish || s.finish === it.variant) && String(sizeNums(s.name)) === nums);
 }
+const esPer = l => l.unit !== 'box' && l.item && esSize(l.item)?.[l.unit === 'kg' ? 'boxWeightKg' : 'boxesPerCartoon'] || null; // KG in a box or boxes in a carton, null when the stock does not say
 function keepEstimate() {
   clearTimeout(esTimer);
   const others = readEstimates().filter(e => e.id !== est.id); // read again: another window may have added one
@@ -3838,7 +3869,7 @@ function renderEstimate() {
   if (!ownerOnly() || !RT.loaded || !RT.lists.length) return;
   $('es-wait').hidden = true; $('es-cols').hidden = $('es-new').hidden = false;
   const kept = readEstimates();
-  est ??= kept.find(e => !e.sent && dayStart(e.at) === dayStart(Date.now())) ?? newEstimate(); // after a restart today's unfinished estimate is open again, the rest are under Past estimates
+  if (!est) { est = kept.find(e => !e.sent && dayStart(e.at) === dayStart(Date.now())) ?? newEstimate(); esUnit = esUnitOf(est); } // after a restart today's unfinished estimate is open again, the rest are under Past estimates
   const v = vendors.find(x => sameId(x.id, est.cust));
   if (v) { est.name = v.name; est.place = [v.city, v.phone].filter(Boolean).join(' · '); }
   setHtml($('es-cust'), `<option value="">${t('r_noCust')}</option>${custOptions()}<option value="__new">${t('newVendorOpt')}</option>`);
@@ -3856,31 +3887,49 @@ function renderPad() {
   const q = $('es-q').value.trim(), cats = [...new Set(RT.items.map(i => i.cat))], ctx = rctx(), cust = custOf(est.cust);
   if (!cats.includes(esCat)) esCat = cats[0];
   setHtml($('es-cats'), catChips(cats, q ? '' : esCat));
-  const cell = it => `<label class="qcell"><input type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder=" " data-item="${esc(it.id)}" aria-label="${esc(itemName(it))}, ${t('rBoxes')}"><small>${rl.fmtRs(rl.rateInfo(ctx, cust, it.id, est.list).rate)}</small></label>`;
+  const unit = { box: t('rBoxes'), carton: t('rCartons'), kg: 'KG' }[esUnit];
+  document.querySelectorAll('#es-unit button').forEach(b => b.setAttribute('aria-pressed', b.dataset.u === esUnit));
+  $('es-pad-h').textContent = tf('es_pad', { u: esUnit === 'kg' ? unit : unit.toLowerCase() });
+  const cell = it => { const rate = rl.fmtRs(rl.rateInfo(ctx, cust, it.id, est.list).rate); return `<label class="qcell"><input type="text" inputmode="decimal" maxlength="6" autocomplete="off" placeholder=" " data-item="${esc(it.id)}" aria-label="${esc(itemName(it))}, ${unit}"><small data-rate="${rate}">${rate}</small></label>`; };
   const kinds = cats.filter(c => q || c === esCat).map(c => RT.items.filter(it => it.cat === c && rl.matches(it, q))).filter(a => a.length);
-  setHtml($('es-pad'), kinds.map(a => kindTable(a, t('rBoxes'), cell)).join('') || `<p class="card empty">${esc(tf('r_noMatch', { q }))}</p>`);
+  setHtml($('es-pad'), kinds.map(a => kindTable(a, unit, cell)).join('') || `<p class="card empty">${esc(tf('r_noMatch', { q }))}</p>`);
   showEstimate();
 }
-const lineHtml = l => `<div class="el" data-k="${esc(l.k)}"><span class="el-n"></span><div class="el-name">${l.item ? esc(l.name) : `<input type="text" data-f="name" maxlength="60" autocomplete="off" placeholder="${t('es_itemPh')}" aria-label="${t('es_item')}">`}<span class="ln"></span></div>`
-  + `<input type="text" inputmode="numeric" data-f="qty" maxlength="6" autocomplete="off" placeholder="${l.item ? '' : t('unitBox')}" aria-label="${t('rBoxes')}"><span class="el-x">${t('unitBox')} × ₹</span>`
+const lineHtml = l => `<div class="el" data-k="${esc(l.k)}"><span class="el-n"></span><div class="el-name">${l.item ? esc(l.name) : `<input type="text" data-f="name" maxlength="60" autocomplete="off" placeholder="${t('es_itemPh')}" aria-label="${t('es_item')}">`}<label class="el-per" hidden><span></span><input type="text" inputmode="decimal" data-f="per" maxlength="6" autocomplete="off"><span></span></label><span class="ln el-is"></span><span class="ln el-have"></span></div>`
+  + `<input type="text" inputmode="decimal" data-f="n" maxlength="6" autocomplete="off" aria-label="${t('es_order')}"><select data-f="unit" aria-label="${t('es_unit')}">${['box', 'carton', 'kg'].map(u => `<option value="${u}">${unitLabel(u)}</option>`).join('')}</select><span class="el-x">₹</span>`
   + `<input type="text" inputmode="decimal" data-f="rate" maxlength="9" autocomplete="off" placeholder="${t('r_rate')}" aria-label="${t('r_rate')} ₹"><b class="el-amt"></b><button type="button" class="icon-btn" aria-label="${t('es_drop')}">${ico('x')}</button></div>`;
 const setVal = (el, v) => { if (el !== document.activeElement && el.value !== v) el.value = v; }; // never under the fingers of somebody who is typing
 // Every figure on the screen. The fields stay in place and only their numbers change, so typing is never interrupted.
 function showEstimate() {
-  const lines = esLines(), s = esSum(), boxes = tf('es_boxes', { n: fmt(lines.reduce((n, l) => n + (l.qty || 0), 0)) }), qty = new Map(est.lines.map(l => [l.item, l.qty]));
-  $('es-pad').querySelectorAll('input').forEach(el => setVal(el, String(qty.get(el.dataset.item) || '')));
+  const lines = esLines(), s = esSum(), boxes = tf('es_boxes', { n: esBoxes() }), of = new Map(est.lines.map(l => [l.item, l]));
+  $('es-pad').querySelectorAll('input').forEach(el => {
+    const l = of.get(el.dataset.item), other = !!l?.n && l.unit !== esUnit, small = el.nextElementSibling; // other = written in another unit: it shows with that unit, and a new number takes its place
+    setVal(el, l?.n && !other ? String(l.n) : '');
+    el.classList.toggle('other', other);
+    el.placeholder = other ? String(l.n) : esUnit === 'box' ? ' ' : unitLabel(esUnit);
+    small.textContent = other ? unitLabel(l.unit) : small.dataset.rate;
+  });
   const rows = new Map([...$('es-lines').children].map(el => [el.dataset.k, el]));
   for (const l of est.lines) {
     if (!rows.has(l.k)) { $('es-lines').insertAdjacentHTML('beforeend', lineHtml(l)); rows.set(l.k, $('es-lines').lastElementChild); }
-    const el = rows.get(l.k), part = c => el.querySelector(c), at = lines.indexOf(l) + 1, have = l.item && !fresh ? esStock(l.item) : null, short = have != null && l.qty > have;
+    const el = rows.get(l.k), part = c => el.querySelector(c), at = lines.indexOf(l) + 1, have = l.item && !fresh ? esSize(l.item)?.stockBoxes : null, short = have != null && l.qty > have;
+    const ask = !!l.item && l.unit !== 'box' && !esPer(l), wrong = !!(l.item && l.n && !l.qty && (l.per || l.unit === 'box')), per = part('.el-per');
     rows.delete(l.k);
     part('.el-n').textContent = at || '';
-    part('.ln').textContent = have == null ? '' : short && !have ? t('es_out') : tf(short ? 'es_short' : 'es_stock', { n: fmt(have) });
-    part('.ln').classList.toggle('bad', short);
+    part('.el-is').textContent = wrong ? t(l.unit === 'box' ? 'es_whole' : 'es_less') : l.item && l.unit !== 'box' && l.qty ? `${tf('es_boxes', { n: fmt(l.qty) })} × ${rl.fmtRs(l.rate)}` : '';
+    part('.el-is').classList.toggle('bad', wrong);
+    per.hidden = !ask; // the stock does not say how much one carton or one box holds: asked here
+    if (ask) {
+      [per.firstChild.textContent, per.lastChild.textContent] = t(l.unit === 'kg' ? 'es_inBox' : 'es_inCarton').split('|');
+      setVal(part('[data-f="per"]'), String(l.per || '')); part('[data-f="per"]').classList.toggle('bad', at > 0 && !l.per);
+    }
+    part('.el-have').textContent = have == null ? '' : short && !have ? t('es_out') : tf(short ? 'es_short' : 'es_stock', { n: fmt(have) });
+    part('.el-have').classList.toggle('bad', short);
     if (!l.item) { setVal(part('[data-f="name"]'), l.name); part('[data-f="name"]').classList.toggle('bad', at > 0 && !l.name); }
-    setVal(part('[data-f="qty"]'), String(l.qty || ''));
+    setVal(part('[data-f="n"]'), String(l.n || '')); part('[data-f="n"]').classList.toggle('bad', wrong);
+    setVal(part('[data-f="unit"]'), l.unit);
     setVal(part('[data-f="rate"]'), rl.paiseForInput(l.rate)); part('[data-f="rate"]').classList.toggle('bad', at > 0 && l.rate == null);
-    part('.el-amt').textContent = at && l.rate != null ? rl.fmtRs(rl.lineAmount(l)) : '';
+    part('.el-amt').textContent = at && l.rate != null && (l.qty || !l.item) ? rl.fmtRs(rl.lineAmount(l)) : '';
   }
   rows.forEach(el => el.remove());
   $('es-none').hidden = est.lines.length > 0; $('es-head').hidden = !est.lines.length;
@@ -3900,10 +3949,11 @@ const esSay = (key, vars = {}) => I18N[eso.lang][key].replace(/\{(\w+)\}/g, (_, 
 const esDate = () => new Date(est.at).toLocaleDateString('en-GB'); // 23/12/2026, like the bills
 function esPages(prefix) {
   const lines = esLines(), s = esSum(), rs = p => new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(p / 100);
+  const mixed = lines.some(l => l.n && l.unit !== 'box'), inBoxes = l => l.item || l.unit === 'box'; // cartons or KG: the page also says how each line was ordered
   return import('./pricelist.js').then(m => m.estimatePages({
     lang: eso.lang, name: est.name, place: est.place, date: esDate(),
-    rows: lines.map(l => [l.name, l.pcs ? fmt(l.pcs) : '', l.qty ? fmt(l.qty) : '', l.qty ? rs(l.rate) : '', rs(rl.lineAmount(l))]),
-    boxes: fmt(lines.reduce((n, l) => n + (l.qty || 0), 0)), sub: rs(s.sub), total: `₹${rs(s.total)}`,
+    rows: lines.map(l => [l.name, l.pcs ? fmt(l.pcs) : '', l.qty && inBoxes(l) ? fmt(l.qty) : '', l.qty ? rs(l.rate) : '', rs(rl.lineAmount(l)), mixed && l.n ? esQty(l, esSay) : '']),
+    boxes: esBoxes(), sub: rs(s.sub), total: `₹${rs(s.total)}`,
     sums: [s.tax && [esSay('es_gst', { p: GST }), rs(s.tax)], s.round && [esSay('es_round'), rs(s.round)]].filter(Boolean),
     words: eso.lang === 'en' ? `Rupees ${rl.inWords(s.total / 100)} Only` : '', note: esSay('es_note')
   }, prefix));
@@ -3911,7 +3961,7 @@ function esPages(prefix) {
 function esMessage() {
   const s = esSum(), rs = rl.fmtRs;
   return [`*FORCE FASTENERS* · ${esSay('es_tab')}`, est.name && esSay('pm_for', { c: est.name }), `${esDate()}\n`,
-    ...esLines().map((l, i) => `${i + 1}. ${l.name}${l.pcs ? ` (${esSay('pm_pcs', { n: fmt(l.pcs) })})` : ''}\n${l.qty ? `${esSay('es_boxes', { n: fmt(l.qty) })} × ${rs(l.rate)} = ` : ''}${rs(rl.lineAmount(l))}`),
+    ...esLines().map((l, i) => `${i + 1}. ${l.name}${l.pcs ? ` (${esSay('pm_pcs', { n: fmt(l.pcs) })})` : ''}\n${l.qty ? `${esQty(l, esSay)}${l.item && l.unit !== 'box' ? ` (${esSay('es_boxes', { n: fmt(l.qty) })})` : ''} × ${rs(l.rate)} = ` : ''}${rs(rl.lineAmount(l))}`),
     s.tax && `\n${esSay('es_sub')}: ${rs(s.sub)}\n${esSay('es_gst', { p: GST })}: ${rs(s.tax)}`,
     `\n*${esSay('es_total')}: ${rs(s.total)}*`, `\n${esSay('es_note')}\n`, ...CONTACTS.map(c => c.join(' '))].filter(Boolean).join('\n');
 }
@@ -3923,7 +3973,7 @@ async function drawEstimate() {
   $('es-text').textContent = esReady() && text ? esMessage() : '';
 }
 
-function openEstimate(e) { keepEstimate(); est = e; $('es-lines').replaceChildren(); renderEstimate(); }
+function openEstimate(e) { keepEstimate(); est = e; esUnit = esUnitOf(e); $('es-lines').replaceChildren(); renderEstimate(); }
 function pickEsCust(id) {
   const list = RT.cust.get(id)?.listId;
   Object.assign(est, { cust: id, name: '', place: '' }, list && list !== est.list ? { list, gst: null } : {});
@@ -3932,8 +3982,13 @@ function pickEsCust(id) {
 function esType(l, field, text) {
   const n = rl.parseNum(text);
   if (field === 'name') l.name = text.trim();
-  else if (field === 'qty') l.qty = Number.isInteger(n) && n > 0 ? n : 0;
-  else { l.rate = n != null && Number.isFinite(n) && n >= 0 ? rl.toPaise(n) : null; l.own = !!l.item && l.rate !== esRate(l); }
+  else if (field === 'rate') { l.rate = n != null && Number.isFinite(n) && n >= 0 ? rl.toPaise(n) : null; l.own = !!l.item && l.rate !== esRate(l); }
+  else { // the number, its unit, or what one carton or box holds
+    if (field === 'unit') Object.assign(l, { unit: text, per: null });
+    else l[field] = n > 0 && Number.isFinite(n) ? n : 0;
+    l.per = esPer(l) ?? l.per;
+    l.qty = l.item ? rl.orderBoxes(l.n, l.unit, l.per) : l.n;
+  }
   esChanged();
 }
 function wireEstimate() {
@@ -3945,19 +4000,21 @@ function wireEstimate() {
   $('es-list').addEventListener('click', e => { const b = e.target.closest('[data-list]'); if (b) { Object.assign(est, { list: b.dataset.list, gst: null }); esReprice(); renderEstimate(); esChanged(); } });
   $('es-q').addEventListener('input', renderPad);
   $('es-cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { esCat = b.dataset.cat; $('es-q').value = ''; renderPad(); } });
+  $('es-unit').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (b) { esUnit = b.dataset.u; renderPad(); } });
   $('es-pad').addEventListener('input', e => {
     const id = e.target.dataset.item; let l = est.lines.find(x => x.item === id);
-    if (!l) { const it = RT.items.find(x => x.id === id); l = { k: id, item: id, name: itemName(it), pcs: it.pieces, qty: 0, own: false }; l.rate = esRate(l); est.lines.push(l); }
-    esType(l, 'qty', e.target.value);
+    if (!l) { const it = RT.items.find(x => x.id === id); l = { k: id, item: id, name: itemName(it), pcs: it.pieces, own: false }; l.rate = esRate(l); est.lines.push(l); }
+    if (l.unit !== esUnit) Object.assign(l, { unit: esUnit, per: null });
+    esType(l, 'n', e.target.value);
   });
   $('es-lines').addEventListener('input', e => esType(est.lines.find(l => l.k === e.target.closest('.el').dataset.k), e.target.dataset.f, e.target.value));
   for (const id of ['es-pad', 'es-lines']) $(id).addEventListener('change', () => { // leaving a field: a size without boxes is not in the estimate, and an emptied rate goes back to the list
-    est.lines = est.lines.filter(l => !l.item || l.qty);
+    est.lines = est.lines.filter(l => !l.item || l.n);
     est.lines.forEach(l => { if (l.item && l.rate == null) { l.own = false; l.rate = esRate(l); } });
     esChanged();
   });
   $('es-lines').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { est.lines = est.lines.filter(l => l.k !== b.closest('.el').dataset.k); esChanged(); } });
-  $('es-add').addEventListener('click', () => { est.lines.push({ k: `own-${Date.now()}`, name: '', qty: 0, rate: null }); showEstimate(); $('es-lines').lastElementChild.querySelector('input').focus(); });
+  $('es-add').addEventListener('click', () => { est.lines.push({ k: `own-${Date.now()}`, name: '', unit: 'box', n: 0, qty: 0, rate: null }); showEstimate(); $('es-lines').lastElementChild.querySelector('input').focus(); });
   $('es-gst').addEventListener('change', e => { est.gst = e.target.checked; esChanged(); });
   $('es-reprice').addEventListener('click', () => { esReprice(); esChanged(); });
   $('es-new').addEventListener('click', () => { openEstimate(newEstimate()); scrollTo({ top: 0 }); });

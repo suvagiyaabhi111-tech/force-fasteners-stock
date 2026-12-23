@@ -46,6 +46,11 @@ for (const [n, count] of [[1, 1], [22, 1], [23, 2], [26, 2], [48, 2], [49, 3], [
     assert.equal(has(p, 'Continued on the next page'), i < count - 1);
   });
 }
+// cartons or KG in it: one more column says how each line was ordered. With boxes only the page has no such column.
+const mixed = (await estimatePages({ ...bill, rows: [['Made-up screw', '500', '170', '37.50', '6,375.00', '5 carton'], ['Made-up nails', '', '', '85.00', '1,062.50', '12.5 KG']] }))[0];
+assert.ok(has(mixed, 'ORDER', '5 carton', '170', '12.5 KG', '1,062.50') && !/NaN|undefined/.test(mixed));
+assert.ok(!(await estimatePages({ ...bill, rows: lines(3) }))[0].includes('ORDER'));
+assert.match((await estimatePages({ ...bill, lang: 'gu', words: '', rows: [['Made-up screw', '500', '170', '37.50', '6,375.00', '5 બોક્સ']] }))[0], /font-size="9"[^>]*>5 બોક્સ</); // as high as "50 KG"
 const gu = (await estimatePages({ ...bill, lang: 'gu', name: '', place: '', sums: [], words: '', note: 'નોંધ', rows: lines(2) }))[0];
 assert.ok(has(gu, 'એસ્ટિમેટ', 'આ પાકું બિલ નથી', 'કુલ રકમ', 'નોંધ') && !/ESTIMATE|TOTAL|AMOUNT|NaN|undefined/.test(gu));
 assert.ok(!(await estimatePages({ ...bill, name: '<b>&', rows: [['<img src=x>', '', '', '', '5.00']] }))[0].includes('<img src=x>'));
