@@ -4,6 +4,7 @@
 // A kind with no rows is left out, with its page and its tile on the cover, so a list for one customer can hold only what they buy.
 // Kinds without a page in the chosen design (S.S. and self tapping) come as more: [{ name, vars: ['CSK', 'PAN'], rows: [[size, pieces, rate, rate]] }] and use the same table style.
 // name = the customer on the cover, lang = 'en' or 'gu' for the labels (product and brand names stay in English).
+// estimatePages() at the end draws an estimate on the same paper.
 
 const W = 595.276, H = 841.89, M = 34, CW = W - 2 * M;
 const NAVY = '#0E2A57', NAVY_DK = '#0B2150', GOLD = '#BE9640', GOLD_LT = '#E6D4A3', GOLD_DK = '#8F6A2B', INK = '#1B2A41', MUTE = '#55647C', CREAM = '#FCF8EC';
@@ -15,8 +16,10 @@ export const LOOKS = {
 const PRAVIN = ['Pravin Patel', '+91 97120 90645'], ASHISH = ['Ashish Patel', '+91 90990 24756']; // Pravin first, always
 const FONTS = `Montserrat, 'Noto Sans Gujarati', sans-serif`;
 const WORDS = {
-  en: { title: 'PRICE LIST', size: 'SIZE', pcs: 'PIECES', rate: 'RATE', byFinish: 'RATE BY FINISH', to: 'PREPARED FOR', page: 'PAGE' },
-  gu: { title: 'ભાવ લિસ્ટ', size: 'સાઇઝ', pcs: 'પીસ', rate: 'ભાવ', byFinish: 'ફિનિશ પ્રમાણે ભાવ', to: 'આ પાર્ટી માટે', page: 'પેજ' },
+  en: { title: 'PRICE LIST', size: 'SIZE', pcs: 'PIECES', rate: 'RATE', byFinish: 'RATE BY FINISH', to: 'PREPARED FOR', page: 'PAGE',
+    estimate: 'ESTIMATE', notBill: 'NOT A TAX INVOICE', date: 'DATE', sr: 'SR', item: 'PRODUCT', pcsBox: 'PCS / BOX', boxes: 'BOXES', amount: 'AMOUNT', total: 'TOTAL', grand: 'GRAND TOTAL', words: 'AMOUNT IN WORDS', more: 'Continued on the next page' },
+  gu: { title: 'ભાવ લિસ્ટ', size: 'સાઇઝ', pcs: 'પીસ', rate: 'ભાવ', byFinish: 'ફિનિશ પ્રમાણે ભાવ', to: 'આ પાર્ટી માટે', page: 'પેજ',
+    estimate: 'એસ્ટિમેટ', notBill: 'આ પાકું બિલ નથી', date: 'તારીખ', sr: 'નં.', item: 'પ્રોડક્ટ', pcsBox: 'પીસ / બોક્સ', boxes: 'બોક્સ', amount: 'રકમ', total: 'કુલ', grand: 'કુલ રકમ', more: 'બાકીનું પછીના પેજ પર' },
 };
 const isGu = s => /[\u0A80-\u0AFF]/.test(s);
 const REG = 400, MED = 500, SEMI = 600, BOLD = 700, XBOLD = 800;
@@ -35,11 +38,14 @@ const pen = document.createElement('canvas').getContext('2d');
 // Gujarati letters join, so they get no letter spacing, and the font has no weight above 600
 const wide = (s, weight, size, sp = 0) => { const gu = isGu(s); pen.font = `${gu ? Math.min(weight, SEMI) : weight} 100px ${FONTS}`; return pen.measureText(s).width * size / 100 + (gu ? 0 : sp * Math.max(0, s.length - 1)); };
 const fit = (s, weight, size, max, sp = 0, least = 5) => { while (size > least && wide(s, weight, size, sp) > max) size -= .25; return size; };
+const wrap = (s, weight, size, max) => { const lines = ['']; for (const word of s.split(' ')) { const l = `${lines.at(-1)} ${word}`.trim(); if (wide(l, weight, size) > max) lines.push(word); else lines[lines.length - 1] = l; } return lines; };
 
-let out, T, L, id, page, parts; // the page being drawn, its look and labels, a prefix that keeps gradient names unique, its number, and the product pages in this list
+let out, T, L, id, page, count, parts; // the page being drawn, its look and labels, a prefix that keeps gradient names unique, its number, how many there are, and the product pages in this list
 const put = s => { out += s; };
+const shown = (s, size) => isGu(s) && size < 12 ? size * 1.35 : size; // the small labels are capitals in English; Gujarati needs more height to read as well
 const text = (s, x, y, weight, size, fill = NAVY, align = 'l', sp = 0) => {
-  if (isGu(s)) { sp = 0; weight = Math.min(weight, SEMI); if (size < 12) size *= 1.35; } // the small labels are capitals in English; Gujarati needs more height to read as well
+  size = shown(s, size);
+  if (isGu(s)) { sp = 0; weight = Math.min(weight, SEMI); }
   const w = wide(s, weight, size, sp);
   if (align !== 'l') x -= align === 'c' ? w / 2 : w;
   put(`<text x="${n(x)}" y="${n(H - y)}" font-weight="${weight}" font-size="${n(size)}" fill="${fill}"${sp ? ` letter-spacing="${sp}"` : ''} xml:space="preserve">${esc(s)}</text>`);
@@ -63,7 +69,7 @@ const twoPhones = (y, weight, size, gap) => {
 };
 const QUALITY = 'PREMIUM QUALITY   •   STRONG GRIP   •   HIGH PERFORMANCE';
 
-function header(title, sub) {
+function header(title, sub, strap = QUALITY, sp = 1.7) {
   const b = H - 100;
   grad('head', T.bg, T.head);
   rect(0, b, W, 100, `url(#${id}head)`);
@@ -78,14 +84,14 @@ function header(title, sub) {
   while (wide(title, XBOLD, size) > W - M - right - 22 && size > 18) size -= .5;
   text(title, W - M, H - 52, XBOLD, size, NAVY, 'r');
   text(sub, W - M, H - 68, SEMI, 7.4, GOLD_DK, 'r', 2);
-  text(QUALITY, W / 2, b - 20, SEMI, 7, GOLD_DK, 'c', 1.7);
+  text(strap, W / 2, b - 20, SEMI, 7, GOLD_DK, 'c', sp);
   return b;
 }
 function footer() {
   rect(0, 0, W, 26, NAVY_DK); rect(0, 26, W, 2.2, GOLD);
   text('FORCE FASTENERS', M, 9.5, BOLD, 6.8, '#fff', 'l', .9);
   twoPhones(9.5, MED, 7, 20);
-  text(`${page} / ${parts.length + 2}`, W - M, 9.5, SEMI, 7, GOLD_LT, 'r');
+  text(`${page} / ${count}`, W - M, 9.5, SEMI, 7, GOLD_LT, 'r');
 }
 function tab(label, x, y, size = 10.2) {
   const h = 21, w = wide(label, XBOLD, size, .6) + 28;
@@ -196,9 +202,7 @@ function cover(D) {
     text(`0${i + 2}`, x + w - 20, cy + h - 27.2, BOLD, 8.4, '#fff', 'c');
     text(L.page, x + 12, cy + h - 20, SEMI, 6.1, GOLD_DK, 'l', 1.8);
     text(name, x + 12, cy + h - 42, XBOLD, big); text('SCREW', x + 12, cy + h - 57, XBOLD, big);
-    const lines = [''];
-    for (const word of about(D).split(' ')) { const s = `${lines.at(-1)} ${word}`.trim(); if (wide(s, REG, 7.2) > w - 24) lines.push(word); else lines[lines.length - 1] = s; }
-    lines.forEach((s, k) => text(s, x + 12, cy + 24 - k * 9.5, REG, 7.2, MUTE));
+    wrap(about(D), REG, 7.2, w - 24).forEach((s, k) => text(s, x + 12, cy + 24 - k * 9.5, REG, 7.2, MUTE));
   });
   rect(24, 32, W - 48, 40, NAVY_DK); rect(24, 72, W - 48, 2, GOLD);
   twoPhones(56, SEMI, 8.2, 28);
@@ -296,17 +300,84 @@ const PARTS = [
   { name: 'SDS', label: 'SDS screw', draw: sds, has: D => SDS.some(([, key]) => D[key].length), about: D => `Self-drilling: ${listed(SDS.filter(([, key]) => D[key].length).map(k => k[2]))}` },
   { name: 'CHIPBOARD', label: 'Chipboard screw', draw: chipboard, has: D => D.c35.length + D.c40.length + D.c50.length, about: () => 'Silver zinc finish, countersunk head' },
 ];
-// One <svg> for each page: cover, the product pages that have rows, contact. The text is measured to be placed, so the font has to be there first.
-export async function pages(rows, look = 'ivory', prefix = 'pl') {
+// The text is measured to be placed, so the fonts have to be there first.
+async function fonts(gu) {
   await Promise.all([REG, MED, SEMI, BOLD, XBOLD].map(w => document.fonts.load(`${w} 20px Montserrat`))).catch(() => {});
-  T = LOOKS[look] ?? LOOKS.ivory;
-  const D = { fin: ['Nickel', 'Black', 'Antique'], more: [], ...rows };
-  L = WORDS[D.lang] ?? WORDS.en;
-  if (isGu(L.title + (D.name ?? ''))) await document.fonts.load(`${SEMI} 20px "Noto Sans Gujarati"`, 'ભાવ').catch(() => {});
+  if (gu) await document.fonts.load(`${SEMI} 20px "Noto Sans Gujarati"`, 'ભાવ').catch(() => {});
+}
+// One <svg> for each page. Nothing here waits, so two documents never mix.
+const sheets = (list, prefix, D) => list.map(({ label, draw }, i) => {
+  out = ''; page = i + 1; count = list.length; id = `${prefix}${page}`;
+  draw(D);
+  return `<svg class="pl-page" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}" font-family="${FONTS}" style="font-variant-numeric: normal"><rect width="${W}" height="${H}" fill="${T.bg}"/>${out}</svg>`;
+});
+// The price list: cover, the product pages that have rows, contact.
+export async function pages(rows, look = 'ivory', prefix = 'pl') {
+  const D = { fin: ['Nickel', 'Black', 'Antique'], more: [], ...rows }, words = WORDS[D.lang] ?? WORDS.en;
+  await fonts(isGu(words.title + (D.name ?? '')));
+  T = LOOKS[look] ?? LOOKS.ivory; L = words;
   parts = [...PARTS.filter(p => p.has(D)), ...D.more.filter(m => m.rows.length && m.vars.length).map(m => ({ name: m.name, label: `${m.name} screw`, draw: () => plain(m), about: () => m.vars.length > 1 ? `${listed(m.vars)} heads` : `${m.vars[0]} head` }))];
-  return [{ label: 'Cover', draw: cover }, ...parts, { label: 'Contact', draw: back }].map(({ label, draw }, i) => {
-    out = ''; page = i + 1; id = `${prefix}${page}`;
-    draw(D);
-    return `<svg class="pl-page" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}" font-family="${FONTS}" style="font-variant-numeric: normal"><rect width="${W}" height="${H}" fill="${T.bg}"/>${out}</svg>`;
+  return sheets([{ label: 'Cover', draw: cover }, ...parts, { label: 'Contact', draw: back }], prefix, D);
+}
+
+// ---------- The estimate: laid out like the firm's bill, with party and date on top, a ruled table to the foot of the page and the totals on the last page ----------
+const ADDRESS = 'Kishan Industrial Estate, Street No. 1, Behind Muralidhar Weigh Bridge, Kothariya Ring Road, Rajkot – 390002, Gujarat, India';
+const ROW = 21, ROWS = 26, LAST_ROWS = 22; // a page holds 26 rows, or 22 with the totals under them
+const snug = (s, weight, size, max) => { while (size > 5 && wide(s, weight, shown(s, size)) > max) size -= .25; return size; }; // a long name gets smaller, never wider than its column
+function bill(D, from, rows, last) {
+  const b = header(L.estimate, L.notBill, ADDRESS, .2), top = b - 34, head = top - 58, y0 = head - 24, low = 44, box = D.sums.length ? 96 : 70, foot = last ? low + box + 22 : low, right = M + CW;
+  const cols = [[L.sr, 28, 'c'], [L.item, CW - 312, 'l'], [L.pcsBox, 62, 'r'], [L.boxes, 54, 'r'], [L.rate, 72, 'r'], [L.amount, 96, 'r']];
+  let x = M;
+  for (const c of cols) { c.push(x, c[2] === 'l' ? x + 8 : c[2] === 'r' ? x + c[1] - 8 : x + c[1] / 2); x += c[1]; } // [label, width, align, left edge, where the text goes]
+  const cell = (i, s, y, weight, size, fill = NAVY) => s && text(s, cols[i][4], y, weight, snug(s, weight, size, cols[i][1] - 12), fill, cols[i][2]);
+  // who it is for, and the date
+  const dx = right - 150;
+  rect(M, head, CW, 58, CREAM);
+  line(dx, head, dx, top, GOLD_LT, .8);
+  text(L.to, M + 12, top - 16, SEMI, 6.6, GOLD_DK, 'l', 1.6);
+  if (D.name) text(D.name, M + 12, top - 34, XBOLD, snug(D.name, XBOLD, 14, dx - M - 24));
+  else line(M + 12, top - 36, M + 240, top - 36, MUTE, .5); // room to write a name on paper
+  if (D.place) text(D.place, M + 12, top - 48, REG, snug(D.place, REG, 8.6, dx - M - 24), MUTE);
+  text(L.date, dx + 12, top - 16, SEMI, 6.6, GOLD_DK, 'l', 1.6);
+  text(D.date, dx + 12, top - 34, XBOLD, 12);
+  // the table
+  rect(M, y0, CW, 24, NAVY_DK);
+  cols.forEach((c, i) => text(c[0], c[4], y0 + 9.2, BOLD, 7.4, '#fff', c[2], i === 1 ? 1 : .6));
+  rows.forEach((r, k) => {
+    const y = y0 - (k + 1) * ROW, ty = y + ROW / 2 - 3.3;
+    rect(M, y, CW - 96, ROW, k % 2 ? T.zebra : '#fff'); rect(right - 96, y, 96, ROW, k % 2 ? T.rateB : T.rateA);
+    line(M, y, right, y, T.hair, .4);
+    cell(0, String(from + k + 1), ty, REG, 8.4, MUTE); cell(1, r[0], ty, SEMI, 9.4); cell(2, r[1], ty, REG, 8.8, MUTE);
+    cell(3, r[2], ty, BOLD, 9.4); cell(4, r[3], ty, MED, 9.4); cell(5, r[4], ty, BOLD, 9.4);
   });
+  rect(M, y0 - 1.6, CW, 1.6, GOLD);
+  cols.slice(1).forEach(c => line(c[3], y0, c[3], foot, T.hair, .6));
+  if (last) {
+    const by = foot - 22, sx = cols[3][3];
+    rect(M, by, CW, 22, T.head); line(M, foot, right, foot, NAVY_DK, .6); line(M, by, right, by, NAVY_DK, .6);
+    text(L.total, cols[1][4], by + 8, BOLD, 7.6, NAVY, 'l', 1); cell(3, D.boxes, by + 7.6, BOLD, 9.6); cell(5, D.sub, by + 7.6, BOLD, 9.6);
+    line(sx, low, sx, by, NAVY_DK, .6);
+    D.sums.forEach(([label, amount], i) => { text(label, sx + 10, by - 16 - i * 17, MED, 8.6, MUTE); cell(5, amount, by - 16 - i * 17, MED, 9.4); });
+    const band = D.sums.length ? 36 : box; // with nothing to add, the total has the whole box
+    rect(sx, low, right - sx, band, NAVY_DK); rect(sx, low + band, right - sx, 1.8, GOLD);
+    const w = text(L.grand, sx + 10, low + band / 2 - 3.4, BOLD, 7.8, '#fff', 'l', .8);
+    text(D.total, right - 8, low + band / 2 - 5.6, XBOLD, fit(D.total, XBOLD, 16, right - sx - w - 32), '#fff', 'r');
+    const max = sx - M - 24;
+    if (D.words) { text(L.words, M + 12, by - 16, SEMI, 6.6, GOLD_DK, 'l', 1.6); wrap(D.words, SEMI, 9, max).forEach((s, i) => text(s, M + 12, by - 30 - i * 12, SEMI, 9)); }
+    const note = wrap(D.note, REG, shown(D.note, 7.8), max), step = shown(D.note, 9.6);
+    note.forEach((s, i) => text(s, M + 12, low + 9 + (note.length - 1 - i) * step, REG, 7.8, MUTE));
+  } else text(L.more, right - 8, low + 5, REG, 7.4, MUTE, 'r');
+  rect(M, low, CW, top - low, 'none', `stroke="${NAVY_DK}" stroke-width=".9"`);
+  footer();
+}
+// D holds text ready to print: { lang, name, place, date, rows: [[product, pieces, boxes, rate, amount]], boxes, sub, sums: [[label, amount]], total, words, note }
+export async function estimatePages(D, prefix = 'es') {
+  const words = WORDS[D.lang] ?? WORDS.en, chunks = [];
+  await fonts(isGu([words.title, D.name, D.place, D.note, ...D.rows.map(r => r[0])].join('')));
+  await document.fonts.load(`${XBOLD} 20px Montserrat`, '₹').catch(() => {});
+  T = LOOKS.white; L = words;
+  let rest = D.rows;
+  while (rest.length > LAST_ROWS) { const n = Math.min(ROWS, rest.length - 1); chunks.push(rest.slice(0, n)); rest = rest.slice(n); } // at least one row stays with the totals
+  chunks.push(rest);
+  return sheets(chunks.map((rows, i) => ({ label: `Estimate, page ${i + 1}`, draw: () => bill(D, chunks.slice(0, i).reduce((n, c) => n + c.length, 0), rows, i === chunks.length - 1) })), prefix, D);
 }

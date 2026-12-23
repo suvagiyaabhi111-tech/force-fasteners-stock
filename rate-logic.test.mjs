@@ -1,7 +1,7 @@
 // Self-check for rate-logic.js: run with `node rate-logic.test.mjs`. Prints "rate-logic: all checks passed" or throws.
 // The numbers come from the Rate Book app's own tests (test/logic_test.dart), so both apps give the same rates.
 import assert from 'node:assert/strict';
-import { parseDisc, roundTo, rateInfo, gstOf, fmtNum, fmtRs, paiseForInput, parseNum, fmtSize, matches, parseBackup, toPaise } from './rate-logic.js';
+import { parseDisc, roundTo, rateInfo, gstOf, fmtNum, fmtRs, paiseForInput, parseNum, fmtSize, matches, parseBackup, toPaise, lineAmount, estimateTotal, inWords } from './rate-logic.js';
 
 // discounts and margins
 assert.equal(parseDisc({ value: '' }), null);
@@ -122,5 +122,21 @@ assert.equal(parseBackup({ app: 'something else' }), null);
 assert.equal(parseBackup(null), null);
 assert.equal(parseBackup({ ...backup, lists: [] }), null);
 assert.equal(parseBackup({ ...backup, customers: 'x' }), null);
+
+// an estimate: made-up rates, in paise
+const order = [{ qty: 7, rate: 10350 }, { qty: 3, rate: 9900 }, { qty: null, rate: 25000 }]; // the last line is one sum, like transport
+assert.deepEqual(order.map(lineAmount), [72450, 29700, 25000]);
+assert.deepEqual(estimateTotal(order), { sub: 127150, tax: 0, round: 50, total: 127200 }); // 1271.50 goes up to 1272
+assert.deepEqual(estimateTotal(order, 18), { sub: 127150, tax: 22887, round: -37, total: 150000 }); // 1271.50 + 228.87 = 1500.37
+assert.deepEqual(estimateTotal([]), { sub: 0, tax: 0, round: 0, total: 0 });
+assert.equal(lineAmount({ qty: 4, rate: null }), 0); // a rate that is not set yet
+assert.equal(inWords(0), 'Zero');
+assert.equal(inWords(19), 'Nineteen');
+assert.equal(inWords(40), 'Forty');
+assert.equal(inWords(100), 'One Hundred');
+assert.equal(inWords(1005), 'One Thousand Five');
+assert.equal(inWords(125340), 'One Lakh Twenty Five Thousand Three Hundred Forty');
+assert.equal(inWords(20000000), 'Two Crore');
+assert.equal(inWords(123456789), 'Twelve Crore Thirty Four Lakh Fifty Six Thousand Seven Hundred Eighty Nine');
 
 console.log('rate-logic: all checks passed');

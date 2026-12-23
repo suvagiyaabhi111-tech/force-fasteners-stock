@@ -224,8 +224,8 @@ input:focus-visible, select:focus-visible { outline: 0; border-color: var(--navy
 
 /* Bottom navigation */
 .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-.nav-inner { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); max-width: 560px; margin: 0 auto; }
-.nav button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 64px; font-size: 12px; font-weight: 500; color: var(--text-3); transition: color .15s var(--ease); }
+.nav-inner { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(44px, auto); max-width: 560px; margin: 0 auto; }
+.nav button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 64px; padding: 0 2px; font-size: 12px; font-weight: 500; color: var(--text-3); transition: color .15s var(--ease); }
 .nav button .i { width: 20px; height: 20px; }
 .nav button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav button[aria-current="page"] { color: var(--navy); font-weight: 600; }
@@ -605,9 +605,65 @@ html[data-view="basic"] #tab-rates .filters > :first-child, html[data-view="basi
 .picks { display: flex; flex-wrap: wrap; gap: 8px; }
 .picks .chip { min-width: 56px; padding: 0 8px; }
 .pl-act { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 8px; }
-.pl-act [hidden], .pl-opts [hidden], #pl-text[hidden], #pl-view[hidden] { display: none; }
-#pl-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14px; }
+.pl-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14px; }
 .pl-view .pl-page { border: 1px solid var(--line); box-shadow: 0 4px 16px rgba(14, 42, 87, .08); }
+
+/* Estimate: the price list with a box to write in, and the bill it makes */
+.es-top { display: flex; gap: 8px; }
+.es-top .btn { padding-inline: 12px 16px; }
+html[data-view="basic"] #tab-estimate .page-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 8px; }
+html[data-view="basic"] #tab-estimate .page-head > :first-child { display: contents; }
+html[data-view="basic"] #tab-estimate .page-head .sub { grid-area: 2 / 1 / 3 / -1; }
+#tab-estimate .filters { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+#es-list button { height: 38px; }
+#es-view { grid-template-columns: minmax(0, 1fr); }
+.es-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+.es-cols > .stack, .es-find { grid-template-columns: minmax(0, 1fr); }
+.es-find { display: grid; gap: 12px; }
+.qcell { display: grid; justify-items: center; gap: 2px; padding: 6px 4px; cursor: text; }
+#es-pad td:not(.r) { padding: 0 6px; white-space: nowrap; }
+.qcell input { min-width: 48px; max-width: 80px; height: 40px; padding: 0 4px; text-align: center; font-size: 16px; font-weight: 600; }
+.qcell input:not(:placeholder-shown) { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+.qcell small { font-size: 12px; line-height: 1.3; color: var(--text-2); }
+.es-total { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 16px; border-radius: 12px; background: var(--navy); font-size: 13px; font-weight: 500; text-align: left; color: var(--gold-soft); box-shadow: inset 0 2px 0 var(--gold); }
+.es-total b { font-size: 28px; line-height: 1.2; font-weight: 600; color: #fff; }
+.es-total small { display: block; font-size: 12px; }
+#es-bar { position: sticky; bottom: calc(73px + env(safe-area-inset-bottom)); z-index: 20; box-shadow: inset 0 2px 0 var(--gold), 0 20px 0 var(--bg); }
+#es-bar b { font-size: 20px; }
+#es-bar > :last-child { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: #fff; }
+#es-side { scroll-margin-top: calc(var(--header-h) + 12px); }
+.es-paper { container-type: inline-size; }
+.es-paper .alert { margin: 0 16px 12px; align-items: center; }
+.es-paper .alert .link-btn { margin-left: auto; }
+.el { display: grid; grid-template: "n name name name name drop" auto ". qty x rate amt amt" auto / 16px minmax(44px, 64px) auto minmax(60px, 84px) minmax(40px, 1fr) 36px; align-items: center; gap: 4px 5px; padding: 8px 8px 12px 12px; border-top: 1px solid var(--line); }
+.el-n { grid-area: n; font-size: 12px; color: var(--text-3); }
+.el-name { grid-area: name; font-size: 14px; line-height: 1.4; font-weight: 600; color: var(--navy); overflow-wrap: anywhere; }
+.el-name .ln { display: block; font-weight: 500; }
+.el-name .ln.bad { font-weight: 600; }
+.el-x { grid-area: x; font-size: 13px; white-space: nowrap; }
+.el input { height: 40px; padding: 0 8px; font-size: 16px; text-align: right; }
+.el input[data-f="name"] { text-align: left; }
+.el input::placeholder { font-size: 13px; }
+.el input.bad { border-color: var(--low); }
+.el [data-f="qty"] { grid-area: qty; }
+.el [data-f="rate"] { grid-area: rate; }
+.el-amt { grid-area: amt; padding-right: 8px; text-align: right; font-size: 15px; font-weight: 600; color: var(--navy); }
+.el .icon-btn { grid-area: drop; width: 36px; height: 36px; }
+.el-head { display: none; }
+@container (min-width: 460px) {
+  .el { grid-template: "n name qty rate amt drop" auto / 20px minmax(0, 1fr) 64px 84px 88px 36px; column-gap: 6px; padding-block: 8px; }
+  .el-x { display: none; }
+  .el-amt { padding-right: 0; }
+  .el-head { display: grid; border-bottom: 2px solid var(--gold); background: var(--navy); font-size: 12px; font-weight: 600; color: #fff; }
+  .el-head :nth-child(n + 3) { text-align: right; }
+}
+.es-sum { display: grid; gap: 4px; padding: 12px 16px 16px; border-top: 1px solid var(--gold); }
+.es-sum p, .es-sum .tick { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 14px; font-weight: 500; color: var(--text-2); }
+.es-sum small { font-size: 12px; color: var(--text-3); }
+.es-sum b { margin-left: auto; font-weight: 600; color: var(--navy); }
+.es-sum .es-total { margin-top: 8px; font-size: 14px; color: var(--gold-soft); }
+.es-sum .es-total b { color: #fff; }
+#es-past-list { max-height: 60vh; margin: 0 -16px -16px; overflow-y: auto; }
 
 /* More */
 .menu .mrow { min-height: 64px; padding: 10px 16px; }
@@ -652,6 +708,9 @@ html[data-view="basic"] .picked .stock-main { display: none; }
   html[data-view="full"] #toast { top: 16px; }
   html[data-view="full"] #tab-rates .filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   html[data-view="full"] .pl-cols { grid-template-columns: 360px minmax(0, 1fr); }
+  html[data-view="full"] #es-cats { flex-wrap: wrap; margin: 0; padding: 0; }
+  html[data-view="full"] .es-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-view="full"] #es-side { position: sticky; top: 28px; max-height: calc(100vh - 56px); overflow-y: auto; }
 }
 @media (min-width: 1360px) {
   html[data-view="full"] { --rail: 380px; }
@@ -734,7 +793,7 @@ html[data-view="basic"] .picked .stock-main { display: none; }
   <path d="M16 13H8" />
   <path d="M16 17H8" /></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
   <polyline points="17 8 12 3 7 8" />
-  <line x1="12" x2="12" y1="3" y2="15" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-indian-rupee" viewBox="0 0 24 24"><path d="M6 3h12" /><path d="M6 8h12" /><path d="m6 13 8.5 8" /><path d="M6 13h3" /><path d="M9 13c6.667 0 6.667-10 0-10" /></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></symbol><symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+  <line x1="12" x2="12" y1="3" y2="15" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-indian-rupee" viewBox="0 0 24 24"><path d="M6 3h12" /><path d="M6 8h12" /><path d="m6 13 8.5 8" /><path d="M6 13h3" /><path d="M9 13c6.667 0 6.667-10 0-10" /></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></symbol><symbol id="i-receipt-text" viewBox="0 0 24 24"><path d="M13 16H8" /><path d="M14 8H8" /><path d="M16 12H8" /><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" /></symbol><symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
   <circle cx="9" cy="7" r="4" />
   <line x1="19" x2="19" y1="8" y2="14" />
   <line x1="22" x2="16" y1="11" y2="11" /></symbol></svg>
@@ -940,7 +999,63 @@ html[data-view="basic"] .picked .stock-main { display: none; }
       <div class="stack">
         <p class="sub" id="pl-note" role="status"></p>
         <div id="pl-view" class="pl-view"></div>
-        <pre id="pl-text" class="card"></pre>
+        <pre id="pl-text" class="card pl-text"></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Estimate (owner only): a rough bill for a customer, made from the prices before there is an order. The stock never changes. -->
+  <section id="tab-estimate" class="tab owner-only">
+    <div class="page-head">
+      <div><h2 data-i18n="es_tab"></h2><p class="sub" data-i18n="es_hint"></p></div>
+      <div class="es-top">
+        <button type="button" id="es-past" class="btn btn-quiet btn-sm" hidden><svg class="i" aria-hidden="true"><use href="#i-history"/></svg><span data-i18n="es_past"></span></button>
+        <button type="button" id="es-new" class="btn btn-quiet btn-sm" hidden><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="es_new"></span></button>
+      </div>
+    </div>
+    <p id="es-wait" class="panel-empty" data-i18n="r_loading"></p>
+    <div id="es-cols" class="es-cols" hidden>
+      <div class="stack">
+        <div class="card filters">
+          <div class="field"><label for="es-cust" data-i18n="es_for"></label><select id="es-cust"></select></div>
+          <div class="field"><span class="lbl" id="es-list-l" data-i18n="r_list"></span><div class="seg seg-2" id="es-list" role="group" aria-labelledby="es-list-l"></div></div>
+        </div>
+        <div class="es-find">
+          <label class="search"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="es-q" autocomplete="off"></label>
+          <div class="chips" id="es-cats"></div>
+          <p class="sub" data-i18n="es_pad"></p>
+        </div>
+        <div id="es-pad" class="stack"></div>
+        <button type="button" id="es-bar" class="es-total basic-only" hidden><span><b id="es-bar-total"></b><small id="es-bar-n"></small></span><span><span data-i18n="es_see"></span><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></span></button>
+      </div>
+      <div class="stack" id="es-side">
+        <div class="card panel es-paper">
+          <div class="panel-head"><h3 class="h3" data-i18n="es_lines"></h3><button type="button" id="es-add" class="link-btn" data-i18n="es_add"></button></div>
+          <div id="es-moved" class="alert warn" role="status" hidden><span data-i18n="es_moved"></span><button type="button" id="es-reprice" class="link-btn" data-i18n="es_useNew"></button></div>
+          <div id="es-todo" class="alert bad" role="status" data-i18n="es_todo" hidden></div>
+          <div id="es-head" class="el el-head"><span></span><span data-i18n="es_item"></span><span data-i18n="rBoxes"></span><span data-i18n="r_rate"></span><span data-i18n="es_amount"></span></div>
+          <div id="es-lines"></div>
+          <p id="es-none" class="panel-empty" data-i18n="es_none"></p>
+          <div id="es-sum" class="es-sum" hidden>
+            <p><span data-i18n="es_sub"></span><small id="es-boxes"></small><b id="es-subtotal"></b></p>
+            <label class="tick"><input type="checkbox" id="es-gst"><span id="es-gst-l"></span><b id="es-tax"></b></label>
+            <p id="es-round-f"><span data-i18n="es_round"></span><b id="es-round"></b></p>
+            <p class="es-total"><span data-i18n="es_total"></span><b id="es-total"></b></p>
+          </div>
+        </div>
+        <div class="card pl-opts" id="es-send">
+          <div class="field"><span class="lbl" id="es-fmt-l" data-i18n="pl_as"></span><div class="seg seg-3" data-opt="fmt" role="group" aria-labelledby="es-fmt-l"><button type="button" data-v="pdf">PDF</button><button type="button" data-v="image" data-i18n="pl_image"></button><button type="button" data-v="text" data-i18n="pl_text"></button></div></div>
+          <div class="field"><span class="lbl" id="es-lang-l" data-i18n="es_lang"></span><div class="seg seg-2" data-opt="lang" role="group" aria-labelledby="es-lang-l"><button type="button" data-v="en">English</button><button type="button" data-v="gu">ગુજરાતી</button></div></div>
+          <div class="pl-act">
+            <button type="button" id="es-share" class="btn btn-primary btn-sm"><svg class="i" aria-hidden="true"><use href="#i-share-2"/></svg><span data-i18n="pl_share"></span></button>
+            <button type="button" id="es-save" class="btn btn-primary btn-sm"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="pl_save"></span></button>
+            <button type="button" id="es-print" class="btn btn-quiet btn-sm"><svg class="i" aria-hidden="true"><use href="#i-printer"/></svg><span data-i18n="pl_print"></span></button>
+            <button type="button" id="es-wa" class="btn btn-primary btn-sm"><svg class="i" aria-hidden="true"><use href="#i-share-2"/></svg><span>WhatsApp</span></button>
+            <button type="button" id="es-copy" class="btn btn-quiet btn-sm"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="pl_copy"></span></button>
+          </div>
+        </div>
+        <div id="es-view" class="pl-view"></div>
+        <pre id="es-text" class="card pl-text"></pre>
       </div>
     </div>
   </section>
@@ -1016,6 +1131,7 @@ html[data-view="basic"] .picked .stock-main { display: none; }
     <button type="button" id="nav-bills" onclick="switchTab('bills')"><svg class="i" aria-hidden="true"><use href="#i-file-text"/></svg><span data-i18n="tabBills"></span></button>
     <button type="button" id="nav-customers" onclick="switchTab('customers')"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg><span data-i18n="tabVendors"></span></button>
     <button type="button" id="nav-rates" class="owner-only" onclick="switchTab('rates')"><svg class="i" aria-hidden="true"><use href="#i-indian-rupee"/></svg><span data-i18n="r_tabRates"></span></button>
+    <button type="button" id="nav-estimate" class="owner-only" onclick="switchTab('estimate')"><svg class="i" aria-hidden="true"><use href="#i-receipt-text"/></svg><span data-i18n="es_tab"></span></button>
     <button type="button" id="nav-more" onclick="switchTab('more')"><svg class="i" aria-hidden="true"><use href="#i-ellipsis"/></svg><span data-i18n="tabMore"></span></button>
   </div>
 </nav>
@@ -1193,6 +1309,18 @@ html[data-view="basic"] .picked .stock-main { display: none; }
       <button type="submit" class="btn btn-primary" id="rate-save" data-i18n="save"></button>
     </div>
   </form>
+</dialog>
+
+<!-- The estimates kept on this device (owner only) -->
+<dialog id="es-modal" aria-labelledby="es-modal-t">
+  <div class="dlg-body">
+    <div class="dlg-head">
+      <h3 id="es-modal-t" data-i18n="es_pastT"></h3>
+      <button type="button" class="icon-btn" id="es-close" aria-label="Close"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <p class="sub" data-i18n="es_pastHelp"></p>
+    <div id="es-past-list"></div>
+  </div>
 </dialog>
 
 <!-- Restore a copy or a file (owner only) -->
@@ -1703,7 +1831,40 @@ const I18N = {
         pm_title: "ભાવ લિસ્ટ",
         pm_for: "{c} માટે",
         pm_unit: "ભાવ બોક્સ દીઠ ₹ માં",
-        pm_pcs: "{n} પીસ"
+        pm_pcs: "{n} પીસ",
+        es_tab: "એસ્ટિમેટ",
+        es_hint: "ઓર્ડર પહેલાં પાર્ટીને અંદાજિત રકમ મોકલો. સ્ટોક બદલાતો નથી.",
+        es_new: "નવું",
+        es_past: "જૂના",
+        es_pastT: "જૂના એસ્ટિમેટ",
+        es_pastHelp: "આ ફક્ત આ ફોન કે લેપટોપમાં રહે છે. લૉગઆઉટ કરશો તો નીકળી જશે.",
+        es_for: "પાર્ટી",
+        es_pad: "જે સાઇઝ જોઈએ તેની સામે બોક્સ લખો.",
+        es_see: "એસ્ટિમેટ જુઓ",
+        es_lines: "આ એસ્ટિમેટમાં",
+        es_none: "હજી કંઈ નથી. સાઇઝ સામે બોક્સ લખો.",
+        es_add: "+ બીજી વસ્તુ ઉમેરો",
+        es_item: "આઇટમ",
+        es_itemPh: "નામ, જેમ કે ટ્રાન્સપોર્ટ",
+        es_amount: "રકમ",
+        es_drop: "કાઢી નાખો",
+        es_stock: "સ્ટોકમાં {n} બોક્સ છે",
+        es_short: "સ્ટોકમાં ફક્ત {n} બોક્સ છે",
+        es_out: "સ્ટોકમાં નથી",
+        es_todo: "દરેક લાઇનમાં નામ અને ભાવ લખો. પછી મોકલી શકશો.",
+        es_moved: "આ એસ્ટિમેટ બનાવ્યા પછી ભાવ બદલાયા છે.",
+        es_useNew: "નવા ભાવ લગાવો",
+        es_sub: "સરવાળો",
+        es_boxes: "{n} બોક્સ",
+        es_items: "{n} આઇટમ",
+        es_itemOne: "1 આઇટમ",
+        es_addGst: "GST {p}% ઉમેરો",
+        es_gst: "GST {p}%",
+        es_round: "રાઉન્ડ ઓફ",
+        es_total: "કુલ રકમ",
+        es_lang: "એસ્ટિમેટની ભાષા",
+        es_note: "આ ફક્ત અંદાજ છે, પાકું બિલ નથી. ઓર્ડર વખતે રકમ બદલાઈ શકે છે.",
+        es_copied: "મેસેજ કૉપી થયો"
     },
     en: {
         connecting: "Connecting",
@@ -2131,7 +2292,40 @@ const I18N = {
         pm_title: "Price list",
         pm_for: "For {c}",
         pm_unit: "Rates in ₹ per box",
-        pm_pcs: "{n} pcs"
+        pm_pcs: "{n} pcs",
+        es_tab: "Estimate",
+        es_hint: "A rough bill to send before the order. The stock does not change.",
+        es_new: "New",
+        es_past: "Past",
+        es_pastT: "Past estimates",
+        es_pastHelp: "They stay on this device only. Signing out removes them.",
+        es_for: "Customer",
+        es_pad: "Write the boxes next to the sizes they want.",
+        es_see: "See estimate",
+        es_lines: "In this estimate",
+        es_none: "Nothing yet. Write the boxes next to a size.",
+        es_add: "+ Add another item",
+        es_item: "Item",
+        es_itemPh: "Name, like transport",
+        es_amount: "Amount",
+        es_drop: "Remove",
+        es_stock: "{n} box in stock",
+        es_short: "Only {n} box in stock",
+        es_out: "Not in stock",
+        es_todo: "Write a name and a rate on every line. Then you can send it.",
+        es_moved: "Rates have changed since this estimate was made.",
+        es_useNew: "Use the new rates",
+        es_sub: "Subtotal",
+        es_boxes: "{n} box",
+        es_items: "{n} items",
+        es_itemOne: "1 item",
+        es_addGst: "Add GST {p}%",
+        es_gst: "GST {p}%",
+        es_round: "Round off",
+        es_total: "Total",
+        es_lang: "Language of the estimate",
+        es_note: "This is an estimate, not a bill. The amount may change when you order.",
+        es_copied: "Message copied"
     }
 };
 
@@ -2619,7 +2813,7 @@ function loadLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY));
 function startLocal(status, saved) {
   sb = null;
   loaded = true;
-  if (currentTab === 'rates') switchTab('dashboard'); // rates need the shared database and an owner login
+  if (currentTab === 'rates' || currentTab === 'estimate') switchTab('dashboard'); // rates need the shared database and an owner login
   const kept = status === 'demo' ? saved ?? loadLocal() : null;
   sizes = kept?.sizes ?? (status === 'error' ? [] : SEED_SIZES.map(s => ({ ...s }))); sortSizes();
   historyLog = kept?.historyLog ?? [];
@@ -2675,7 +2869,8 @@ function askCode(client, ownerFirst = false) {
 // The database applies the same rule to every table, so hiding things here is for looks, not for safety.
 const roleOf = session => session?.user.app_metadata?.ff_role === 'owner' ? 'owner' : 'factory';
 // 'local' = this browser only: the default would sign out every device that uses the same login
-window.signOut = () => sb?.auth.signOut({ scope: 'local' }); // the SIGNED_OUT handler in connect() reloads the page
+let leaving = false;
+window.signOut = () => { leaving = true; return sb?.auth.signOut({ scope: 'local' }); }; // the SIGNED_OUT handler in connect() reloads the page
 
 // Other phones' changes arrive live. The timer and the wake-up check cover a phone that slept or lost its connection.
 function watch() {
@@ -2704,13 +2899,14 @@ async function connect(saved) {
     if (wantOwner && data.session) await client.auth.signOut({ scope: 'local' });
     if (wantOwner || !data.session) { await askCode(client, wantOwner); ({ data } = await client.auth.getSession()); }
     root.dataset.role = roleOf(data.session);
+    if (root.dataset.role !== 'owner') dropEstimates();
     switchTab(currentTab); // leaves a tab that this login does not have
   } catch (err) {
     console.error('Supabase init error:', err);
     return startLocal('error', saved);
   }
   sb = client;
-  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') location.reload(); }); // signed out or sign-in no longer valid: ask again
+  sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { if (leaving) dropEstimates(); location.reload(); } }); // signed out or sign-in no longer valid: ask again
   watch();
   await refresh().catch(err => { failed(err); sizes = []; loaded = true; renderAll(); });
   if (ownerOnly()) {
@@ -2728,6 +2924,7 @@ function renderAll() {
   renderCustomers();
   try { renderBills(); } catch (err) { console.error('Bills screen:', err); } // a problem here must never stop the stock screens
   try { renderRates(); } catch (err) { console.error('Rates screens:', err); }
+  try { renderEstimate(); } catch (err) { console.error('Estimate screen:', err); }
   try { if (BK.loaded) renderBackup(); } catch (err) { console.error('Backup screen:', err); }
   if (currentTab === 'history') loadHistoryDesk();
   $('view-label').textContent = t(isFull() ? 'openBasic' : 'openFull');
@@ -2736,8 +2933,8 @@ function renderAll() {
 
 window.switchTab = function (tabId) {
   const role = root.dataset.role; // set a moment after the first screen
-  if (((tabId === 'rates' || tabId === 'backup') && role && role !== 'owner') || (tabId === 'customers' && role !== 'owner' && !isFull())) tabId = 'dashboard';
-  if (tabId === 'rates' || tabId === 'customers') showRatesTab();
+  if ((['rates', 'estimate', 'backup'].includes(tabId) && role && role !== 'owner') || (tabId === 'customers' && role !== 'owner' && !isFull())) tabId = 'dashboard';
+  if (['rates', 'estimate', 'customers'].includes(tabId)) showRatesTab();
   currentTab = tabId;
   document.querySelectorAll('.tab').forEach(el => el.classList.toggle('active', el.id === `tab-${tabId}`));
   document.querySelectorAll('.nav button').forEach(b => b.id === `nav-${PARENT_TAB[tabId] ?? tabId}` ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
@@ -3178,10 +3375,10 @@ function populateVendorSelects() {
   $('hist-vendor').value = hist;
 }
 
-let vendorFromCalc = false;
-window.openVendorModal = function (id, fromCalc) {
+let onNewVendor = null; // the screen that asked for a new vendor picks it
+window.openVendorModal = function (id, done) {
   const v = id != null && id !== '' ? vendors.find(x => sameId(x.id, id)) : null;
-  vendorFromCalc = !!fromCalc;
+  onNewVendor = done;
   $('vendor-form').reset();
   $('edit-vendor-id').value = v?.id ?? '';
   $('vendor-title').textContent = t(v ? 'editVendor' : 'addVendor');
@@ -3220,7 +3417,7 @@ window.saveVendorForm = async function (e) {
   try {
     const savedId = await saveVendor(id, data);
     if (rates) await saveCustomerRow(savedId, rates);
-    if (vendorFromCalc && id == null) calcVendor = String(savedId); // the vendor just added is the one selected for this sale
+    if (id == null) onNewVendor?.(String(savedId));
     closeVendorModal();
     showToast(t('toastVendorSaved'));
   } catch (err) {
@@ -3271,34 +3468,39 @@ const itemName = it => `${it.cat} ${rl.fmtSize(it.size)}${it.multi ? ' ' + it.va
 const custOf = id => id ? { id: String(id), disc: RT.cust.get(String(id))?.disc } : null;
 const discLabel = d => d.isAmount ? tf(d.up ? 'r_upAmt' : 'r_discAmt', { a: rl.fmtNum(d.amount) }) : tf(d.up ? 'r_upPct' : 'r_discPct', { p: d.parts.join('+') });
 const discText = disc => { const d = rl.parseDisc(disc); return d && !d.error ? discLabel(d) : t('r_noDisc'); };
+const custOptions = () => [...vendors].sort(byName).map(v => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join('');
+const listButtons = on => RT.lists.map(l => `<button type="button" data-list="${esc(l.id)}" aria-pressed="${l.id === on}">${esc(l.name)}</button>`).join('');
+const catChips = (cats, on) => cats.map(c => `<button type="button" class="chip sm" data-cat="${esc(c)}" aria-pressed="${c === on}">${c ? esc(c) : t('all')}</button>`).join('');
+// One kind of screw as a table, like the printed list: a row for each size, a column for each finish (or the column `one`). cell(item) is what stands in it.
+function kindTable(items, one, cell) {
+  const variants = [...new Set(items.map(i => i.variant))], bySize = new Map(); let last = null;
+  for (const it of items) bySize.set(it.size, { ...bySize.get(it.size), [it.variant]: it });
+  const body = [...bySize].map(([size, of]) => {
+    const w = sizeNums(size)[0], wider = last != null && w !== last, { pieces } = Object.values(of)[0]; last = w;
+    return `<tr${wider ? ' class="wd"' : ''}><td>${esc(rl.fmtSize(size))}</td><td>${pieces ? fmt(pieces) : ''}</td>${variants.map(v => `<td class="r">${of[v] ? cell(of[v]) : ''}</td>`).join('')}</tr>`;
+  }).join('');
+  return `<section class="ptable"><h3>${esc(items[0].cat)}</h3><table><thead><tr><th>${t('thSize')}</th><th>${t('piecesLabel')}</th>${variants.map(v => `<th>${items[0].multi ? esc(v) : one}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></section>`;
+}
 function renderRates() {
   if (!rl || !RT.loaded) { if (ownerOnly()) setHtml($('rate-out'), `<p class="panel-empty">${t('r_loading')}</p>`); return; }
-  const vs = [...vendors].sort(byName);
-  if (!vs.some(v => sameId(v.id, rateCust))) rateCust = '';
+  if (!vendors.some(v => sameId(v.id, rateCust))) rateCust = '';
   if (!RT.lists.some(l => l.id === rateList)) useList(RT.lists[0]?.id ?? '');
-  setHtml($('rate-cust'), `<option value="">${t('r_noCust')}</option>` + vs.map(v => `<option value="${esc(v.id)}">${esc(v.name)}</option>`).join(''));
-  setHtml($('rate-list'), RT.lists.map(l => `<button type="button" data-list="${esc(l.id)}" aria-pressed="${l.id === rateList}">${esc(l.name)}</button>`).join(''));
+  setHtml($('rate-cust'), `<option value="">${t('r_noCust')}</option>${custOptions()}`);
+  setHtml($('rate-list'), listButtons(rateList));
   $('rate-cust').value = rateCust;
   const list = RT.lists.find(l => l.id === rateList), cust = custOf(rateCust), q = $('rate-q').value, ctx = rctx();
   const cats = [...new Set(RT.items.map(i => i.cat))];
   if (!cats.includes(rateCat)) rateCat = '';
-  setHtml($('rate-cats'), ['', ...cats].map(c => `<button type="button" class="chip sm" data-cat="${esc(c)}" aria-pressed="${c === rateCat}">${c ? esc(c) : t('all')}</button>`).join(''));
+  setHtml($('rate-cats'), catChips(['', ...cats], rateCat));
   const cell = it => {
     const ri = rl.rateInfo(ctx, cust, it.id, rateList);
     const note = ri.fallback && ri.basis !== 'special' ? esc(tf('r_fbShort', { base: RT.lists[0].name })) : ri.list != null && ri.list !== ri.rate ? `<s>${rl.fmtRs(ri.list)}</s>` : '';
-    return { priced: ri.rate != null, html: `<td class="r"><button type="button" class="rrow" data-id="${esc(it.id)}" aria-label="${esc(itemName(it))}: ${rl.fmtRs(ri.rate)}"><span>${ri.basis === 'special' ? '<i class="dot"></i>' : ''}${ri.rate == null ? `<span class="unset">${t('setIt')}</span>` : rl.fmtRs(ri.rate)}</span>${note ? `<small>${note}</small>` : ''}</button></td>` };
+    return `<button type="button" class="rrow" data-id="${esc(it.id)}" aria-label="${esc(itemName(it))}: ${rl.fmtRs(ri.rate)}"><span>${ri.basis === 'special' ? '<i class="dot"></i>' : ''}${ri.rate == null ? `<span class="unset">${t('setIt')}</span>` : rl.fmtRs(ri.rate)}</span>${note ? `<small>${note}</small>` : ''}</button>`;
   };
   const html = cats.filter(c => !rateCat || c === rateCat).map(c => {
-    const items = RT.items.filter(it => it.cat === c && rl.matches(it, q)), variants = [...new Set(items.map(i => i.variant))], bySize = new Map();
-    for (const it of items) bySize.set(it.size, { ...bySize.get(it.size), [it.variant]: it });
-    let priced = false, last = null;
-    const body = [...bySize].map(([size, of]) => {
-      const w = sizeNums(size)[0], wider = last != null && w !== last; last = w;
-      const cells = variants.map(v => { if (!of[v]) return '<td class="r"></td>'; const x = cell(of[v]); priced ||= x.priced; return x.html; }).join('');
-      return `<tr${wider ? ' class="wd"' : ''}><td>${esc(rl.fmtSize(size))}</td><td>${Object.values(of)[0].pieces ? fmt(Object.values(of)[0].pieces) : ''}</td>${cells}</tr>`;
-    }).join('');
-    if (!items.length || (!priced && !rateCat && !q)) return ''; // a kind without a single price stays out of the way until its chip is pressed
-    return `<section class="ptable"><h3>${esc(c)}</h3><table><thead><tr><th>${t('thSize')}</th><th>${t('piecesLabel')}</th>${variants.map(v => `<th>${items[0].multi ? esc(v) : t('r_rate')}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></section>`;
+    const items = RT.items.filter(it => it.cat === c && rl.matches(it, q));
+    // a kind without a single price stays out of the way until its chip is pressed
+    return items.length && (rateCat || q || items.some(it => rl.rateInfo(ctx, cust, it.id, rateList).rate != null)) ? kindTable(items, t('r_rate'), cell) : '';
   }).join('');
   setHtml($('rate-out'), html || `<p class="card empty">${esc(tf('r_noMatch', { q }))}</p>`);
   $('rate-sub').textContent = list ? tf(list.date ? 'r_asOf' : 'r_perBox', { list: list.name, d: list.date && fmtDate(Date.parse(list.date + 'T12:00:00')) }) : '';
@@ -3310,7 +3512,7 @@ function renderRates() {
 // The pages are the owner's chosen design (pricelist.js). Full list = the kinds of that design; Choose offers every kind with a price list, S.S. and self tapping too.
 const PL_DESIGN = ['Drywall Screw', 'Chipboard Screw', 'SDS CSK', 'SDS Truss', 'SDS Pan Phillips', 'SDS Hex'];
 const plo = { mode: 'all', fmt: 'pdf', lang: 'en', look: 'ivory', name: true, on: new Set(), off: new Set() }; // on = kinds ticked in Choose, off = types and sizes taken out
-let plSeq = 0, plHtml = '', plFiles = null;
+let plSeq = 0;
 const plOff = (cat, kind, v) => plo.off.has(`${cat}|${kind}|${v}`);
 function rateKinds() {
   const kinds = new Map();
@@ -3371,56 +3573,67 @@ function pickPl(key) {
   else for (const s of rateKinds().find(k => k.cat === cat).sizes) plo.off[kind === 'all' ? 'delete' : 'add'](`${cat}|s|${s.size}`);
   renderRates();
 }
+// The buttons that send pages, the same under the price list (pl) and the estimate (es): ids <p>-share, -save, -print, -wa, -copy, the pages in <p>-view and the message in <p>-text.
 const canShareFiles = !!navigator.canShare?.({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] });
-async function renderPriceList() {
-  if (ratePane !== 'print' || currentTab !== 'rates') return;
-  document.querySelectorAll('#tab-rates [data-opt] button').forEach(b => b.setAttribute('aria-pressed', plo[b.parentElement.dataset.opt] === b.dataset.v));
-  const seq = ++plSeq, sel = plSelection(), text = plo.fmt === 'text', v = vendors.find(x => sameId(x.id, rateCust)), none = !sel.sizes;
-  renderPicker();
-  $('pl-look-f').hidden = text; $('pl-name-f').hidden = !v;
-  $('pl-share').hidden = text || !canShareFiles; $('pl-save').hidden = text; $('pl-print').hidden = plo.fmt !== 'pdf'; $('pl-wa').hidden = $('pl-copy').hidden = !text;
-  $('pl-save').className = `btn btn-sm ${canShareFiles ? 'btn-quiet' : 'btn-primary'}`;
-  document.querySelectorAll('.pl-act button').forEach(b => { b.disabled = none; });
-  $('pl-view').hidden = text || none; $('pl-text').hidden = !text || none;
-  const pages = none || text ? [] : await plPages(sel);
-  if (seq !== plSeq) return; // something else was picked meanwhile
-  plHtml = pages.join('');
-  setHtml($('pl-view'), plHtml);
-  $('pl-text').textContent = none || !text ? '' : plMessage(sel);
-  $('pl-note').textContent = none ? t('pl_empty') : [pages.length && tf('pl_pages', { n: pages.length }), tf('pl_sizes', { n: sel.sizes }), v ? tf('pl_ofCust', { c: v.name }) : tf('pl_ofList', { list: RT.lists.find(l => l.id === rateList).name })].filter(Boolean).join(' · ') + (sel.missing ? `. ${tf('pl_missing', { n: sel.missing })}` : '');
+let madeFiles = null; // the last files made, so that a second tap on Share is instant
+const docName = (what, who, at = Date.now()) => `Force Fasteners ${what} ${who} ${ymd(new Date(at))}`.replace(/[^\w\u0A80-\u0AFF]+/g, '-');
+function showSend(p, opt, none) { // opt = what is picked, none = there is nothing to send yet
+  const text = opt.fmt === 'text', show = (id, on) => { $(`${p}-${id}`).hidden = !on; };
+  $(`${p}-save`).closest('.tab').querySelectorAll('[data-opt] button').forEach(b => b.setAttribute('aria-pressed', opt[b.parentElement.dataset.opt] === b.dataset.v));
+  show('share', !text && canShareFiles); show('save', !text); show('print', opt.fmt === 'pdf'); show('wa', text); show('copy', text);
+  show('view', !text && !none); show('text', text && !none);
+  $(`${p}-save`).className = `btn btn-sm ${canShareFiles ? 'btn-quiet' : 'btn-primary'}`;
+  $(`${p}-save`).parentElement.querySelectorAll('button').forEach(b => { b.disabled = none; });
 }
-const plName = () => `Force Fasteners price list ${plCust()} ${fileDate()}`.replace(/[^\w\u0A80-\u0AFF]+/g, '-');
-async function printPriceList() {
-  const html = (await plPages(plSelection(), 'pr')).join('');
+async function printPages(html, name) {
   await Promise.all([...new Set(html.match(/img\/[\w-]+\.webp/g))].map(src => { const im = new Image(); im.src = src; return im.decode(); })); // photos first, or a slow phone prints empty frames
-  printSheet(`<style>@page { margin: 0; }</style>${html}`, plName());
+  printSheet(`<style>@page { margin: 0; }</style>${html}`, name);
 }
-async function sendPriceList(share) {
-  const key = plo.fmt + plName() + plHtml;
-  if (plFiles?.key !== key) {
+async function sendPages(view, fmt, name, share) {
+  const key = fmt + name + view.innerHTML;
+  if (madeFiles?.key !== key) {
     showToast(t('pl_making'));
-    plFiles = { key, files: await (await import('./pl-export.js')).filesOf([...$('pl-view').querySelectorAll('svg')], plo.fmt, plName()) };
+    madeFiles = { key, files: await (await import('./pl-export.js')).filesOf([...view.querySelectorAll('svg')], fmt, name) };
   }
-  if (!share) return plFiles.files.forEach(f => saveBlob(f.name, f));
-  try { await navigator.share({ files: plFiles.files }); }
+  if (!share) return madeFiles.files.forEach(f => saveBlob(f.name, f));
+  try { await navigator.share({ files: madeFiles.files }); }
   catch (err) {
     if (err.name === 'NotAllowedError') showToast(t('pl_again')); // making the pages took longer than the phone waits after a tap; the files are kept, so the next tap is instant
     else if (err.name !== 'AbortError') throw err;
   }
 }
+// doc = { opt, pick() after a choice, draw() brings the pages on screen up to date first, name(), cust(), pages(prefix), text(), copied = the words after Copy, sent() when it has gone out }
+function wireSend(p, doc) {
+  const failed = err => { console.error('Sending:', err); showToast(t('toastError'), true); };
+  const on = (id, job) => $(`${p}-${id}`).addEventListener('click', async e => { const b = e.currentTarget; b.disabled = true; try { await job(); doc.sent?.(); } catch (err) { failed(err); } b.disabled = false; });
+  const send = share => async () => { await doc.draw?.(); await sendPages($(`${p}-view`), doc.opt.fmt, doc.name(), share); };
+  $(`${p}-save`).closest('.tab').addEventListener('click', e => { const b = e.target.closest('[data-opt] button'); if (b) { doc.opt[b.parentElement.dataset.opt] = b.dataset.v; doc.pick(); } });
+  on('share', send(true)); on('save', send(false));
+  on('print', async () => printPages((await doc.pages('pr')).join(''), doc.name()));
+  on('copy', async () => { await navigator.clipboard.writeText(doc.text()); showToast(t(doc.copied)); });
+  $(`${p}-wa`).addEventListener('click', () => {
+    const d = (vendors.find(x => sameId(x.id, doc.cust()))?.phone ?? '').replace(/\D/g, ''), to = d.length === 10 ? `91${d}` : d.length === 11 && d[0] === '0' ? `91${d.slice(1)}` : d;
+    open(`https://wa.me/${to}?text=${encodeURIComponent(doc.text())}`, '_blank', 'noopener');
+    doc.sent?.();
+  });
+}
+async function renderPriceList() {
+  if (ratePane !== 'print' || currentTab !== 'rates') return;
+  const seq = ++plSeq, sel = plSelection(), text = plo.fmt === 'text', v = vendors.find(x => sameId(x.id, rateCust)), none = !sel.sizes;
+  renderPicker();
+  $('pl-look-f').hidden = text; $('pl-name-f').hidden = !v;
+  showSend('pl', plo, none);
+  const pages = none || text ? [] : await plPages(sel);
+  if (seq !== plSeq) return; // something else was picked meanwhile
+  setHtml($('pl-view'), pages.join(''));
+  $('pl-text').textContent = none || !text ? '' : plMessage(sel);
+  $('pl-note').textContent = none ? t('pl_empty') : [pages.length && tf('pl_pages', { n: pages.length }), tf('pl_sizes', { n: sel.sizes }), v ? tf('pl_ofCust', { c: v.name }) : tf('pl_ofList', { list: RT.lists.find(l => l.id === rateList).name })].filter(Boolean).join(' · ') + (sel.missing ? `. ${tf('pl_missing', { n: sel.missing })}` : '');
+}
 function wirePriceList() {
-  const failed = err => { console.error('Price list:', err); showToast(t('toastError'), true); };
-  const busyWhile = (id, job) => $(id).addEventListener('click', async () => { $(id).disabled = true; try { await job(); } catch (err) { failed(err); } $(id).disabled = false; });
-  $('tab-rates').addEventListener('click', e => { const b = e.target.closest('[data-opt] button'); if (b) { plo[b.parentElement.dataset.opt] = b.dataset.v; renderRates(); } });
   $('pl-pick').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) pickPl(b.dataset.k); });
   $('pl-pick').addEventListener('change', e => pickPl(e.target.dataset.k));
   $('pl-name').addEventListener('change', () => { plo.name = $('pl-name').checked; renderRates(); });
-  busyWhile('pl-print', printPriceList); busyWhile('pl-share', () => sendPriceList(true)); busyWhile('pl-save', () => sendPriceList(false));
-  busyWhile('pl-copy', async () => { await navigator.clipboard.writeText($('pl-text').textContent); showToast(t('toastCopied')); });
-  $('pl-wa').addEventListener('click', () => {
-    const d = (vendors.find(x => sameId(x.id, rateCust))?.phone ?? '').replace(/\D/g, ''), to = d.length === 10 ? `91${d}` : d.length === 11 && d[0] === '0' ? `91${d.slice(1)}` : d;
-    open(`https://wa.me/${to}?text=${encodeURIComponent($('pl-text').textContent)}`, '_blank', 'noopener');
-  });
+  wireSend('pl', { opt: plo, pick: renderRates, name: () => docName('price list', plCust()), cust: () => rateCust, pages: prefix => plPages(plSelection(), prefix), text: () => $('pl-text').textContent, copied: 'toastCopied' });
 }
 window.setRatePane = pane => { ratePane = pane; root.dataset.pane = pane; document.querySelectorAll('#rate-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.pane === pane)); renderRates(); };
 
@@ -3579,6 +3792,184 @@ async function importBackup(file) {
     console.error('Import:', err);
     out.textContent = t(err?.code === '23505' ? 'toastVendorExists' : 'toastError');
   }
+}
+
+// ---------- Estimate (owner only) ----------
+// A rough bill for a customer, made from the prices before there is an order. The stock never changes and nothing goes to the database.
+// est = { id, at, cust, name, place, list, gst, lines, sent }, gst = null until the tick is used. Rates are in paise.
+// A line from the price list = { k, item, name, pcs, qty, rate, own }, own = the rate was typed by hand. Any other line (transport, a product without a price) has no item; without boxes its rate is the whole sum.
+// shortcut: the newest 50 stay on this device until the owner signs out; an owner-only table, with its place in the backup functions, when they are wanted on every device
+const ES_KEY = 'ff-estimates', GST = 18; // GST on screws, as on the firm's tax invoices
+const STOCK_KIND = { 'Chipboard Screw': 'CHIP BOARD', 'Drywall Screw': 'DRY WALL', 'SDS CSK': 'SDS CSK', 'SDS Truss': 'SDS TRUSH', 'SDS Pan Phillips': 'SDS PAN PHILIPS', 'SDS Hex': 'SDS HEX' }; // the price list's kinds as the stock spells them
+const eso = { fmt: 'pdf', lang: 'en' };
+let est = null, esCat = '', esSeq = 0, esTimer;
+
+const newEstimate = () => ({ id: Date.now(), at: Date.now(), cust: '', name: '', place: '', list: RT.lists[0].id, gst: null, lines: [] });
+const readEstimates = () => { try { const a = JSON.parse(localStorage.getItem(ES_KEY)); return Array.isArray(a) ? a : []; } catch { return []; } };
+const writeEstimates = a => { try { localStorage.setItem(ES_KEY, JSON.stringify(a.slice(0, 50))); } catch {} }; // storage can be unavailable; the estimate on screen still works
+const dropEstimates = () => { clearTimeout(esTimer); try { localStorage.removeItem(ES_KEY); } catch {} }; // they hold rates, which only an owner may see: gone when the owner signs out or the factory signs in here
+const esLines = (e = est) => e.lines.filter(l => l.item ? l.qty : l.name || l.qty || l.rate != null); // a line that is still empty does not count
+const esGst = (e = est) => (e.gst ?? e.list !== 'pdf2') ? GST : 0; // rates of the Bill list are before GST, Without bill has none (the firm's own invoice and estimate)
+const esCount = (e = est) => { const n = esLines(e).length; return tf(n === 1 ? 'es_itemOne' : 'es_items', { n }); };
+const esSum = (e = est) => rl.estimateTotal(esLines(e), esGst(e));
+const esReady = () => esLines().length > 0 && esLines().every(l => l.name && l.rate != null);
+const esRate = l => rl.rateInfo(rctx(), custOf(est.cust), l.item, est.list).rate;
+const esReprice = () => est.lines.forEach(l => { if (l.item && !l.own) l.rate = esRate(l); });
+function esStock(id) { // boxes in stock, null for a product the stock does not have
+  const it = RT.items.find(x => x.id === id), nums = String(sizeNums(it?.size));
+  return it ? sizes.find(s => s.category === STOCK_KIND[it.cat] && (!s.finish || s.finish === it.variant) && String(sizeNums(s.name)) === nums)?.stockBoxes ?? null : null;
+}
+function keepEstimate() {
+  clearTimeout(esTimer);
+  const others = readEstimates().filter(e => e.id !== est.id); // read again: another window may have added one
+  writeEstimates(esLines().length ? [est, ...others] : others);
+  $('es-past').hidden = !others.length;
+}
+function esChanged() { // the figures follow at once, the page and the kept copy a moment later
+  if (est.sent) Object.assign(est, { id: Date.now(), sent: false }); // the one that went out stays under Past estimates as it was sent
+  est.at = Date.now();
+  showEstimate();
+  clearTimeout(esTimer);
+  esTimer = setTimeout(() => { keepEstimate(); drawEstimate().catch(esFailed); }, 150);
+}
+const esFailed = err => { console.error('Estimate:', err); showToast(t('toastError'), true); };
+
+function renderEstimate() {
+  if (!ownerOnly() || !RT.loaded || !RT.lists.length) return;
+  $('es-wait').hidden = true; $('es-cols').hidden = $('es-new').hidden = false;
+  const kept = readEstimates();
+  est ??= kept.find(e => !e.sent && dayStart(e.at) === dayStart(Date.now())) ?? newEstimate(); // after a restart today's unfinished estimate is open again, the rest are under Past estimates
+  const v = vendors.find(x => sameId(x.id, est.cust));
+  if (v) { est.name = v.name; est.place = [v.city, v.phone].filter(Boolean).join(' · '); }
+  setHtml($('es-cust'), `<option value="">${t('r_noCust')}</option>${custOptions()}<option value="__new">${t('newVendorOpt')}</option>`);
+  $('es-cust').value = v ? est.cust : '';
+  setHtml($('es-list'), listButtons(est.list));
+  $('es-past').hidden = !kept.some(e => e.id !== est.id);
+  $('es-q').placeholder = t('searchStockPh');
+  $('es-gst-l').textContent = tf('es_addGst', { p: GST });
+  if ($('es-lines').dataset.lang !== currentLang) { $('es-lines').replaceChildren(); $('es-lines').dataset.lang = currentLang; }
+  renderPad();
+  drawEstimate().catch(esFailed);
+}
+// The price list with a box to write in: one kind at a time, or every kind that fits the search
+function renderPad() {
+  const q = $('es-q').value.trim(), cats = [...new Set(RT.items.map(i => i.cat))], ctx = rctx(), cust = custOf(est.cust);
+  if (!cats.includes(esCat)) esCat = cats[0];
+  setHtml($('es-cats'), catChips(cats, q ? '' : esCat));
+  const cell = it => `<label class="qcell"><input type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder=" " data-item="${esc(it.id)}" aria-label="${esc(itemName(it))}, ${t('rBoxes')}"><small>${rl.fmtRs(rl.rateInfo(ctx, cust, it.id, est.list).rate)}</small></label>`;
+  const kinds = cats.filter(c => q || c === esCat).map(c => RT.items.filter(it => it.cat === c && rl.matches(it, q))).filter(a => a.length);
+  setHtml($('es-pad'), kinds.map(a => kindTable(a, t('rBoxes'), cell)).join('') || `<p class="card empty">${esc(tf('r_noMatch', { q }))}</p>`);
+  showEstimate();
+}
+const lineHtml = l => `<div class="el" data-k="${esc(l.k)}"><span class="el-n"></span><div class="el-name">${l.item ? esc(l.name) : `<input type="text" data-f="name" maxlength="60" autocomplete="off" placeholder="${t('es_itemPh')}" aria-label="${t('es_item')}">`}<span class="ln"></span></div>`
+  + `<input type="text" inputmode="numeric" data-f="qty" maxlength="6" autocomplete="off" placeholder="${l.item ? '' : t('unitBox')}" aria-label="${t('rBoxes')}"><span class="el-x">${t('unitBox')} × ₹</span>`
+  + `<input type="text" inputmode="decimal" data-f="rate" maxlength="9" autocomplete="off" placeholder="${t('r_rate')}" aria-label="${t('r_rate')} ₹"><b class="el-amt"></b><button type="button" class="icon-btn" aria-label="${t('es_drop')}">${ico('x')}</button></div>`;
+const setVal = (el, v) => { if (el !== document.activeElement && el.value !== v) el.value = v; }; // never under the fingers of somebody who is typing
+// Every figure on the screen. The fields stay in place and only their numbers change, so typing is never interrupted.
+function showEstimate() {
+  const lines = esLines(), s = esSum(), boxes = tf('es_boxes', { n: fmt(lines.reduce((n, l) => n + (l.qty || 0), 0)) }), qty = new Map(est.lines.map(l => [l.item, l.qty]));
+  $('es-pad').querySelectorAll('input').forEach(el => setVal(el, String(qty.get(el.dataset.item) || '')));
+  const rows = new Map([...$('es-lines').children].map(el => [el.dataset.k, el]));
+  for (const l of est.lines) {
+    if (!rows.has(l.k)) { $('es-lines').insertAdjacentHTML('beforeend', lineHtml(l)); rows.set(l.k, $('es-lines').lastElementChild); }
+    const el = rows.get(l.k), part = c => el.querySelector(c), at = lines.indexOf(l) + 1, have = l.item && !fresh ? esStock(l.item) : null, short = have != null && l.qty > have;
+    rows.delete(l.k);
+    part('.el-n').textContent = at || '';
+    part('.ln').textContent = have == null ? '' : short && !have ? t('es_out') : tf(short ? 'es_short' : 'es_stock', { n: fmt(have) });
+    part('.ln').classList.toggle('bad', short);
+    if (!l.item) { setVal(part('[data-f="name"]'), l.name); part('[data-f="name"]').classList.toggle('bad', at > 0 && !l.name); }
+    setVal(part('[data-f="qty"]'), String(l.qty || ''));
+    setVal(part('[data-f="rate"]'), rl.paiseForInput(l.rate)); part('[data-f="rate"]').classList.toggle('bad', at > 0 && l.rate == null);
+    part('.el-amt').textContent = at && l.rate != null ? rl.fmtRs(rl.lineAmount(l)) : '';
+  }
+  rows.forEach(el => el.remove());
+  $('es-none').hidden = est.lines.length > 0; $('es-head').hidden = !est.lines.length;
+  $('es-sum').hidden = $('es-send').hidden = $('es-bar').hidden = !lines.length;
+  $('es-boxes').textContent = boxes; $('es-subtotal').textContent = rl.fmtRs(s.sub);
+  $('es-gst').checked = !!esGst(); $('es-tax').textContent = s.tax ? rl.fmtRs(s.tax) : '';
+  $('es-round-f').hidden = !s.round; $('es-round').textContent = `${s.round < 0 ? '\u2212' : ''}${rl.fmtRs(Math.abs(s.round))}`;
+  $('es-total').textContent = $('es-bar-total').textContent = rl.fmtRs(s.total);
+  $('es-bar-n').textContent = `${esCount()} · ${boxes}`;
+  $('es-todo').hidden = !lines.length || esReady();
+  $('es-moved').hidden = !lines.some(l => l.item && !l.own && l.rate !== esRate(l));
+  showSend('es', eso, !esReady());
+}
+
+// The estimate as it goes out, in the language picked for it: an A4 page laid out like the firm's bill, or a message
+const esSay = (key, vars = {}) => I18N[eso.lang][key].replace(/\{(\w+)\}/g, (_, k) => vars[k]);
+const esDate = () => new Date(est.at).toLocaleDateString('en-GB'); // 23/12/2026, like the bills
+function esPages(prefix) {
+  const lines = esLines(), s = esSum(), rs = p => new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(p / 100);
+  return import('./pricelist.js').then(m => m.estimatePages({
+    lang: eso.lang, name: est.name, place: est.place, date: esDate(),
+    rows: lines.map(l => [l.name, l.pcs ? fmt(l.pcs) : '', l.qty ? fmt(l.qty) : '', l.qty ? rs(l.rate) : '', rs(rl.lineAmount(l))]),
+    boxes: fmt(lines.reduce((n, l) => n + (l.qty || 0), 0)), sub: rs(s.sub), total: `₹${rs(s.total)}`,
+    sums: [s.tax && [esSay('es_gst', { p: GST }), rs(s.tax)], s.round && [esSay('es_round'), rs(s.round)]].filter(Boolean),
+    words: eso.lang === 'en' ? `Rupees ${rl.inWords(s.total / 100)} Only` : '', note: esSay('es_note')
+  }, prefix));
+}
+function esMessage() {
+  const s = esSum(), rs = rl.fmtRs;
+  return [`*FORCE FASTENERS* · ${esSay('es_tab')}`, est.name && esSay('pm_for', { c: est.name }), `${esDate()}\n`,
+    ...esLines().map((l, i) => `${i + 1}. ${l.name}${l.pcs ? ` (${esSay('pm_pcs', { n: fmt(l.pcs) })})` : ''}\n${l.qty ? `${esSay('es_boxes', { n: fmt(l.qty) })} × ${rs(l.rate)} = ` : ''}${rs(rl.lineAmount(l))}`),
+    s.tax && `\n${esSay('es_sub')}: ${rs(s.sub)}\n${esSay('es_gst', { p: GST })}: ${rs(s.tax)}`,
+    `\n*${esSay('es_total')}: ${rs(s.total)}*`, `\n${esSay('es_note')}\n`, ...CONTACTS.map(c => c.join(' '))].filter(Boolean).join('\n');
+}
+async function drawEstimate() {
+  if (currentTab !== 'estimate' || !est) return;
+  const seq = ++esSeq, text = eso.fmt === 'text', pages = esReady() && !text ? await esPages() : [];
+  if (seq !== esSeq) return; // something changed meanwhile
+  setHtml($('es-view'), pages.join(''));
+  $('es-text').textContent = esReady() && text ? esMessage() : '';
+}
+
+function openEstimate(e) { keepEstimate(); est = e; $('es-lines').replaceChildren(); renderEstimate(); }
+function pickEsCust(id) {
+  const list = RT.cust.get(id)?.listId;
+  Object.assign(est, { cust: id, name: '', place: '' }, list && list !== est.list ? { list, gst: null } : {});
+  esReprice(); renderEstimate(); esChanged();
+}
+function esType(l, field, text) {
+  const n = rl.parseNum(text);
+  if (field === 'name') l.name = text.trim();
+  else if (field === 'qty') l.qty = Number.isInteger(n) && n > 0 ? n : 0;
+  else { l.rate = n != null && Number.isFinite(n) && n >= 0 ? rl.toPaise(n) : null; l.own = !!l.item && l.rate !== esRate(l); }
+  esChanged();
+}
+function wireEstimate() {
+  $('es-cust').addEventListener('change', e => {
+    if (e.target.value !== '__new') return pickEsCust(e.target.value);
+    e.target.value = est.cust; // stays as it was if the new customer is not saved
+    openVendorModal(null, pickEsCust);
+  });
+  $('es-list').addEventListener('click', e => { const b = e.target.closest('[data-list]'); if (b) { Object.assign(est, { list: b.dataset.list, gst: null }); esReprice(); renderEstimate(); esChanged(); } });
+  $('es-q').addEventListener('input', renderPad);
+  $('es-cats').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (b) { esCat = b.dataset.cat; $('es-q').value = ''; renderPad(); } });
+  $('es-pad').addEventListener('input', e => {
+    const id = e.target.dataset.item; let l = est.lines.find(x => x.item === id);
+    if (!l) { const it = RT.items.find(x => x.id === id); l = { k: id, item: id, name: itemName(it), pcs: it.pieces, qty: 0, own: false }; l.rate = esRate(l); est.lines.push(l); }
+    esType(l, 'qty', e.target.value);
+  });
+  $('es-lines').addEventListener('input', e => esType(est.lines.find(l => l.k === e.target.closest('.el').dataset.k), e.target.dataset.f, e.target.value));
+  for (const id of ['es-pad', 'es-lines']) $(id).addEventListener('change', () => { // leaving a field: a size without boxes is not in the estimate, and an emptied rate goes back to the list
+    est.lines = est.lines.filter(l => !l.item || l.qty);
+    est.lines.forEach(l => { if (l.item && l.rate == null) { l.own = false; l.rate = esRate(l); } });
+    esChanged();
+  });
+  $('es-lines').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { est.lines = est.lines.filter(l => l.k !== b.closest('.el').dataset.k); esChanged(); } });
+  $('es-add').addEventListener('click', () => { est.lines.push({ k: `own-${Date.now()}`, name: '', qty: 0, rate: null }); showEstimate(); $('es-lines').lastElementChild.querySelector('input').focus(); });
+  $('es-gst').addEventListener('change', e => { est.gst = e.target.checked; esChanged(); });
+  $('es-reprice').addEventListener('click', () => { esReprice(); esChanged(); });
+  $('es-new').addEventListener('click', () => { openEstimate(newEstimate()); scrollTo({ top: 0 }); });
+  $('es-bar').addEventListener('click', () => $('es-side').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  $('es-past').addEventListener('click', () => {
+    keepEstimate();
+    $('es-past-list').innerHTML = readEstimates().filter(e => e.id !== est.id).map(e => `<button type="button" class="mrow" data-id="${esc(e.id)}"><span><span class="mrow-name">${esc(e.name || t('r_noCust'))}</span><span class="mrow-sub">${fmtDate(e.at)} · ${esCount(e)}</span></span><span class="fig">${rl.fmtRs(esSum(e).total)}</span></button>`).join('');
+    $('es-modal').showModal();
+  });
+  $('es-past-list').addEventListener('click', e => { const b = e.target.closest('[data-id]'), old = b && readEstimates().find(x => String(x.id) === b.dataset.id); if (old) { openEstimate(old); $('es-modal').close(); } });
+  $('es-close').addEventListener('click', () => $('es-modal').close());
+  wireSend('es', { opt: eso, pick: renderEstimate, draw: drawEstimate, name: () => docName('estimate', est.name, est.at), cust: () => est.cust, pages: esPages, text: esMessage, copied: 'es_copied', sent: () => { est.sent = true; keepEstimate(); } });
 }
 
 // ---------- Backup (owner only) ----------
@@ -4464,13 +4855,14 @@ function start(saved) {
   $('stock-search').addEventListener('input', () => { renderDashboard(); persist(); });
   loadRecent();
   setRepRange('month');
-  $('calc-vendor').addEventListener('change', e => { if (e.target.value === '__new') openVendorModal(null, true); else calcVendor = e.target.value; });
+  $('calc-vendor').addEventListener('change', e => { if (e.target.value === '__new') openVendorModal(null, id => { calcVendor = id; }); else calcVendor = e.target.value; });
   $('vendor-modal').addEventListener('close', populateVendorSelects); // also puts the sale's vendor back after a cancelled "new vendor"
   $('hist-q').addEventListener('input', renderHistoryDesk);
   ['hist-from', 'hist-to', 'hist-type', 'hist-vendor'].forEach(id => $(id).addEventListener('change', loadHistoryDesk));
   $('calc-weight-input').addEventListener('input', updateCalculator);
   wireBills();
   wireRates();
+  wireEstimate();
   wireBackup();
   setRatePane('rates');
   loadReader().then(renderBills).catch(err => console.warn('Bill reader not available:', err)); // small file, the PDF library itself loads only when a bill is opened

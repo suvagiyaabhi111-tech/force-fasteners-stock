@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 globalThis.document = { createElement: () => ({ getContext: () => ({ font: '', measureText: s => ({ width: s.length * 60 }) }) }), fonts: { load: async () => [] } };
-const { pages } = await import('./pricelist.js');
+const { pages, estimatePages } = await import('./pricelist.js');
 
 const one = [['6×13', '1,000', '11'], ['8×13', '500', '—']], rows = { dw: [['6×13', '1,000', '21', '22', '23'], ['8×19', '500', '24', '25', '26']], csk: one, truss: one, pan: one, hex: one, c35: one, c40: one, c50: one };
 const out = await pages(rows, 'white');
@@ -32,4 +32,21 @@ for (const p of few) assert.ok(!/NaN|undefined|Infinity/.test(p));
 assert.ok((await pages({ ...empty, hex: one, lang: 'gu' }))[0].includes('>ભાવ લિસ્ટ</text>'));
 const none = await pages({ dw: [], csk: [], truss: [], pan: [], hex: [], c35: [], c40: [], c50: [] });
 assert.ok(!none.join('').includes('NaN') && !none.join('').includes('Infinity'));
+// an estimate: 26 rows a page, 22 with the totals under them, and the numbering runs on
+const bill = { lang: 'en', name: 'Made & Up Traders', place: 'Ahmedabad', date: '23/12/2026', boxes: '12', sub: '900.00', sums: [['GST 18%', '162.00']], total: '₹1,062.00', words: 'Rupees One Thousand Sixty Two Only', note: 'Made-up note.' };
+const lines = n => Array.from({ length: n }, (_, i) => [`Made-up screw ${i + 1}`, '500', '2', '37.50', '75.00']), has = (p, ...a) => a.every(x => p.includes(`>${x}</text>`));
+for (const [n, count] of [[1, 1], [22, 1], [23, 2], [26, 2], [48, 2], [49, 3], [200, 8]]) {
+  const e = await estimatePages({ ...bill, rows: lines(n) });
+  assert.equal(e.length, count, `${n} lines`);
+  assert.deepEqual(e.flatMap(p => [...p.matchAll(/>Made-up screw (\d+)</g)].map(m => +m[1])), lines(n).map((_, i) => i + 1), 'every line once, in order');
+  e.forEach((p, i) => {
+    assert.ok(!/NaN|undefined|Infinity/.test(p));
+    assert.ok(has(p, 'ESTIMATE', 'NOT A TAX INVOICE', 'Made &amp; Up Traders', 'Ahmedabad', '23/12/2026', `${i + 1} / ${count}`) && p.includes('390002') && p.indexOf('Pravin') < p.indexOf('Ashish'));
+    assert.equal(has(p, 'GRAND TOTAL', '₹1,062.00', 'GST 18%', '162.00', '900.00', 'Rupees One Thousand Sixty Two Only', 'Made-up note.'), i === count - 1, 'the totals are on the last page only');
+    assert.equal(has(p, 'Continued on the next page'), i < count - 1);
+  });
+}
+const gu = (await estimatePages({ ...bill, lang: 'gu', name: '', place: '', sums: [], words: '', note: 'નોંધ', rows: lines(2) }))[0];
+assert.ok(has(gu, 'એસ્ટિમેટ', 'આ પાકું બિલ નથી', 'કુલ રકમ', 'નોંધ') && !/ESTIMATE|TOTAL|AMOUNT|NaN|undefined/.test(gu));
+assert.ok(!(await estimatePages({ ...bill, name: '<b>&', rows: [['<img src=x>', '', '', '', '5.00']] }))[0].includes('<img src=x>'));
 console.log('pricelist: all checks passed');

@@ -1,4 +1,4 @@
-// How a customer's rate is worked out, and how a Rate Book backup file is read. Pure functions, no page access,
+// How a customer's rate and an estimate are worked out, and how a Rate Book backup file is read. Pure functions, no page access,
 // so they can be tested on their own (the same rules as the Rate Book app's lib/logic/rates.dart).
 // Money is a whole number of paise, per box.
 //
@@ -56,6 +56,24 @@ export function rateInfo(ctx, cust, itemId, listId, step = STEP) {
 
 // With GST on top, when the list adds GST (gst > 0), otherwise null.
 export const gstOf = (rate, gst, step = STEP) => (!gst || rate == null ? null : roundTo(rate * (1 + gst / 100), step));
+
+// An estimate: lines = [{ qty, rate }], gst = percent on top (0 = none). A line without a quantity is one sum, like transport.
+// The total goes to the whole rupee and shows the difference, like the firm's own bills.
+export const lineAmount = l => (l.rate ?? 0) * (l.qty || 1);
+export function estimateTotal(lines, gst = 0) {
+  const sub = lines.reduce((n, l) => n + lineAmount(l), 0), tax = Math.round(sub * gst / 100), total = roundTo(sub + tax);
+  return { sub, tax, round: total - sub - tax, total };
+}
+
+// Whole rupees in words, the Indian way: 125340 -> "One Lakh Twenty Five Thousand Three Hundred Forty"
+const ONES = 'Zero One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen'.split(' ');
+const TENS = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+export function inWords(n) {
+  if (n < 20) return ONES[n];
+  if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? ` ${ONES[n % 10]}` : '');
+  const [unit, name] = [[1e7, 'Crore'], [1e5, 'Lakh'], [1e3, 'Thousand'], [100, 'Hundred']].find(([u]) => n >= u);
+  return `${inWords(Math.floor(n / unit))} ${name}${n % unit ? ` ${inWords(n % unit)}` : ''}`;
+}
 
 // 14800 -> "148", 110500 -> "1,105", 13150 -> "131.50", 12500000 -> "1,25,000"
 export function fmtNum(paise) {

@@ -13,8 +13,8 @@ Every size on the price list is in it, all starting at 0 stock (see Sizes below)
 
 One address, two versions. The app picks one from the screen width, and you can switch at any time.
 
-Both versions have the same tabs: Stock, Bills, Customers, Prices and More. On the laptop they are in a menu on
-the left, on the phone at the bottom. Prices shows only for an owner. Customers shows for everyone on the laptop, and only
+Both versions have the same tabs: Stock, Bills, Customers, Prices, Estimate and More. On the laptop they are in a menu on
+the left, on the phone at the bottom. Prices and Estimate show only for an owner. Customers shows for everyone on the laptop, and only
 for an owner on the phone.
 
 - Stock shows the totals (cartons, boxes, KG), a photo tile for each category and every size. Tap a tile to see one category, tap it again to see all. Search by size, or press Low stock for the sizes that are running low. On the laptop the sizes are a table (click a column heading to sort), with low stock and the latest changes beside it.
@@ -29,7 +29,7 @@ phone version". Adding `?v=basic` or `?v=full` to the address does the same, and
 
 ## Bills: upload a PDF to update the stock
 
-The Bills tab reads a bill and changes the stock for you. The app only reads bills, it does not make them. Make the bill in your billing software, save the PDF, and upload it here.
+The Bills tab reads a bill and changes the stock for you. The app only reads bills, it does not make them. Make the bill in your billing software, save the PDF, and upload it here. (For a rough price before there is an order, see Estimates below.)
 
 1. Open Bills and press Upload bill (PDF), or drop the PDF anywhere on the page. You can pick several files at once.
 2. The app reads the bill in your browser. It decides whether it is a sale or a purchase: a bill issued by Force Fasteners (or Force Estimate) is a sale and takes stock out, a bill made out to Force Fasteners is a purchase and puts stock in. You can switch it with the Sale and Purchase buttons.
@@ -107,7 +107,7 @@ If `config.js` has no url and key, the app keeps its stock on that one device an
 ### Owner logins
 
 Two kinds of login exist. The factory login (the shared code above) works the stock. An owner login is a
-personal email and password, for the screens that only the owner may see (Prices and customer rates, below). Owners see and do everything the factory does, plus a small "Owner" mark and a Sign out button in
+personal email and password, for the screens that only the owner may see (Prices, customer rates and Estimates, below). Owners see and do everything the factory does, plus a small "Owner" mark and a Sign out button in
 More. On the sign-in screen the owner taps "Owner sign-in".
 
 The role is kept where a user cannot change it. To add an owner:
@@ -156,6 +156,21 @@ in a private place and paste it straight into the SQL Editor. To make it again,
 `python3 supabase/make-rates-seed.py <prices.json>` rebuilds `supabase/rates-seed.sql` from the Rate Book app's
 `tool/seed/prices.json`; `.gitignore` keeps that file from being committed.
 
+## Estimates (owner only)
+
+The Estimate tab makes a rough bill for a customer who asks what an order will cost. It is laid out like the firm's bill, with ESTIMATE and NOT A TAX INVOICE at the top. It never changes the stock.
+
+1. Pick the customer (or + New customer) and the list, Bill or Without bill. The rates are the same as in Prices: the customer's own list, discount and special rates.
+2. Write the boxes next to each size. A search shows a size in every kind of screw. The estimate beside it (below it on the phone) adds up while you type.
+3. Change the boxes or the rate on any line. A rate typed by hand stays when the customer or the list changes; empty it to get the list rate back. "+ Add another item" takes anything that is not on the price list. With boxes it is boxes times rate, without boxes the rate is the whole sum, for example transport.
+4. GST 18% is added on the Bill list and left out on Without bill, as on the firm's own papers. The tick changes that. The total is rounded to the rupee.
+5. Send it as a PDF, a picture or a WhatsApp message, in English or Gujarati, or print it.
+
+- Once the stock is entered, each line says how many boxes there are, in red when there are too few. The customer does not see that.
+- Past holds the newest 50 estimates. An estimate that went out stays as it was sent: change it and the app keeps both. If prices changed since, an estimate keeps its own rates and offers the new ones.
+- Estimates stay on that phone or laptop. They are not in Supabase or in the backup, and other devices do not see them. Signing out removes them, and so does the factory code on the same device.
+- An estimate has no number, so nobody can take it for an invoice.
+
 ## Backup (owner only)
 
 The database keeps its own copies of everything, and the owner keeps one more outside Supabase. The free Supabase plan makes no backups of its own, so this is the only protection against a bad import, a wrong restore of stock, or a lost project.
@@ -200,9 +215,9 @@ flagged, so the screen stays calm until you enter the first stock.
 ## Files
 
 - `index.html` is the whole app, one file with no build step.
-- `rate-logic.js` holds the rate rules (list price, discount or margin, special rate, rounding) and the backup reader; `rate-logic.test.mjs` checks them (`node rate-logic.test.mjs`).
-- `pl-export.js` turns the price list pages into pictures or a PDF file.
-- `pricelist.js` draws the price list pages. It holds the layout only, never a price; the prices come from the database. `pricelist.test.mjs` checks it (`node pricelist.test.mjs`). `img/` holds the screw photos and the logo for it and for the category tiles.
+- `rate-logic.js` holds the rate rules (list price, discount or margin, special rate, rounding), the sums of an estimate and the backup reader; `rate-logic.test.mjs` checks them (`node rate-logic.test.mjs`).
+- `pl-export.js` turns the price list and estimate pages into pictures or a PDF file.
+- `pricelist.js` draws the price list pages and the estimate. It holds the layout only, never a price; the prices come from the database. `pricelist.test.mjs` checks it (`node pricelist.test.mjs`). `img/` holds the screw photos and the logo for it and for the category tiles.
 - `bill-reader.js` reads a bill PDF and matches its lines to sizes. `vendor/pdfjs/` is the PDF library (pdf.js 6.5.438, Apache 2.0, legacy build).
 - `config.js` holds the Supabase address and publishable key.
 - `supabase/setup.sql` creates the tables, rules and sizes in a new Supabase project, and adds the vendor tables to an older one.
