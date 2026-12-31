@@ -57,6 +57,14 @@ delete specials['c|regular|' + N];
 // no Bill price: the first list's price is used
 ri = rateInfo(ctx, null, 'ss-4x13|csk', 'bill');
 assert.equal(ri.fallback, true);
+// a list with GST in its prices: its own price is taken as it is, and what it does not have is the first list's price plus GST
+const inCtx = { ...ctx, price: (i, l) => `${i}|${l}` === `${N}|incl` ? 25000 : ctx.price(i, l), gst: l => l === 'incl' ? 18 : 0 }, S = 'ss-4x13|csk';
+const rateOf = (cust, item, list) => { const r = rateInfo(inCtx, cust, item, list); return [r.rate, r.list, r.fallback]; };
+assert.deepEqual(rateOf(null, N, 'incl'), [25000, 25000, false]);
+assert.deepEqual(rateOf(null, S, 'incl'), [9400, 9400, true]); // 80 + 18% = 94.40 -> 94
+assert.deepEqual(rateOf({ id: 'c', disc: { type: 'pct', value: '10' } }, S, 'incl'), [8500, 9400, true]); // the discount comes off the price with GST: 84.60 -> 85
+assert.deepEqual(rateOf(null, S, 'bill'), [8000, 8000, true]); // the other lists take the first list's price as it is
+assert.equal(rateInfo(inCtx, null, 'no such item', 'incl').basis, 'none');
 assert.equal(ri.rate, 8000);
 assert.equal(rateInfo(ctx, null, 'nope|x', 'bill').basis, 'none');
 assert.equal(rateInfo(ctx, null, 'nope|x', 'bill').rate, null);
@@ -126,14 +134,9 @@ assert.equal(parseBackup({ ...backup, customers: 'x' }), null);
 // an estimate: made-up rates, in paise
 const order = [{ qty: 7, rate: 10350 }, { qty: 3, rate: 9900 }, { qty: null, rate: 25000 }]; // the last line is one sum, like transport
 assert.deepEqual(order.map(lineAmount), [72450, 29700, 25000]);
-assert.deepEqual(estimateTotal(order), { sub: 127150, base: 0, tax: 0, round: 50, total: 127200 }); // 1271.50 goes up to 1272
-assert.deepEqual(estimateTotal(order, 18), { sub: 127150, base: 127150, tax: 22887, round: -37, total: 150000 }); // 1271.50 + 228.87 = 1500.37
-// a rate that already has GST in it: nothing is added on that line, the other lines are taxed as before
-const some = order.map((l, i) => ({ ...l, gstIn: i === 0 }));
-assert.deepEqual(estimateTotal(some, 18), { sub: 127150, base: 54700, tax: 9846, round: 4, total: 137000 }); // 1271.50 + 18% of 547 = 1369.96
-assert.deepEqual(estimateTotal(order.map(l => ({ ...l, gstIn: true })), 18), { sub: 127150, base: 0, tax: 0, round: 50, total: 127200 });
-assert.deepEqual(estimateTotal(some), estimateTotal(order)); // without GST it makes no difference
-assert.deepEqual(estimateTotal([]), { sub: 0, base: 0, tax: 0, round: 0, total: 0 });
+assert.deepEqual(estimateTotal(order), { sub: 127150, tax: 0, round: 50, total: 127200 }); // 1271.50 goes up to 1272
+assert.deepEqual(estimateTotal(order, 18), { sub: 127150, tax: 22887, round: -37, total: 150000 }); // 1271.50 + 228.87 = 1500.37
+assert.deepEqual(estimateTotal([]), { sub: 0, tax: 0, round: 0, total: 0 });
 assert.equal(lineAmount({ qty: 4, rate: null }), 0); // a rate that is not set yet
 assert.equal(lineAmount({ item: 'x', qty: 0, rate: 10500 }), 0); // a product whose boxes are not known yet is not a sum of its own
 assert.equal(lineAmount({ qty: 12.345, rate: 8550 }), 105550); // KG of something typed by hand: 1055.4975 is whole paise

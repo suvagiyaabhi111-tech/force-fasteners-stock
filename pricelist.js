@@ -4,6 +4,7 @@
 // A kind with no rows is left out, with its page and its tile on the cover, so a list for one customer can hold only what they buy.
 // Kinds without a page in the chosen design (S.S. and self tapping) come as more: [{ name, vars: ['CSK', 'PAN'], rows: [[size, pieces, rate, rate]] }] and use the same table style.
 // name = the customer on the cover, lang = 'en' or 'gu' for the labels (product and brand names stay in English).
+// incl = the words "All rates include GST" on a list with GST in its rates: on the cover and at the top of every page with rates. Without it the pages are exactly the chosen design.
 // estimatePages() at the end draws an estimate on the same paper.
 
 const W = 595.276, H = 841.89, M = 34, CW = W - 2 * M;
@@ -84,7 +85,11 @@ function header(title, sub, strap = QUALITY, sp = 1.7) {
   while (wide(title, XBOLD, size) > W - M - right - 22 && size > 18) size -= .5;
   text(title, W - M, H - 52, XBOLD, size, NAVY, 'r');
   text(sub, W - M, H - 68, SEMI, 7.4, GOLD_DK, 'r', 2);
-  text(strap, W / 2, b - 20, SEMI, 7, GOLD_DK, 'c', sp);
+  if (!L.incl) text(strap, W / 2, b - 20, SEMI, 7, GOLD_DK, 'c', sp);
+  else { // the usual line, then what the rates include, in the darker colour
+    const gap = 26, a = wide(strap, SEMI, 7, sp), size = shown(L.incl, 7.6), x = W / 2 - (a + gap + wide(L.incl, XBOLD, size, 1.2)) / 2;
+    text(strap, x, b - 20, SEMI, 7, GOLD_DK, 'l', sp); text('•', x + a + gap / 2, b - 20, SEMI, 7, GOLD_DK, 'c'); text(L.incl, x + a + gap, b - 20, XBOLD, 7.6, NAVY, 'l', 1.2);
+  }
   return b;
 }
 function footer() {
@@ -188,11 +193,13 @@ function cover(D) {
   y -= 20; rect(W / 2 - 36, y, 72, 3.2, GOLD);
   const kinds = `${parts.map(p => p.name).join('   •   ')} SCREWS`;
   y -= 24; text(kinds, W / 2, y, SEMI, fit(kinds, SEMI, 10.5, CW - 30, 2.2), GOLD_DK, 'c', 2.2);
+  const low = L.incl ? 13 : 0; // room for the words about GST: only the customer's name moves, and the photo is as much smaller
+  if (L.incl) text(L.incl, W / 2, y - 19, XBOLD, 9, NAVY, 'c', 1.6);
   if (D.name) {
-    text(L.to, W / 2, y - 27, SEMI, 7.4, GOLD_DK, 'c', 2);
-    text(D.name, W / 2, y - 48, XBOLD, fit(D.name, XBOLD, 19, CW - 60), NAVY, 'c');
+    text(L.to, W / 2, y - 27 - low, SEMI, 7.4, GOLD_DK, 'c', 2);
+    text(D.name, W / 2, y - 48 - low, XBOLD, fit(D.name, XBOLD, 19, CW - 60), NAVY, 'c');
   }
-  y -= 178; fiveScrews(y, D.name ? 112 : 150, 24);
+  y -= 178; fiveScrews(y, D.name ? 112 - low : 150, 24);
   const k = parts.length, w = k > 3 ? (CW - 36 - 12 * (k - 1)) / k : (CW - 60) / 3, h = 98, cy = y - 132, big = Math.min(...parts.map(p => fit(p.name, XBOLD, 13.5, w - 24)));
   parts.forEach(({ name, about }, i) => {
     const x = (W - parts.length * (w + 12) + 12) / 2 + i * (w + 12);
@@ -315,7 +322,7 @@ const sheets = (list, prefix, D) => list.map(({ label, draw }, i) => {
 export async function pages(rows, look = 'ivory', prefix = 'pl') {
   const D = { fin: ['Nickel', 'Black', 'Antique'], more: [], ...rows }, words = WORDS[D.lang] ?? WORDS.en;
   await fonts(isGu(words.title + (D.name ?? '')));
-  T = LOOKS[look] ?? LOOKS.ivory; L = words;
+  T = LOOKS[look] ?? LOOKS.ivory; L = { ...words, incl: D.incl?.toUpperCase() };
   parts = [...PARTS.filter(p => p.has(D)), ...D.more.filter(m => m.rows.length && m.vars.length).map(m => ({ name: m.name, label: `${m.name} screw`, draw: () => plain(m), about: () => m.vars.length > 1 ? `${listed(m.vars)} heads` : `${m.vars[0]} head` }))];
   return sheets([{ label: 'Cover', draw: cover }, ...parts, { label: 'Contact', draw: back }], prefix, D);
 }
@@ -330,7 +337,6 @@ function bill(D, from, rows, last) {
   let x = M;
   for (const c of cols) { c.push(x, c[2] === 'l' ? x + 8 : c[2] === 'r' ? x + c[1] - 8 : x + c[1] / 2); x += c[1]; } // [label, width, align, left edge, where the text goes]
   const cell = (i, s, y, weight, size, fill = NAVY, c = cols.at(i)) => s && text(s, c[4], y, weight, snug(s, weight, size, c[1] - 12), fill, c[2]);
-  const level = (s, size) => isGu(s) ? size / 1.35 : size; // shown() makes Gujarati larger, which is for labels: "5 કાર્ટૂન" stays as high as "50 KG"
   // who it is for, and the date
   const dx = right - 150;
   rect(M, head, CW, 58, CREAM);
@@ -348,8 +354,9 @@ function bill(D, from, rows, last) {
     const y = y0 - (k + 1) * ROW, ty = y + ROW / 2 - 3.3;
     rect(M, y, CW - 96, ROW, k % 2 ? T.zebra : '#fff'); rect(right - 96, y, 96, ROW, k % 2 ? T.rateB : T.rateA);
     line(M, y, right, y, T.hair, .4);
-    cell(0, String(from + k + 1), ty, REG, 8.4, MUTE); cell(1, r[0], ty, SEMI, 9.4); cell(2, r[5], ty, SEMI, level(r[5], 9)); cell(-4, r[1], ty, REG, 8.8, MUTE);
-    cell(-3, r[2], ty, BOLD, 9.4); cell(-2, r[3], r[6] ? ty + 3 : ty, MED, 9.4); cell(-2, r[6], ty - 4.6, REG, level(r[6], 6), MUTE); cell(-1, r[4], ty, BOLD, 9.4);
+    // shown() makes Gujarati larger, which is for labels: "5 કાર્ટૂન" stays as high as "50 KG"
+    cell(0, String(from + k + 1), ty, REG, 8.4, MUTE); cell(1, r[0], ty, SEMI, 9.4); cell(2, r[5], ty, SEMI, isGu(r[5]) ? 9 / 1.35 : 9); cell(-4, r[1], ty, REG, 8.8, MUTE);
+    cell(-3, r[2], ty, BOLD, 9.4); cell(-2, r[3], ty, MED, 9.4); cell(-1, r[4], ty, BOLD, 9.4);
   });
   rect(M, y0 - 1.6, CW, 1.6, GOLD);
   cols.slice(1).forEach(c => line(c[3], y0, c[3], foot, T.hair, .6));
@@ -358,7 +365,7 @@ function bill(D, from, rows, last) {
     rect(M, by, CW, 22, T.head); line(M, foot, right, foot, NAVY_DK, .6); line(M, by, right, by, NAVY_DK, .6);
     text(L.total, cols[1][4], by + 8, BOLD, 7.6, NAVY, 'l', 1); cell(-3, D.boxes, by + 7.6, BOLD, 9.6); cell(-1, D.sub, by + 7.6, BOLD, 9.6);
     line(sx, low, sx, by, NAVY_DK, .6);
-    D.sums.forEach(([label, amount], i) => { text(label, sx + 10, by - 16 - i * 17, MED, /\d/.test(label) ? level(label, 8.6) : 8.6, MUTE); cell(-1, amount, by - 16 - i * 17, MED, 9.4); });
+    D.sums.forEach(([label, amount], i) => { text(label, sx + 10, by - 16 - i * 17, MED, 8.6, MUTE); cell(-1, amount, by - 16 - i * 17, MED, 9.4); });
     const band = D.sums.length ? 36 : box; // with nothing to add, the total has the whole box
     rect(sx, low, right - sx, band, NAVY_DK); rect(sx, low + band, right - sx, 1.8, GOLD);
     const w = text(L.grand, sx + 10, low + band / 2 - 3.4, BOLD, 7.8, '#fff', 'l', .8);
@@ -371,8 +378,8 @@ function bill(D, from, rows, last) {
   rect(M, low, CW, top - low, 'none', `stroke="${NAVY_DK}" stroke-width=".9"`);
   footer();
 }
-// D holds text ready to print: { lang, name, place, date, rows: [[product, pieces, boxes, rate, amount, order, under]], boxes, sub, sums: [[label, amount]], total, words, note }
-// order ("5 carton", "100 KG") is for an estimate with cartons or KG in it: the page gets one more column. Without it the page has boxes only. under = small words below the rate ("incl. GST").
+// D holds text ready to print: { lang, name, place, date, rows: [[product, pieces, boxes, rate, amount, order]], boxes, sub, sums: [[label, amount]], total, words, note }
+// order ("5 carton", "100 KG") is for an estimate with cartons or KG in it: the page gets one more column. Without it the page has boxes only.
 export async function estimatePages(D, prefix = 'es') {
   const words = WORDS[D.lang] ?? WORDS.en, chunks = [];
   await fonts(isGu([words.title, D.name, D.place, D.note, ...D.rows.map(r => r[0])].join('')));

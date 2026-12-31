@@ -294,8 +294,8 @@ create table if not exists public.ff_rate_prices (
   price numeric(10, 2) not null check (price >= 0),
   primary key (item_id, list_id)
 );
--- true = GST is already in this price, so an estimate does not add it again. Empty = before GST, also for every price in a backup from before this column.
-alter table public.ff_rate_prices add column if not exists gst_in boolean;
+-- Pieces in the box of this list, only where they are not the item's own (4x50 is sold in boxes of 400 and of 300)
+alter table public.ff_rate_prices add column if not exists pieces integer check (pieces > 0);
 create table if not exists public.ff_customers (
   vendor_id bigint primary key references public.ff_vendors (id) on delete cascade,
   list_id text references public.ff_rate_lists (id) on delete set null,
@@ -629,7 +629,7 @@ values
   ('cb_4_60', 'CHIP BOARD', '4*60', '', '', 250, 0.813, 24, 0, 5),
   ('cb_4_75', 'CHIP BOARD', '4*75', '', '', 250, 1.000, 24, 0, 5),
   ('cb_5_20', 'CHIP BOARD', '5*20', '', '', 500, 0.850, 24, 0, 5),
-  ('cb_5_25', 'CHIP BOARD', '5*25', '', '', 500, 0.900, 24, 0, 5),
+  ('cb_5_25', 'CHIP BOARD', '5*25', '', '', 500, 1.090, 24, 0, 5),
   ('cb_5_30', 'CHIP BOARD', '5*30', '', '', 500, 1.150, 24, 0, 5),
   ('cb_5_35', 'CHIP BOARD', '5*35', '', '', 400, 1.200, 24, 0, 5),
   ('cb_5_40', 'CHIP BOARD', '5*40', '', '', 400, 1.140, 24, 0, 5),
@@ -644,9 +644,9 @@ values
   ('dw_6_16_nickel', 'DRY WALL', '6*16', 'Nickel', 'S', 1000, 0.880, 44, 0, 5),
   ('dw_6_16_black', 'DRY WALL', '6*16', 'Black', 'S', 1000, 0.880, 44, 0, 5),
   ('dw_6_16_antique', 'DRY WALL', '6*16', 'Antique', 'S', 1000, 0.880, 44, 0, 5),
-  ('dw_6_19_nickel', 'DRY WALL', '6*19', 'Nickel', 'S', 1000, 0.930, 44, 0, 5),
-  ('dw_6_19_black', 'DRY WALL', '6*19', 'Black', 'S', 1000, 0.930, 44, 0, 5),
-  ('dw_6_19_antique', 'DRY WALL', '6*19', 'Antique', 'S', 1000, 0.930, 44, 0, 5),
+  ('dw_6_19_nickel', 'DRY WALL', '6*19', 'Nickel', 'S', 1000, 0.940, 44, 0, 5),
+  ('dw_6_19_black', 'DRY WALL', '6*19', 'Black', 'S', 1000, 0.940, 44, 0, 5),
+  ('dw_6_19_antique', 'DRY WALL', '6*19', 'Antique', 'S', 1000, 0.940, 44, 0, 5),
   ('dw_6_25_nickel', 'DRY WALL', '6*25', 'Nickel', 'B', 1000, 1.200, 34, 0, 5),
   ('dw_6_25_black', 'DRY WALL', '6*25', 'Black', 'B', 1000, 1.200, 34, 0, 5),
   ('dw_6_25_antique', 'DRY WALL', '6*25', 'Antique', 'B', 1000, 1.200, 34, 0, 5),
@@ -673,12 +673,12 @@ values
   ('dw_8_25_nickel', 'DRY WALL', '8*25', 'Nickel', 'S', 500, 0.750, 44, 0, 5),
   ('dw_8_25_black', 'DRY WALL', '8*25', 'Black', 'S', 500, 0.750, 44, 0, 5),
   ('dw_8_25_antique', 'DRY WALL', '8*25', 'Antique', 'S', 500, 0.750, 44, 0, 5),
-  ('dw_8_32_nickel', 'DRY WALL', '8*32', 'Nickel', 'S', 500, 0.950, 44, 0, 5),
-  ('dw_8_32_black', 'DRY WALL', '8*32', 'Black', 'S', 500, 0.950, 44, 0, 5),
-  ('dw_8_32_antique', 'DRY WALL', '8*32', 'Antique', 'S', 500, 0.950, 44, 0, 5),
-  ('dw_8_38_nickel', 'DRY WALL', '8*38', 'Nickel', 'B', 500, 1.125, 34, 0, 5),
-  ('dw_8_38_black', 'DRY WALL', '8*38', 'Black', 'B', 500, 1.125, 34, 0, 5),
-  ('dw_8_38_antique', 'DRY WALL', '8*38', 'Antique', 'B', 500, 1.125, 34, 0, 5),
+  ('dw_8_32_nickel', 'DRY WALL', '8*32', 'Nickel', 'S', 500, 1.000, 44, 0, 5),
+  ('dw_8_32_black', 'DRY WALL', '8*32', 'Black', 'S', 500, 1.000, 44, 0, 5),
+  ('dw_8_32_antique', 'DRY WALL', '8*32', 'Antique', 'S', 500, 1.000, 44, 0, 5),
+  ('dw_8_38_nickel', 'DRY WALL', '8*38', 'Nickel', 'B', 500, 1.150, 34, 0, 5),
+  ('dw_8_38_black', 'DRY WALL', '8*38', 'Black', 'B', 500, 1.150, 34, 0, 5),
+  ('dw_8_38_antique', 'DRY WALL', '8*38', 'Antique', 'B', 500, 1.150, 34, 0, 5),
   ('dw_8_50_nickel', 'DRY WALL', '8*50', 'Nickel', 'B', 250, 0.775, 34, 0, 5),
   ('dw_8_50_black', 'DRY WALL', '8*50', 'Black', 'B', 250, 0.775, 34, 0, 5),
   ('dw_8_50_antique', 'DRY WALL', '8*50', 'Antique', 'B', 250, 0.775, 34, 0, 5),

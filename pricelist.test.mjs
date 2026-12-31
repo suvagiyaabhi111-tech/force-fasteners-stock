@@ -32,6 +32,14 @@ for (const p of few) assert.ok(!/NaN|undefined|Infinity/.test(p));
 assert.ok((await pages({ ...empty, hex: one, lang: 'gu' }))[0].includes('>ભાવ લિસ્ટ</text>'));
 const none = await pages({ dw: [], csk: [], truss: [], pan: [], hex: [], c35: [], c40: [], c50: [] });
 assert.ok(!none.join('').includes('NaN') && !none.join('').includes('Infinity'));
+// a list with GST in its rates says so on the cover and on every page with rates; any other list is the chosen design to the letter
+const same = async (extra, look) => assert.deepEqual(await pages({ ...rows, ...extra }, look), await pages(rows, look));
+await same({ incl: '' }, 'white'); await same({ incl: undefined }, 'ivory');
+for (const [incl, shown, extra] of [['All rates include GST', 'ALL RATES INCLUDE GST', {}], ['બધા ભાવ GST સાથેના છે', 'બધા ભાવ GST સાથેના છે', { lang: 'gu', name: 'Made & Up Traders' }]]) {
+  const p = await pages({ ...rows, more: [{ name: 'S.S.', vars: ['CSK'], rows: one }], incl, ...extra });
+  assert.deepEqual(p.map(x => x.split(`>${shown}</text>`).length - 1), [1, 1, 1, 1, 1, 0]);
+  assert.ok(p[1].includes('>PREMIUM QUALITY   •   STRONG GRIP   •   HIGH PERFORMANCE</text>') && !/NaN|undefined/.test(p.join('')));
+}
 // an estimate: 26 rows a page, 22 with the totals under them, and the numbering runs on
 const bill = { lang: 'en', name: 'Made & Up Traders', place: 'Ahmedabad', date: '23/12/2026', boxes: '12', sub: '900.00', sums: [['GST 18%', '162.00']], total: '₹1,062.00', words: 'Rupees One Thousand Sixty Two Only', note: 'Made-up note.' };
 const lines = n => Array.from({ length: n }, (_, i) => [`Made-up screw ${i + 1}`, '500', '2', '37.50', '75.00']), has = (p, ...a) => a.every(x => p.includes(`>${x}</text>`));
@@ -50,9 +58,6 @@ for (const [n, count] of [[1, 1], [22, 1], [23, 2], [26, 2], [48, 2], [49, 3], [
 const mixed = (await estimatePages({ ...bill, rows: [['Made-up screw', '500', '170', '37.50', '6,375.00', '5 carton'], ['Made-up nails', '', '', '85.00', '1,062.50', '12.5 KG']] }))[0];
 assert.ok(has(mixed, 'ORDER', '5 carton', '170', '12.5 KG', '1,062.50') && !/NaN|undefined/.test(mixed));
 assert.ok(!(await estimatePages({ ...bill, rows: lines(3) }))[0].includes('ORDER'));
-// a rate with GST in it says so in small words below the rate, on that line only
-const under = (await estimatePages({ ...bill, rows: [['Made-up screw', '500', '2', '37.50', '75.00', '', 'incl. GST'], ...lines(1)] }))[0];
-assert.equal(under.match(/font-size="6"[^>]*>incl\. GST</g).length, 1);
 assert.match((await estimatePages({ ...bill, lang: 'gu', words: '', rows: [['Made-up screw', '500', '170', '37.50', '6,375.00', '5 બોક્સ']] }))[0], /font-size="9"[^>]*>5 બોક્સ</); // as high as "50 KG"
 const gu = (await estimatePages({ ...bill, lang: 'gu', name: '', place: '', sums: [], words: '', note: 'નોંધ', rows: lines(2) }))[0];
 assert.ok(has(gu, 'એસ્ટિમેટ', 'આ પાકું બિલ નથી', 'કુલ રકમ', 'નોંધ') && !/ESTIMATE|TOTAL|AMOUNT|NaN|undefined/.test(gu));
