@@ -294,7 +294,7 @@ create table if not exists public.ff_rate_prices (
   price numeric(10, 2) not null check (price >= 0),
   primary key (item_id, list_id)
 );
--- Pieces in the box of this list, only where they are not the item's own (4x50 is sold in boxes of 400 and of 300)
+-- Pieces in the box of this list, only where they are not the item's own
 alter table public.ff_rate_prices add column if not exists pieces integer check (pieces > 0);
 create table if not exists public.ff_customers (
   vendor_id bigint primary key references public.ff_vendors (id) on delete cascade,
