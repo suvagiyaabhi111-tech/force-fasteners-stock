@@ -330,6 +330,7 @@ function bill(D, from, rows, last) {
   let x = M;
   for (const c of cols) { c.push(x, c[2] === 'l' ? x + 8 : c[2] === 'r' ? x + c[1] - 8 : x + c[1] / 2); x += c[1]; } // [label, width, align, left edge, where the text goes]
   const cell = (i, s, y, weight, size, fill = NAVY, c = cols.at(i)) => s && text(s, c[4], y, weight, snug(s, weight, size, c[1] - 12), fill, c[2]);
+  const level = (s, size) => isGu(s) ? size / 1.35 : size; // shown() makes Gujarati larger, which is for labels: "5 કાર્ટૂન" stays as high as "50 KG"
   // who it is for, and the date
   const dx = right - 150;
   rect(M, head, CW, 58, CREAM);
@@ -347,9 +348,8 @@ function bill(D, from, rows, last) {
     const y = y0 - (k + 1) * ROW, ty = y + ROW / 2 - 3.3;
     rect(M, y, CW - 96, ROW, k % 2 ? T.zebra : '#fff'); rect(right - 96, y, 96, ROW, k % 2 ? T.rateB : T.rateA);
     line(M, y, right, y, T.hair, .4);
-    // shown() makes Gujarati larger, which is for labels: "5 કાર્ટૂન" stays as high as "50 KG"
-    cell(0, String(from + k + 1), ty, REG, 8.4, MUTE); cell(1, r[0], ty, SEMI, 9.4); cell(2, r[5], ty, SEMI, isGu(r[5]) ? 9 / 1.35 : 9); cell(-4, r[1], ty, REG, 8.8, MUTE);
-    cell(-3, r[2], ty, BOLD, 9.4); cell(-2, r[3], ty, MED, 9.4); cell(-1, r[4], ty, BOLD, 9.4);
+    cell(0, String(from + k + 1), ty, REG, 8.4, MUTE); cell(1, r[0], ty, SEMI, 9.4); cell(2, r[5], ty, SEMI, level(r[5], 9)); cell(-4, r[1], ty, REG, 8.8, MUTE);
+    cell(-3, r[2], ty, BOLD, 9.4); cell(-2, r[3], r[6] ? ty + 3 : ty, MED, 9.4); cell(-2, r[6], ty - 4.6, REG, level(r[6], 6), MUTE); cell(-1, r[4], ty, BOLD, 9.4);
   });
   rect(M, y0 - 1.6, CW, 1.6, GOLD);
   cols.slice(1).forEach(c => line(c[3], y0, c[3], foot, T.hair, .6));
@@ -358,7 +358,7 @@ function bill(D, from, rows, last) {
     rect(M, by, CW, 22, T.head); line(M, foot, right, foot, NAVY_DK, .6); line(M, by, right, by, NAVY_DK, .6);
     text(L.total, cols[1][4], by + 8, BOLD, 7.6, NAVY, 'l', 1); cell(-3, D.boxes, by + 7.6, BOLD, 9.6); cell(-1, D.sub, by + 7.6, BOLD, 9.6);
     line(sx, low, sx, by, NAVY_DK, .6);
-    D.sums.forEach(([label, amount], i) => { text(label, sx + 10, by - 16 - i * 17, MED, 8.6, MUTE); cell(-1, amount, by - 16 - i * 17, MED, 9.4); });
+    D.sums.forEach(([label, amount], i) => { text(label, sx + 10, by - 16 - i * 17, MED, /\d/.test(label) ? level(label, 8.6) : 8.6, MUTE); cell(-1, amount, by - 16 - i * 17, MED, 9.4); });
     const band = D.sums.length ? 36 : box; // with nothing to add, the total has the whole box
     rect(sx, low, right - sx, band, NAVY_DK); rect(sx, low + band, right - sx, 1.8, GOLD);
     const w = text(L.grand, sx + 10, low + band / 2 - 3.4, BOLD, 7.8, '#fff', 'l', .8);
@@ -371,8 +371,8 @@ function bill(D, from, rows, last) {
   rect(M, low, CW, top - low, 'none', `stroke="${NAVY_DK}" stroke-width=".9"`);
   footer();
 }
-// D holds text ready to print: { lang, name, place, date, rows: [[product, pieces, boxes, rate, amount, order]], boxes, sub, sums: [[label, amount]], total, words, note }
-// order ("5 carton", "100 KG") is for an estimate with cartons or KG in it: the page gets one more column. Without it the page has boxes only.
+// D holds text ready to print: { lang, name, place, date, rows: [[product, pieces, boxes, rate, amount, order, under]], boxes, sub, sums: [[label, amount]], total, words, note }
+// order ("5 carton", "100 KG") is for an estimate with cartons or KG in it: the page gets one more column. Without it the page has boxes only. under = small words below the rate ("incl. GST").
 export async function estimatePages(D, prefix = 'es') {
   const words = WORDS[D.lang] ?? WORDS.en, chunks = [];
   await fonts(isGu([words.title, D.name, D.place, D.note, ...D.rows.map(r => r[0])].join('')));

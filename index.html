@@ -1048,7 +1048,7 @@ html[data-view="basic"] .picked .stock-main { display: none; }
           <p id="es-none" class="panel-empty" data-i18n="es_none"></p>
           <div id="es-sum" class="es-sum" hidden>
             <p><span data-i18n="es_sub"></span><small id="es-boxes"></small><b id="es-subtotal"></b></p>
-            <label class="tick"><input type="checkbox" id="es-gst"><span id="es-gst-l"></span><b id="es-tax"></b></label>
+            <label class="tick"><input type="checkbox" id="es-gst"><span id="es-gst-l"></span><small id="es-tax-on"></small><b id="es-tax"></b></label>
             <p id="es-round-f"><span data-i18n="es_round"></span><b id="es-round"></b></p>
             <p class="es-total"><span data-i18n="es_total"></span><b id="es-total"></b></p>
           </div>
@@ -1564,6 +1564,7 @@ const I18N = {
         r_upBadAmt: "બોક્સ દીઠ કેટલા રૂપિયા ઉમેરવા, તે લખો, જેમ કે 10.",
         r_fbShort: "{base} નો ભાવ",
         r_spHelp: "સામાન્ય ભાવ રાખવો હોય તો ખાલી રાખો.",
+        r_gstIn: "આ ભાવ GST સાથેનો છે",
         r_fNumber: "આંકડો",
         r_loading: "ભાવ લોડ થાય છે",
         r_importTitle: "Rate Book એપમાંથી પાર્ટી લાવો",
@@ -1878,6 +1879,10 @@ const I18N = {
         es_itemOne: "1 આઇટમ",
         es_addGst: "GST {p}% ઉમેરો",
         es_gst: "GST {p}%",
+        es_gstOn: "{a} પર GST {p}%",
+        es_gstIn: "GST સાથે",
+        es_taxOn: "{a} પર",
+        es_taxIn: "બધા ભાવ GST સાથેના છે",
         es_round: "રાઉન્ડ ઓફ",
         es_total: "કુલ રકમ",
         es_lang: "એસ્ટિમેટની ભાષા",
@@ -2033,6 +2038,7 @@ const I18N = {
         r_upBadAmt: "Type the rupees to add per box, like 10.",
         r_fbShort: "{base} price",
         r_spHelp: "Leave empty to use the normal rate.",
+        r_gstIn: "This rate already includes GST",
         r_fNumber: "Number",
         r_loading: "Loading rates",
         r_importTitle: "Bring customers from the Rate Book app",
@@ -2347,6 +2353,10 @@ const I18N = {
         es_itemOne: "1 item",
         es_addGst: "Add GST {p}%",
         es_gst: "GST {p}%",
+        es_gstOn: "GST {p}% on {a}",
+        es_gstIn: "incl. GST",
+        es_taxOn: "on {a}",
+        es_taxIn: "already in the rates",
         es_round: "Round off",
         es_total: "Total",
         es_lang: "Language of the estimate",
@@ -3457,7 +3467,7 @@ window.saveVendorForm = async function (e) {
 // A customer is a vendor with a price list and a discount or margin. The rules are in rate-logic.js, loaded when the owner signs in.
 let rl = null;
 const ownerOnly = () => root.dataset.role === 'owner' && !!sb;
-const RT = { loaded: false, lists: [], items: [], prices: new Map(), cust: new Map(), specials: new Map() };
+const RT = { loaded: false, lists: [], items: [], prices: new Map(), gstIn: new Set(), cust: new Map(), specials: new Map() }; // gstIn = the prices that already have GST in them, the others are before GST
 let rateCust = '', rateList = '', rateCat = '', ratePane = 'rates';
 // The owner's two lists are Bill (pdf1) and Without bill (pdf2), from the two chosen price list PDFs. The Rate Book app's own lists stay in the database but are not used any more.
 const OLD_LISTS = { bill: 'pdf1', regular: 'pdf2' };
@@ -3480,6 +3490,7 @@ async function loadRates() {
   RT.lists = l.data.filter(r => !OLD_LISTS[r.id]).map(r => ({ id: r.id, name: r.name, gst: Number(r.gst), date: r.price_date }));
   RT.items = i.data.map(r => ({ id: r.id, cat: r.cat, variant: r.variant, size: r.size, pieces: r.pieces, multi: variants[r.cat].size > 1 }));
   RT.prices = new Map(p.data.map(r => [`${r.item_id}|${r.list_id}`, rl.toPaise(r.price)]));
+  RT.gstIn = new Set(p.data.filter(r => r.gst_in).map(r => `${r.item_id}|${r.list_id}`));
   RT.cust = new Map(c.data.map(r => [String(r.vendor_id), { listId: OLD_LISTS[r.list_id] ?? r.list_id, disc: { type: r.disc_type, value: r.disc_value, up: r.disc_up } }]));
   RT.specials = new Map(s.data.map(r => [`${r.vendor_id}|${r.list_id}|${r.item_id}`, rl.toPaise(r.price)]));
   RT.loaded = true;
@@ -3686,7 +3697,8 @@ function openRate(id) {
   $('rate-title').textContent = itemName(it);
   $('rate-basis').textContent = `${rl.fmtRs(ri.rate)} · ${basisText(ri, cust, list)}`;
   $('rate-prices').innerHTML = RT.lists.map(l => `<div class="field"><label for="rate-p-${esc(l.id)}">${esc(tf('r_listPriceIn', { list: l.name }))}</label>`
-    + `<input type="text" inputmode="decimal" id="rate-p-${esc(l.id)}" data-list="${esc(l.id)}" autocomplete="off" value="${esc(rl.paiseForInput(RT.prices.get(`${id}|${l.id}`)))}"></div>`).join('');
+    + `<input type="text" inputmode="decimal" id="rate-p-${esc(l.id)}" data-list="${esc(l.id)}" autocomplete="off" value="${esc(rl.paiseForInput(RT.prices.get(`${id}|${l.id}`)))}"></div>`
+    + (l.id === 'pdf2' ? '' : `<label class="tick"><input type="checkbox" data-gst="${esc(l.id)}" ${RT.gstIn.has(`${id}|${l.id}`) ? 'checked' : ''}><span>${t('r_gstIn')}</span></label>`)).join('');
   $('rate-sp-field').hidden = !v;
   if (v) {
     const d = rl.parseDisc(cust.disc);
@@ -3703,12 +3715,12 @@ async function saveRate(e) {
   const read = el => { const n = rl.parseNum(el.value); return n === null ? null : Number.isFinite(n) && n >= 0 ? rl.toPaise(n) : NaN; };
   const writes = []; let priceChanged = false, spChanged = null;
   for (const inp of $('rate-prices').querySelectorAll('input[data-list]')) {
-    const now = read(inp), was = RT.prices.get(`${id}|${inp.dataset.list}`) ?? null;
+    const now = read(inp), key = `${id}|${inp.dataset.list}`, was = RT.prices.get(key) ?? null, gst_in = $('rate-prices').querySelector(`[data-gst="${inp.dataset.list}"]`)?.checked ?? RT.gstIn.has(key);
     if (Number.isNaN(now)) return showToast(t('r_tBad'), true);
-    if (now === was) continue;
+    if (now === was && (now == null || gst_in === RT.gstIn.has(key))) continue;
     priceChanged = true;
     writes.push(now == null ? sb.from('ff_rate_prices').delete().eq('item_id', id).eq('list_id', inp.dataset.list)
-      : sb.from('ff_rate_prices').upsert({ item_id: id, list_id: inp.dataset.list, price: now / 100 }));
+      : sb.from('ff_rate_prices').upsert({ item_id: id, list_id: inp.dataset.list, price: now / 100, gst_in }));
   }
   if (!$('rate-sp-field').hidden) {
     const now = read($('rate-sp')), key = `${rateCust}|${rateList}|${id}`, was = RT.specials.get(key) ?? null;
@@ -3823,7 +3835,7 @@ async function importBackup(file) {
 // ---------- Estimate (owner only) ----------
 // A rough bill for a customer, made from the prices before there is an order. The stock never changes and nothing goes to the database.
 // est = { id, at, cust, name, place, list, gst, lines, sent }, gst = null until the tick is used. Rates are in paise.
-// A line from the price list = { k, item, name, pcs, unit, n, per, qty, rate, own }: n boxes, cartons or KG were ordered, qty is the boxes that makes, own = the rate was typed by hand.
+// A line from the price list = { k, item, name, pcs, unit, n, per, qty, rate, gstIn, own }: n boxes, cartons or KG were ordered, qty is the boxes that makes, own = the rate was typed by hand, gstIn = GST is already in the rate.
 // Any other line (transport, a product without a price) has no item: its rate is for one of its unit, and without a number it is the whole sum.
 // shortcut: the newest 50 stay on this device until the owner signs out; an owner-only table, with its place in the backup functions, when they are wanted on every device
 const ES_KEY = 'ff-estimates', GST = 18; // GST on screws, as on the firm's tax invoices
@@ -3836,15 +3848,16 @@ const readEstimates = () => { try { const a = JSON.parse(localStorage.getItem(ES
 const writeEstimates = a => { try { localStorage.setItem(ES_KEY, JSON.stringify(a.slice(0, 50))); } catch {} }; // storage can be unavailable; the estimate on screen still works
 const dropEstimates = () => { clearTimeout(esTimer); try { localStorage.removeItem(ES_KEY); } catch {} }; // they hold rates, which only an owner may see: gone when the owner signs out or the factory signs in here
 const esLines = (e = est) => e.lines.filter(l => l.n || !l.item && (l.name || l.rate != null)); // a line that is still empty does not count
-const esGst = (e = est) => (e.gst ?? e.list !== 'pdf2') ? GST : 0; // rates of the Bill list are before GST, Without bill has none (the firm's own invoice and estimate)
+const esGst = (e = est) => (e.gst ?? e.list !== 'pdf2') ? GST : 0; // added on the Bill list, but only on rates before GST (gstIn); Without bill has none (the firm's own invoice and estimate)
 const esCount = (e = est) => { const n = esLines(e).length; return tf(n === 1 ? 'es_itemOne' : 'es_items', { n }); };
 const esSum = (e = est) => rl.estimateTotal(esLines(e), esGst(e));
 const esReady = () => esLines().length > 0 && esLines().every(l => l.name && l.rate != null && (l.qty || !l.item));
 const esBoxes = () => fmt(esLines().reduce((n, l) => n + (l.item || l.unit === 'box' ? l.qty || 0 : 0), 0));
 const esUnitOf = e => e.lines.findLast(l => l.item)?.unit ?? esUnit; // an estimate opens in the unit it was written in
 const esQty = (l, say = tf) => say({ box: 'es_boxes', carton: 'es_cartons', kg: 'es_kgs' }[l.unit], { n: fmt(l.n) }); // 5 carton, 100 KG
-const esRate = l => rl.rateInfo(rctx(), custOf(est.cust), l.item, est.list).rate;
-const esReprice = () => est.lines.forEach(l => { if (l.item && !l.own) l.rate = esRate(l); });
+const esRate = l => { const { rate, fallback } = rl.rateInfo(rctx(), custOf(est.cust), l.item, est.list); return { rate, gstIn: RT.gstIn.has(`${l.item}|${fallback ? RT.lists[0].id : est.list}`) }; }; // GST goes with the list the rate comes from
+const esMoved = l => { const now = esRate(l); return now.rate !== l.rate || now.gstIn !== !!l.gstIn; };
+const esReprice = () => est.lines.forEach(l => { if (l.item && !l.own) Object.assign(l, esRate(l)); });
 function esSize(id) { // the same product in the stock, if the stock has it
   const it = RT.items.find(x => x.id === id), nums = String(sizeNums(it?.size));
   return it && sizes.find(s => s.category === STOCK_KIND[it.cat] && (!s.finish || s.finish === it.variant) && String(sizeNums(s.name)) === nums);
@@ -3916,7 +3929,7 @@ function showEstimate() {
     const ask = !!l.item && l.unit !== 'box' && !esPer(l), wrong = !!(l.item && l.n && !l.qty && (l.per || l.unit === 'box')), per = part('.el-per');
     rows.delete(l.k);
     part('.el-n').textContent = at || '';
-    part('.el-is').textContent = wrong ? t(l.unit === 'box' ? 'es_whole' : 'es_less') : l.item && l.unit !== 'box' && l.qty ? `${tf('es_boxes', { n: fmt(l.qty) })} × ${rl.fmtRs(l.rate)}` : '';
+    part('.el-is').textContent = wrong ? t(l.unit === 'box' ? 'es_whole' : 'es_less') : [l.item && l.unit !== 'box' && l.qty && `${tf('es_boxes', { n: fmt(l.qty) })} × ${rl.fmtRs(l.rate)}`, l.gstIn && esGst() && t('es_gstIn')].filter(Boolean).join(' · ');
     part('.el-is').classList.toggle('bad', wrong);
     per.hidden = !ask; // the stock does not say how much one carton or one box holds: asked here
     if (ask) {
@@ -3936,33 +3949,35 @@ function showEstimate() {
   $('es-sum').hidden = $('es-send').hidden = $('es-bar').hidden = !lines.length;
   $('es-boxes').textContent = boxes; $('es-subtotal').textContent = rl.fmtRs(s.sub);
   $('es-gst').checked = !!esGst(); $('es-tax').textContent = s.tax ? rl.fmtRs(s.tax) : '';
+  $('es-tax-on').textContent = !esGst() || s.base === s.sub ? '' : s.base ? tf('es_taxOn', { a: rl.fmtRs(s.base) }) : t('es_taxIn');
   $('es-round-f').hidden = !s.round; $('es-round').textContent = `${s.round < 0 ? '\u2212' : ''}${rl.fmtRs(Math.abs(s.round))}`;
   $('es-total').textContent = $('es-bar-total').textContent = rl.fmtRs(s.total);
   $('es-bar-n').textContent = `${esCount()} · ${boxes}`;
   $('es-todo').hidden = !lines.length || esReady();
-  $('es-moved').hidden = !lines.some(l => l.item && !l.own && l.rate !== esRate(l));
+  $('es-moved').hidden = !lines.some(l => l.item && !l.own && esMoved(l));
   showSend('es', eso, !esReady());
 }
 
 // The estimate as it goes out, in the language picked for it: an A4 page laid out like the firm's bill, or a message
 const esSay = (key, vars = {}) => I18N[eso.lang][key].replace(/\{(\w+)\}/g, (_, k) => vars[k]);
 const esDate = () => new Date(est.at).toLocaleDateString('en-GB'); // 23/12/2026, like the bills
+const esTaxName = (s, money) => esSay(s.base < s.sub ? 'es_gstOn' : 'es_gst', { p: GST, a: money(s.base) }); // some rates have GST in them: the line says what it was added on
 function esPages(prefix) {
   const lines = esLines(), s = esSum(), rs = p => new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(p / 100);
   const mixed = lines.some(l => l.n && l.unit !== 'box'), inBoxes = l => l.item || l.unit === 'box'; // cartons or KG: the page also says how each line was ordered
   return import('./pricelist.js').then(m => m.estimatePages({
     lang: eso.lang, name: est.name, place: est.place, date: esDate(),
-    rows: lines.map(l => [l.name, l.pcs ? fmt(l.pcs) : '', l.qty && inBoxes(l) ? fmt(l.qty) : '', l.qty ? rs(l.rate) : '', rs(rl.lineAmount(l)), mixed && l.n ? esQty(l, esSay) : '']),
+    rows: lines.map(l => [l.name, l.pcs ? fmt(l.pcs) : '', l.qty && inBoxes(l) ? fmt(l.qty) : '', l.qty ? rs(l.rate) : '', rs(rl.lineAmount(l)), mixed && l.n ? esQty(l, esSay) : '', l.gstIn && esGst() ? esSay('es_gstIn') : '']),
     boxes: esBoxes(), sub: rs(s.sub), total: `₹${rs(s.total)}`,
-    sums: [s.tax && [esSay('es_gst', { p: GST }), rs(s.tax)], s.round && [esSay('es_round'), rs(s.round)]].filter(Boolean),
+    sums: [s.tax && [esTaxName(s, rs), rs(s.tax)], s.round && [esSay('es_round'), rs(s.round)]].filter(Boolean),
     words: eso.lang === 'en' ? `Rupees ${rl.inWords(s.total / 100)} Only` : '', note: esSay('es_note')
   }, prefix));
 }
 function esMessage() {
   const s = esSum(), rs = rl.fmtRs;
   return [`*FORCE FASTENERS* · ${esSay('es_tab')}`, est.name && esSay('pm_for', { c: est.name }), `${esDate()}\n`,
-    ...esLines().map((l, i) => `${i + 1}. ${l.name}${l.pcs ? ` (${esSay('pm_pcs', { n: fmt(l.pcs) })})` : ''}\n${l.qty ? `${esQty(l, esSay)}${l.item && l.unit !== 'box' ? ` (${esSay('es_boxes', { n: fmt(l.qty) })})` : ''} × ${rs(l.rate)} = ` : ''}${rs(rl.lineAmount(l))}`),
-    s.tax && `\n${esSay('es_sub')}: ${rs(s.sub)}\n${esSay('es_gst', { p: GST })}: ${rs(s.tax)}`,
+    ...esLines().map((l, i) => `${i + 1}. ${l.name}${l.pcs ? ` (${esSay('pm_pcs', { n: fmt(l.pcs) })})` : ''}\n${l.qty ? `${esQty(l, esSay)}${l.item && l.unit !== 'box' ? ` (${esSay('es_boxes', { n: fmt(l.qty) })})` : ''} × ${rs(l.rate)}${l.gstIn && esGst() ? ` (${esSay('es_gstIn')})` : ''} = ` : ''}${rs(rl.lineAmount(l))}`),
+    s.tax && `\n${esSay('es_sub')}: ${rs(s.sub)}\n${esTaxName(s, rs)}: ${rs(s.tax)}`,
     `\n*${esSay('es_total')}: ${rs(s.total)}*`, `\n${esSay('es_note')}\n`, ...CONTACTS.map(c => c.join(' '))].filter(Boolean).join('\n');
 }
 async function drawEstimate() {
@@ -3982,7 +3997,7 @@ function pickEsCust(id) {
 function esType(l, field, text) {
   const n = rl.parseNum(text);
   if (field === 'name') l.name = text.trim();
-  else if (field === 'rate') { l.rate = n != null && Number.isFinite(n) && n >= 0 ? rl.toPaise(n) : null; l.own = !!l.item && l.rate !== esRate(l); }
+  else if (field === 'rate') { l.rate = n != null && Number.isFinite(n) && n >= 0 ? rl.toPaise(n) : null; l.own = !!l.item && l.rate !== esRate(l).rate; if (l.item && !l.own) l.gstIn = esRate(l).gstIn; }
   else { // the number, its unit, or what one carton or box holds
     if (field === 'unit') Object.assign(l, { unit: text, per: null });
     else l[field] = n > 0 && Number.isFinite(n) ? n : 0;
@@ -4003,14 +4018,14 @@ function wireEstimate() {
   $('es-unit').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (b) { esUnit = b.dataset.u; renderPad(); } });
   $('es-pad').addEventListener('input', e => {
     const id = e.target.dataset.item; let l = est.lines.find(x => x.item === id);
-    if (!l) { const it = RT.items.find(x => x.id === id); l = { k: id, item: id, name: itemName(it), pcs: it.pieces, own: false }; l.rate = esRate(l); est.lines.push(l); }
+    if (!l) { const it = RT.items.find(x => x.id === id); l = { k: id, item: id, name: itemName(it), pcs: it.pieces, own: false }; Object.assign(l, esRate(l)); est.lines.push(l); }
     if (l.unit !== esUnit) Object.assign(l, { unit: esUnit, per: null });
     esType(l, 'n', e.target.value);
   });
   $('es-lines').addEventListener('input', e => esType(est.lines.find(l => l.k === e.target.closest('.el').dataset.k), e.target.dataset.f, e.target.value));
   for (const id of ['es-pad', 'es-lines']) $(id).addEventListener('change', () => { // leaving a field: a size without boxes is not in the estimate, and an emptied rate goes back to the list
     est.lines = est.lines.filter(l => !l.item || l.n);
-    est.lines.forEach(l => { if (l.item && l.rate == null) { l.own = false; l.rate = esRate(l); } });
+    est.lines.forEach(l => { if (l.item && l.rate == null) Object.assign(l, { own: false }, esRate(l)); });
     esChanged();
   });
   $('es-lines').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { est.lines = est.lines.filter(l => l.k !== b.closest('.el').dataset.k); esChanged(); } });

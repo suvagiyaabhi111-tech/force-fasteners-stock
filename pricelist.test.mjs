@@ -50,6 +50,9 @@ for (const [n, count] of [[1, 1], [22, 1], [23, 2], [26, 2], [48, 2], [49, 3], [
 const mixed = (await estimatePages({ ...bill, rows: [['Made-up screw', '500', '170', '37.50', '6,375.00', '5 carton'], ['Made-up nails', '', '', '85.00', '1,062.50', '12.5 KG']] }))[0];
 assert.ok(has(mixed, 'ORDER', '5 carton', '170', '12.5 KG', '1,062.50') && !/NaN|undefined/.test(mixed));
 assert.ok(!(await estimatePages({ ...bill, rows: lines(3) }))[0].includes('ORDER'));
+// a rate with GST in it says so in small words below the rate, on that line only
+const under = (await estimatePages({ ...bill, rows: [['Made-up screw', '500', '2', '37.50', '75.00', '', 'incl. GST'], ...lines(1)] }))[0];
+assert.equal(under.match(/font-size="6"[^>]*>incl\. GST</g).length, 1);
 assert.match((await estimatePages({ ...bill, lang: 'gu', words: '', rows: [['Made-up screw', '500', '170', '37.50', '6,375.00', '5 બોક્સ']] }))[0], /font-size="9"[^>]*>5 બોક્સ</); // as high as "50 KG"
 const gu = (await estimatePages({ ...bill, lang: 'gu', name: '', place: '', sums: [], words: '', note: 'નોંધ', rows: lines(2) }))[0];
 assert.ok(has(gu, 'એસ્ટિમેટ', 'આ પાકું બિલ નથી', 'કુલ રકમ', 'નોંધ') && !/ESTIMATE|TOTAL|AMOUNT|NaN|undefined/.test(gu));

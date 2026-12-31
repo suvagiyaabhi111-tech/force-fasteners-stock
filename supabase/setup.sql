@@ -294,6 +294,8 @@ create table if not exists public.ff_rate_prices (
   price numeric(10, 2) not null check (price >= 0),
   primary key (item_id, list_id)
 );
+-- true = GST is already in this price, so an estimate does not add it again. Empty = before GST, also for every price in a backup from before this column.
+alter table public.ff_rate_prices add column if not exists gst_in boolean;
 create table if not exists public.ff_customers (
   vendor_id bigint primary key references public.ff_vendors (id) on delete cascade,
   list_id text references public.ff_rate_lists (id) on delete set null,
